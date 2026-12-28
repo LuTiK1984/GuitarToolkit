@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 
@@ -9,195 +10,143 @@ public interface IThemeAware
     void ApplyTheme();
 }
 
-public enum ToolkitTheme
+public readonly record struct ToolkitTheme(string Id, bool IsLight);
+
+public sealed record Palette(string Id, string Name, uint Night, uint NightCentre,
+    uint NightAccent, uint Day, uint DayCentre, uint DayAccent, uint DayInk)
 {
-    Dark,
-    Light
+    public Color Accent(bool light) => Rgb(light ? DayAccent : NightAccent);
+    private static Color Rgb(uint hex) => Color.FromRgb((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
+
+    private static Color Mix(Color a, Color b, double amount)
+    {
+        byte Blend(byte x, byte y) => (byte)Math.Round(x + (y - x) * amount);
+        return Color.FromRgb(Blend(a.R, b.R), Blend(a.G, b.G), Blend(a.B, b.B));
+    }
+
+    internal Dictionary<string, Color> CreateColors(bool light)
+    {
+        Color bg = Rgb(light ? Day : Night);
+        Color centre = Rgb(light ? DayCentre : NightCentre);
+        Color accent = Accent(light);
+        Color ink = Rgb(light ? DayInk : 0xfafafau);
+        Color dim = Mix(bg, ink, light ? .81 : .70);
+        Color panel = light ? Mix(bg, Colors.White, .09) : Mix(bg, accent, .07);
+        Color edge = Mix(bg, ink, light ? .21 : .13);
+        Color key = Mix(bg, accent, light ? .14 : .23);
+        Color hover = Mix(bg, accent, .24);
+        Color onAccent = light ? Rgb(0xf3f4f6) : bg;
+        Color good = Rgb(light ? 0x00503du : 0x69e8c1u);
+        Color warning = Rgb(light ? 0x885000u : 0xffcf72u);
+        Color danger = Rgb(light ? 0x8a1e19u : 0xffa585u);
+
+        // Separate tuner feedback from a similar palette accent.
+        Color target = Id is "lagoon" or "forest" or "lime"
+            ? Rgb(light ? 0x29348bu : 0xb5aaffu) : good;
+        Color sharp = Id is "amber" or "coral" or "garnet"
+            ? Rgb(light ? 0x69238du : 0xd8a1ffu) : danger;
+        return new()
+        {
+            ["AppBackgroundBrush"] = bg, ["PanelBrush"] = panel, ["PanelBorderBrush"] = edge,
+            ["SectionBrush"] = Mix(bg, centre, .32), ["ControlBrush"] = Mix(bg, accent, .14),
+            ["ControlHoverBrush"] = hover, ["AccentBrush"] = accent, ["AccentGreenBrush"] = good,
+            ["StartBrush"] = good, ["GoodBrush"] = good, ["WarnBrush"] = warning,
+            ["DangerBrush"] = danger, ["FavBrush"] = warning, ["TextBrush"] = ink,
+            ["MutedTextBrush"] = dim, ["DarkBrush"] = onAccent, ["TabBrush"] = panel,
+            ["TabHoverBrush"] = hover, ["TabSelectedBrush"] = accent, ["TabSelectedTextBrush"] = onAccent,
+            ["TitleBarBrush"] = bg, ["TitleBorderBrush"] = edge, ["TitleButtonBrush"] = bg,
+            ["TitleTextBrush"] = ink, ["TitleHoverBrush"] = accent, ["TitleCloseHoverBrush"] = danger,
+            ["TitleDarkBrush"] = onAccent, ["CentreBrush"] = centre,
+            ["ToneTextBrush"] = Mix(ink, accent, .32), ["SubtleBrush"] = Mix(bg, ink, .065),
+            ["KeyBrush"] = key, ["DialDotBrush"] = light ? bg : Colors.White, ["TargetBrush"] = target, ["SharpBrush"] = sharp,
+            ["TicksBrush"] = Mix(centre, ink, light ? .63 : .55), ["WireBrush"] = Mix(bg, ink, .26),
+            ["KnobBrush"] = light ? Mix(bg, Colors.White, .18) : Mix(bg, ink, .1),
+            ["KnobEdgeBrush"] = Mix(bg, ink, light ? .33 : .24),
+            ["ActiveModeBrush"] = light ? accent : key, ["ActiveModeTextBrush"] = light ? onAccent : ink
+        };
+    }
 }
 
 public static class ThemeManager
 {
-    private static readonly Color DarkBackground = Color.FromRgb(26, 21, 37);
-    private static readonly Color DarkPanel = Color.FromRgb(36, 27, 51);
-    private static readonly Color DarkPanelAlt = Color.FromRgb(45, 34, 64);
-    private static readonly Color DarkBorder = Color.FromRgb(53, 40, 71);
-    private static readonly Color DarkSurface = Color.FromRgb(24, 18, 34);
-    private static readonly Color Purple = Color.FromRgb(74, 56, 96);
-    private static readonly Color PurpleHover = Color.FromRgb(91, 70, 118);
-    private static readonly Color Accent = Color.FromRgb(203, 166, 247);
-    private static readonly Color Green = Color.FromRgb(166, 227, 161);
-    private static readonly Color Yellow = Color.FromRgb(249, 226, 175);
-    private static readonly Color Red = Color.FromRgb(243, 139, 168);
-    private static readonly Color DarkText = Color.FromRgb(205, 214, 244);
-    private static readonly Color DarkMuted = Color.FromRgb(155, 139, 184);
+    public static IReadOnlyList<Palette> Palettes { get; } =
+    [
+        new("amethyst", "Аметист", 0x110e1c, 0x2a1944, 0xc9a6ff, 0xe1dfea, 0xd6cee6, 0x592599, 0x1b112c),
+        new("cobalt", "Кобальт", 0x080f21, 0x112e60, 0x83b4ff, 0xdfe5ee, 0xc8d6ea, 0x164293, 0x101e37),
+        new("lagoon", "Лагуна", 0x07151f, 0x093949, 0x61dcfb, 0xdae6e9, 0xc4dfe8, 0x00546d, 0x0a2933),
+        new("forest", "Хвоя", 0x071915, 0x0c3c31, 0x61e3ba, 0xdde8e3, 0xc7e0d5, 0x00513d, 0x0c2b23),
+        new("lime", "Лайм", 0x11170c, 0x293b16, 0xbeeb76, 0xe5e9d8, 0xd3dfb9, 0x384f09, 0x1e2d0b),
+        new("amber", "Янтарь", 0x1d150b, 0x432e10, 0xffc459, 0xeae5d7, 0xe8d5b1, 0x6b3b00, 0x32200b),
+        new("coral", "Терракота", 0x20110f, 0x492118, 0xff9e7b, 0xebe1dc, 0xe7caba, 0x872e13, 0x391810),
+        new("garnet", "Гранат", 0x1c0c14, 0x481426, 0xff859e, 0xeae0e3, 0xe5c7d0, 0x901232, 0x38111d),
+        new("orchid", "Орхидея", 0x1a0e20, 0x411944, 0xee9afa, 0xe9dfeb, 0xe2cce7, 0x751980, 0x321036),
+        new("graphite", "Графит", 0x101216, 0x262c36, 0xd5deeb, 0xdfe2e6, 0xced4dd, 0x27394a, 0x101924),
+    ];
 
-    private static readonly Color LightBackground = Color.FromRgb(247, 242, 250);
-    private static readonly Color LightPanel = Color.FromRgb(239, 231, 246);
-    private static readonly Color LightPanelAlt = Color.FromRgb(232, 222, 241);
-    private static readonly Color LightBorder = Color.FromRgb(216, 201, 232);
-    private static readonly Color LightSurface = Color.FromRgb(255, 251, 255);
-    private static readonly Color LightText = Color.FromRgb(36, 27, 51);
-    private static readonly Color LightMuted = Color.FromRgb(105, 82, 128);
-    private static readonly Color LightControl = Color.FromRgb(255, 251, 255);
-    private static readonly Color LightControlHover = Color.FromRgb(232, 222, 241);
-    private static readonly Color LightGreen = Color.FromRgb(68, 151, 83);
-    private static readonly Color LightYellow = Color.FromRgb(151, 102, 28);
-    private static readonly Color LightRed = Color.FromRgb(190, 58, 96);
-
-    private static readonly Dictionary<string, Color> DarkResources = new()
-    {
-        ["AppBackgroundBrush"] = DarkBackground,
-        ["PanelBrush"] = DarkPanel,
-        ["PanelBorderBrush"] = DarkBorder,
-        ["SectionBrush"] = DarkSurface,
-        ["ControlBrush"] = Purple,
-        ["ControlHoverBrush"] = PurpleHover,
-        ["AccentBrush"] = Accent,
-        ["AccentGreenBrush"] = Green,
-        ["StartBrush"] = Green,
-        ["GoodBrush"] = Green,
-        ["WarnBrush"] = Yellow,
-        ["DangerBrush"] = Red,
-        ["FavBrush"] = Yellow,
-        ["TextBrush"] = DarkText,
-        ["MutedTextBrush"] = DarkMuted,
-        ["DarkBrush"] = DarkBackground,
-        ["TabBrush"] = DarkPanelAlt,
-        ["TabHoverBrush"] = Purple,
-        ["TabSelectedBrush"] = Accent,
-        ["TabSelectedTextBrush"] = DarkBackground,
-        ["TitleBarBrush"] = Color.FromRgb(32, 25, 45),
-        ["TitleBorderBrush"] = Color.FromRgb(91, 70, 118),
-        ["TitleInnerGlowBrush"] = Color.FromArgb(24, 203, 166, 247),
-        ["TitleButtonBrush"] = Color.FromRgb(35, 28, 49),
-        ["TitleTextBrush"] = DarkText,
-        ["TitleMutedBrush"] = DarkMuted,
-        ["TitleHoverBrush"] = Color.FromRgb(203, 166, 247),
-        ["TitleCloseHoverBrush"] = Red,
-        ["TitleDarkBrush"] = DarkBackground,
-    };
-
-    private static readonly Dictionary<string, Color> LightResources = new()
-    {
-        ["AppBackgroundBrush"] = LightBackground,
-        ["PanelBrush"] = LightPanel,
-        ["PanelBorderBrush"] = LightBorder,
-        ["SectionBrush"] = LightSurface,
-        ["ControlBrush"] = LightControl,
-        ["ControlHoverBrush"] = LightControlHover,
-        ["AccentBrush"] = Accent,
-        ["AccentGreenBrush"] = LightGreen,
-        ["StartBrush"] = LightGreen,
-        ["GoodBrush"] = LightGreen,
-        ["WarnBrush"] = LightYellow,
-        ["DangerBrush"] = LightRed,
-        ["FavBrush"] = LightYellow,
-        ["TextBrush"] = LightText,
-        ["MutedTextBrush"] = LightMuted,
-        ["DarkBrush"] = LightSurface,
-        ["TabBrush"] = LightPanelAlt,
-        ["TabHoverBrush"] = Color.FromRgb(224, 211, 237),
-        ["TabSelectedBrush"] = Accent,
-        ["TabSelectedTextBrush"] = DarkBackground,
-        ["TitleBarBrush"] = Color.FromRgb(253, 249, 255),
-        ["TitleBorderBrush"] = Color.FromRgb(212, 192, 234),
-        ["TitleInnerGlowBrush"] = Color.FromArgb(115, 255, 255, 255),
-        ["TitleButtonBrush"] = Color.FromRgb(255, 251, 255),
-        ["TitleTextBrush"] = LightText,
-        ["TitleMutedBrush"] = LightMuted,
-        ["TitleHoverBrush"] = Color.FromRgb(239, 226, 250),
-        ["TitleCloseHoverBrush"] = LightRed,
-        ["TitleDarkBrush"] = LightSurface,
-    };
-
-    public static ToolkitTheme CurrentTheme { get; private set; } = ToolkitTheme.Dark;
+    public static ToolkitTheme CurrentTheme { get; private set; } = new("amethyst", false);
+    private static Dictionary<string, Color> _colors = Palettes[0].CreateColors(false);
 
     public static ToolkitTheme Parse(string? themeName)
     {
-        return string.Equals(themeName, "Light", StringComparison.OrdinalIgnoreCase)
-            ? ToolkitTheme.Light
-            : ToolkitTheme.Dark;
+        // Existing settings used the standalone names Dark and Light.
+        string[] parts = (themeName ?? "").Split('-', 2);
+        var palette = Palettes.FirstOrDefault(p => string.Equals(parts[0], p.Id, StringComparison.OrdinalIgnoreCase));
+        return new(palette?.Id ?? Palettes[0].Id, parts[^1].Equals("light", StringComparison.OrdinalIgnoreCase));
     }
 
-    public static string ToSettingsValue(ToolkitTheme theme) => theme == ToolkitTheme.Light ? "Light" : "Dark";
+    public static string ToSettingsValue(ToolkitTheme theme) => $"{theme.Id}-{(theme.IsLight ? "light" : "dark")}";
+
+    private static void Select(ToolkitTheme theme)
+    {
+        if (CurrentTheme == theme) return;
+        CurrentTheme = theme;
+        _colors = (Palettes.FirstOrDefault(p => p.Id == theme.Id) ?? Palettes[0]).CreateColors(theme.IsLight);
+    }
 
     public static void Apply(ToolkitTheme theme)
     {
-        CurrentTheme = theme;
-        ApplyApplicationResources(theme);
+        Select(theme);
+        if (Application.Current != null) SetBrushes(Application.Current.Resources, true);
     }
 
     public static void Apply(DependencyObject root, ToolkitTheme theme)
     {
-        CurrentTheme = theme;
-        ApplyApplicationResources(theme);
-
-        var visited = new HashSet<DependencyObject>();
-        ApplyResources(root, theme, addMissingResources: true, visited);
+        Select(theme);
+        // Keep the host application's resource dictionary untouched in a DAW.
+        ApplyResources(root, true, []);
     }
 
-    public static Color GetColor(string resourceName)
+    public static Color GetColor(string name) => _colors.GetValueOrDefault(name, Colors.Transparent);
+
+    public static SolidColorBrush GetBrush(string name)
     {
-        var palette = CurrentTheme == ToolkitTheme.Light ? LightResources : DarkResources;
-        return palette.TryGetValue(resourceName, out Color color) ? color : Colors.Transparent;
+        var brush = new SolidColorBrush(GetColor(name));
+        brush.Freeze();
+        return brush;
     }
 
-    public static SolidColorBrush GetBrush(string resourceName)
+    private static void SetBrushes(ResourceDictionary resources, bool all)
     {
-        return new SolidColorBrush(GetColor(resourceName));
+        foreach (var name in _colors.Keys)
+            if (all || resources.Contains(name)) resources[name] = GetBrush(name);
     }
 
-    private static void ApplyResources(DependencyObject root, ToolkitTheme theme, bool addMissingResources, HashSet<DependencyObject> visited)
+    private static void ApplyResources(DependencyObject root, bool all, HashSet<DependencyObject> visited)
     {
         if (!visited.Add(root)) return;
-
         if (root is FrameworkElement element)
         {
-            ApplyResourceDictionary(element.Resources, theme, addMissingResources);
-
-            if (element is IThemeAware themedElement)
-                themedElement.ApplyTheme();
+            if (all || element is UserControl)
+                SetBrushes(element.Resources, all || element is ToolkitHostView);
+            if (element is IThemeAware aware) aware.ApplyTheme();
 
             foreach (object child in LogicalTreeHelper.GetChildren(element))
-            {
-                if (child is DependencyObject childObject)
-                    ApplyResources(childObject, theme, addMissingResources: false, visited);
-            }
+                if (child is DependencyObject dependency) ApplyResources(dependency, false, visited);
         }
 
-        if (root is not Visual and not Visual3D)
-            return;
-
+        if (root is not Visual and not Visual3D) return;
         int count = VisualTreeHelper.GetChildrenCount(root);
         for (int i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            ApplyResources(child, theme, addMissingResources: false, visited);
-        }
-    }
-
-    private static void ApplyApplicationResources(ToolkitTheme theme)
-    {
-        if (Application.Current == null) return;
-        ApplyResourceDictionary(Application.Current.Resources, theme, addMissingResources: true);
-    }
-
-    private static void ApplyResourceDictionary(ResourceDictionary resources, ToolkitTheme theme, bool addMissingResources)
-    {
-        var palette = theme == ToolkitTheme.Light ? LightResources : DarkResources;
-
-        if (addMissingResources)
-        {
-            foreach (var (resourceName, resourceColor) in palette)
-                resources[resourceName] = new SolidColorBrush(resourceColor);
-
-            return;
-        }
-
-        foreach (object key in resources.Keys.Cast<object>().ToArray())
-        {
-            if (key is string resourceName && palette.TryGetValue(resourceName, out Color resourceColor))
-                resources[resourceName] = new SolidColorBrush(resourceColor);
-        }
+            ApplyResources(VisualTreeHelper.GetChild(root, i), false, visited);
     }
 }

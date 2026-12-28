@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using GuitarToolkit.Core.Services;
 
 namespace GuitarToolkit.UI;
@@ -23,7 +24,10 @@ public partial class SettingsView : UserControl
         try
         {
             LanguageBox.SelectedIndex = settings.Language == "en-US" ? 1 : 0;
-            UpdateThemeButtons(ThemeManager.Parse(settings.ThemeName));
+            var theme = ThemeManager.Parse(settings.ThemeName);
+            DarkThemeButton.IsChecked = !theme.IsLight;
+            LightThemeButton.IsChecked = theme.IsLight;
+            PopulatePalette(theme);
         }
         finally
         {
@@ -31,28 +35,38 @@ public partial class SettingsView : UserControl
         }
     }
 
-    private void DarkTheme_Click(object sender, RoutedEventArgs e) => SetTheme(ToolkitTheme.Dark);
+    private void PopulatePalette(ToolkitTheme theme)
+    {
+        PaletteList.ItemsSource = ThemeManager.Palettes.Select(p => new
+        {
+            p.Name,
+            Swatch = new SolidColorBrush(p.Accent(theme.IsLight))
+        }).ToArray();
+        PaletteList.SelectedIndex = ThemeManager.Palettes.ToList().FindIndex(p => p.Id == theme.Id);
+    }
 
-    private void LightTheme_Click(object sender, RoutedEventArgs e) => SetTheme(ToolkitTheme.Light);
+    private void Scheme_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings == null) return;
+        var theme = ThemeManager.Parse(_settings.ThemeName) with { IsLight = LightThemeButton.IsChecked == true };
+        _isUpdating = true;
+        try { PopulatePalette(theme); }
+        finally { _isUpdating = false; }
+        SetTheme(theme);
+    }
+
+    private void Palette_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdating || PaletteList.SelectedIndex < 0) return;
+        SetTheme(new(ThemeManager.Palettes[PaletteList.SelectedIndex].Id, LightThemeButton.IsChecked == true));
+    }
 
     private void SetTheme(ToolkitTheme theme)
     {
-        if (_settings != null)
-        {
-            _settings.ThemeName = ThemeManager.ToSettingsValue(theme);
-            _settings.Save();
-        }
-
-        UpdateThemeButtons(theme);
+        if (_settings == null) return;
+        _settings.ThemeName = ThemeManager.ToSettingsValue(theme);
+        _settings.Save();
         ThemeChanged?.Invoke(this, theme);
-    }
-
-    private void UpdateThemeButtons(ToolkitTheme theme)
-    {
-        if (DarkThemeButton == null || LightThemeButton == null) return;
-
-        DarkThemeButton.Style = (Style)FindResource(theme == ToolkitTheme.Dark ? "SelectedButton" : "SettingsButton");
-        LightThemeButton.Style = (Style)FindResource(theme == ToolkitTheme.Light ? "SelectedButton" : "SettingsButton");
     }
 
     private void LanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

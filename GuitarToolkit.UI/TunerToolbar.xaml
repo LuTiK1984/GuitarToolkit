@@ -1,0 +1,62 @@
+<UserControl x:Class="GuitarToolkit.UI.TunerToolbar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GuitarToolkit.UI;component/Studio.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel Orientation="Horizontal">
+        <Button x:Name="InputButton" Style="{StaticResource FlatButton}" Click="OpenInput"
+                ToolTip="Входной сигнал и усиление" AutomationProperties.Name="Аудиовход">
+            <StackPanel Orientation="Horizontal">
+                <Grid Width="30" Height="22" Margin="0,0,9,0">
+                    <Path Data="M2 9v4M7 5v12M12 1v20M17 7v8M22 3v16M27 8v6" Stroke="{DynamicResource MutedTextBrush}"
+                          StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity=".45"/>
+                    <Path x:Name="Level" Data="M2 9v4M7 5v12M12 1v20M17 7v8M22 3v16M27 8v6" Stroke="{DynamicResource TargetBrush}"
+                          StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                        <Path.Clip><RectangleGeometry x:Name="LevelClip" Rect="0,0,0,22"/></Path.Clip>
+                    </Path>
+                </Grid>
+                <TextBlock x:Name="InputStatusLabel" VerticalAlignment="Center"/>
+                <Path Data="M0 0 L4 4 8 0" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+        </Button>
+        <Rectangle Width="1" Height="21" Fill="{DynamicResource PanelBorderBrush}" Margin="12,0"/>
+        <ToggleButton x:Name="FocusButton" Style="{StaticResource FlatButton}" ToolTip="Крупный режим (F)" AutomationProperties.Name="Крупный режим">
+            <Path Style="{StaticResource Icon}" Data="M4 9V5H9 M15 5H20V9 M20 15V19H15 M9 19H4V15 M8 13h2l2-4 2 6 1-2h1"/>
+        </ToggleButton>
+        <Button x:Name="OptionsButton" Style="{StaticResource FlatButton}" Click="OpenOptions"
+                ToolTip="Настройки тюнера" AutomationProperties.Name="Настройки тюнера">
+            <Path Style="{StaticResource Icon}" Data="M4 6h8m5 0h3M4 12h3m5 0h8M4 18h9m5 0h2M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/>
+        </Button>
+        <Popup x:Name="Options" AllowsTransparency="True" Placement="Bottom" StaysOpen="False"
+               PreviewKeyDown="Options_KeyDown">
+            <Border Style="{StaticResource MenuSurface}" Margin="0,7" Width="348" Padding="20">
+                <Grid>
+                    <StackPanel x:Name="InputPanel">
+                        <TextBlock Text="Аудиовход" FontSize="17" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="InputDeviceBox" Style="{StaticResource Picker}" FontSize="13" Margin="0,8"
+                                  AutomationProperties.Name="Устройство записи" SelectionChanged="InputDeviceBox_SelectionChanged"/>
+                        <DockPanel Margin="0,8">
+                            <TextBlock Text="Усиление"/>
+                            <TextBlock x:Name="GainLabel" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <Slider x:Name="GainSlider" Style="{StaticResource StudioSlider}" Minimum="0" Maximum="40"
+                                TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Усиление в децибелах"
+                                ValueChanged="GainSlider_ValueChanged"/>
+                    </StackPanel>
+                    <StackPanel x:Name="OptionsPanel">
+                        <TextBlock Text="Настройки тюнера" FontSize="17" FontWeight="SemiBold"/>
+                        <CheckBox x:Name="Precise" Content="Точная настройка (±2 цента)" Margin="0,14,0,6" Foreground="{DynamicResource TextBrush}"/>
+                        <CheckBox x:Name="Motion" Content="Анимация делений" Margin="0,8,0,12" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Text="1–6 — закрепить струну · F — крупный режим" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Popup>
+    </StackPanel>
+</UserControl>

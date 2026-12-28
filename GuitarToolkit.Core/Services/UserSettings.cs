@@ -11,6 +11,8 @@ public class UserSettings
     public float TunerGainDb { get; set; } = 20f;
     public float ReferenceA { get; set; } = 440f;
     public int TuningIndex { get; set; } = 0;
+    public bool TunerPrecise { get; set; }
+    public bool TunerMotion { get; set; } = true;
 
     // Метроном
     public int BPM { get; set; } = 120;

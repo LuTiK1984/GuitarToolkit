@@ -16,7 +16,7 @@ public partial class ToolkitHostView : UserControl
 
         _settings = UserSettings.Load();
 
-        TunerTab.Initialize(tuner, audioHost, _settings);
+        TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
         MetronomeTab.Initialize(metronome, _settings);
         ChordTab.Initialize(audioHost, _settings);
         IntervalTab.Initialize(audioHost);
@@ -38,6 +38,10 @@ public partial class ToolkitHostView : UserControl
             ToolkitTabs.Items.Remove(TabPlayerTabItem);
         }
 
+        ToolSelector.ItemsSource = ToolkitTabs.Items.Cast<TabItem>().Select(tab => new { tab.Header, tab.Tag }).ToArray();
+        ToolkitTabs.SelectedIndex = 0;
+        ThemeManager.Apply(this, ThemeManager.Parse(_settings.ThemeName));
+
         // Горячие клавиши
         Focusable = true;
         Loaded += (s, e) => Focus();
@@ -45,9 +49,18 @@ public partial class ToolkitHostView : UserControl
         PreviewKeyDown += OnKeyDown;
     }
 
+    public event MouseButtonEventHandler? HeaderPressed;
+
+    public void ReserveWindowButtons(double width) => WindowButtons.Width = width;
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource == sender) HeaderPressed?.Invoke(this, e);
+    }
+
     private void UserControl_Loaded(object sender, RoutedEventArgs e)
     {
-        ApplyTheme(ThemeManager.Parse(_settings.ThemeName));
+        if (WindowButtons.Width > 0) ApplyTheme(ThemeManager.Parse(_settings.ThemeName));
     }
 
     private void SettingsTab_ThemeChanged(object? sender, ToolkitTheme theme)
@@ -57,7 +70,7 @@ public partial class ToolkitHostView : UserControl
 
     private void ApplyTheme(ToolkitTheme theme)
     {
-        if (Window.GetWindow(this) is Window window)
+        if (WindowButtons.Width > 0 && Window.GetWindow(this) is Window window)
             ThemeManager.Apply(window, theme);
         else
             ThemeManager.Apply(this, theme);
@@ -65,25 +78,27 @@ public partial class ToolkitHostView : UserControl
 
     public event EventHandler<int> InputDeviceSelected
     {
-        add => TunerTab.InputDeviceSelected += value;
-        remove => TunerTab.InputDeviceSelected -= value;
+        add => TunerTools.InputDeviceSelected += value;
+        remove => TunerTools.InputDeviceSelected -= value;
     }
 
-    public int SelectedInputDeviceIndex => TunerTab.SelectedInputDeviceIndex;
+    public int SelectedInputDeviceIndex => TunerTools.SelectedInputDeviceIndex;
 
     public void SetInputDevices(IReadOnlyList<string> devices, int selectedIndex)
     {
-        TunerTab.SetInputDevices(devices, selectedIndex);
+        TunerTools.SetInputDevices(devices, selectedIndex);
     }
 
     public void SetInputStatus(string text, bool isActive)
     {
-        TunerTab.SetInputStatus(text, isActive);
+        TunerTools.SetInputStatus(text, isActive);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space)
+        if (Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
+        if (TunerTab.IsVisible && TunerTab.HandleShortcut(e)) return;
+        if (e.Key == Key.Space && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.ButtonBase or ComboBox))
         {
             if (ToolkitTabs.SelectedContent is TabPlayerView && _tabPlayerTab?.HandleShortcut(e) == true)
                 return;

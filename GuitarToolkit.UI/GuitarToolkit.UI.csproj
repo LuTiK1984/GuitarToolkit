@@ -7,6 +7,9 @@
     <Platforms>x64;AnyCPU</Platforms>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Fonts/*.ttf;Fonts/*-OFL.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\GuitarToolkit.Core\GuitarToolkit.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

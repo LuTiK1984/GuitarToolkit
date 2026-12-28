@@ -18,10 +18,12 @@ Open the latest GitHub Release and download the package you need:
 1. Download `GuitarToolkit_DESKTOP_v.<version>.zip`.
 2. Extract the ZIP file to a folder you control, for example `C:\Apps\GuitarToolkit\`.
 3. Run the desktop executable from the extracted folder.
-4. Open the Tuner tab and select your input device.
-5. Check the Metronome, Chords, Scales, Progressions, Circle of Fifths, and Tabs pages.
+4. On **Тюнер**, open **Вход** at the top right and select your recording device. In VST3, choose the track input in your DAW.
+5. Choose a tuning and play one open string at a time. Mute the others. Tighten the string if the needle points left of the highlighted zone and loosen it if the needle points right.
 
-Select a tuning and play one open string at a time. The left panel shows the measured note and frequency. The right panel shows the target string. Negative cents mean the string is flat, positive cents mean it is sharp. Choose **Хроматический** for the nearest semitone instead. A4 calibration applies in both modes. In VST3, select the input in the DAW.
+**Авто** detects the closest open string. Click a string or press **1–6** to lock the target. **Хроматика** follows the nearest semitone. **A4** changes the reference frequency. The controls next to the input switch between ±5 and ±2 cents. Press **F** to enlarge the dial.
+
+Use the instrument menu next to the GuitarToolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
 
 ## 3. VST3 plugin
 
@@ -99,11 +101,13 @@ When asking about VST3, include:
 
 1. Скачайте `GuitarToolkit_DESKTOP_v.<version>.zip`.
 2. Распакуйте ZIP в удобную папку, например `C:\Apps\GuitarToolkit\`.
-3. Запустите desktop executable из распакованной папки.
-4. Откройте вкладку Tuner и выберите входное устройство.
-5. Проверьте Metronome, Chords, Scales, Progressions, Circle of Fifths и Tabs.
+3. Запустите `GuitarToolkit.Desktop.exe` из распакованной папки.
+4. На экране «Тюнер» нажмите «Вход» справа вверху и выберите устройство записи. В VST3 выберите вход дорожки в DAW.
+5. Выберите строй и сыграйте одну открытую струну, заглушив остальные. Если стрелка левее выделенной зоны, подтяните струну. Если правее, ослабьте её.
 
-Выберите строй и сыграйте одну открытую струну, заглушив остальные. Слева появятся измеренная нота и частота, справа — целевая струна. При отрицательном отклонении подтяните струну, при положительном — ослабьте. Для настройки по ближайшему полутону выберите «Хроматический». Эталон A4 действует в обоих режимах. В VST3 вход выбирается в DAW.
+В режиме «Авто» тюнер ищет ближайшую открытую струну. Чтобы закрепить струну, нажмите на её ноту или клавишу от **1** до **6**. В режиме «Хроматика» тюнер определяет ближайший полутон. Кнопка **A4** меняет эталонную частоту. В настройках тюнера справа вверху можно сузить зону с ±5 до ±2 центов. Клавиша **F** увеличивает шкалу.
+
+Чтобы сменить инструмент, нажмите на его название рядом с логотипом GuitarToolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
 
 ## 3. VST3-плагин
 

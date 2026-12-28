@@ -1,7 +1,11 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using GuitarToolkit.Core.DSP;
 using GuitarToolkit.Core.Models;
 using GuitarToolkit.Core.Services;
 
@@ -9,15 +13,24 @@ namespace GuitarToolkit.UI;
 
 public partial class TunerView : UserControl, IThemeAware
 {
+    private readonly Geometry Up = Geometry.Parse("M12 20V4m-7 7 7-7 7 7");
+    private readonly Geometry Down = Geometry.Parse("M12 4V20m-7-7 7 7 7-7");
+    private readonly Geometry Check = Geometry.Parse("M4 12l5 5L20 6");
+    private static readonly string[] ChromaticNotes = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    private static readonly double[] Gauges = [7, 5.9, 4.7, 3.3, 2.7, 2.1];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private TunerEngine? _tuner;
     private IAudioPlayback? _host;
+    private TunerToolbar _tools = null!;
     private string[] _strings = [];
-    private float _reference = 440;
+    private int _selected = 1;
+    private string _referenceNote = "A2";
     private float _frequency;
     private int _idleTicks;
-    private bool _updatingDevices;
-    private bool _inputActive;
+    private double _initialReference;
+    private float Reference => (float)ReferenceSlider.Value;
+    private bool Chromatic => ChromaticMode.IsChecked == true;
+    private bool Locked => SingleMode.IsChecked == true;
 
     public TunerView()
     {
@@ -25,64 +38,57 @@ public partial class TunerView : UserControl, IThemeAware
         _timer.Tick += ReadInput;
         IsVisibleChanged += (_, _) =>
         {
+            if (_tuner == null) return;
             if (IsVisible) _timer.Start();
-            else _timer.Stop();
+            else
+            {
+                _timer.Stop();
+                ReferencePopup.IsOpen = false;
+            }
             ClearReading();
         };
     }
 
-    public event EventHandler<int>? InputDeviceSelected;
-    public int SelectedInputDeviceIndex => InputDeviceBox.SelectedIndex;
-
-    public void Initialize(TunerEngine tuner, IAudioPlayback host, UserSettings settings)
+    internal void Initialize(TunerEngine tuner, IAudioPlayback host, UserSettings settings, TunerToolbar tools)
     {
-        _tuner = tuner;
+        _tools = tools;
         _host = host;
-        foreach (string key in Tunings.All.Keys) TuningBox.Items.Add(key);
-        TuningBox.Items.Add("Хроматический");
-        SetReference(settings.ReferenceA);
-        TuningBox.SelectedIndex = Math.Clamp(settings.TuningIndex, 0, TuningBox.Items.Count - 1);
-        GainSlider.Value = settings.TunerGainDb;
-        ApplyGain();
-        SetInputDevices(["Вход управляется хостом"], 0);
-        InputDeviceBox.IsEnabled = false;
-        SetInputStatus("DAW", true);
+        _tuner = tuner;
+        tools.Initialize(tuner, settings);
+        tools.InputDeviceSelected += (_, _) => ClearReading();
+        tools.FocusButton.Click += (_, _) => UpdateFocus();
+        tools.Precise.Click += (_, _) => ShowPitch();
+        tools.Motion.Click += (_, _) => ShowPitch();
+        TuningBox.ItemsSource = Tunings.All.Keys.Select(k => k.Split(" (")[0]).ToArray();
+        ReferenceSlider.Value = Math.Clamp(settings.ReferenceA, 420, 460);
+        RefLabel.Text = $"{Reference:F0} Гц";
+        bool chromatic = settings.TuningIndex == Tunings.All.Count;
+        ChromaticMode.IsChecked = chromatic;
+        AutoMode.IsChecked = !chromatic;
+        TuningBox.SelectedIndex = chromatic ? 0 : Math.Clamp(settings.TuningIndex, 0, Tunings.All.Count - 1);
     }
 
     public void SaveTo(UserSettings settings)
     {
-        settings.TunerGainDb = (float)GainSlider.Value;
-        settings.ReferenceA = _reference;
-        settings.TuningIndex = TuningBox.SelectedIndex;
+        _tools.SaveTo(settings);
+        settings.ReferenceA = Reference;
+        settings.TuningIndex = Chromatic ? Tunings.All.Count : TuningBox.SelectedIndex;
     }
 
     public void ApplyTheme()
     {
-        SetInputStatus(InputStatusLabel.Text, _inputActive);
-        BuildStrings();
-    }
-
-    public void SetInputDevices(IReadOnlyList<string> devices, int selectedIndex)
-    {
-        _updatingDevices = true;
-        InputDeviceBox.ItemsSource = devices;
-        InputDeviceBox.IsEnabled = devices.Count > 0;
-        InputDeviceBox.SelectedIndex = devices.Count == 0 ? -1 : Math.Clamp(selectedIndex, 0, devices.Count - 1);
-        _updatingDevices = false;
-    }
-
-    public void SetInputStatus(string text, bool isActive)
-    {
-        _inputActive = isActive;
-        InputStatusLabel.Text = text;
-        InputStatusLabel.Foreground = Brush(isActive ? "GoodBrush" : "MutedTextBrush");
-    }
-
-    private void InputDeviceBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_updatingDevices || SelectedInputDeviceIndex < 0) return;
-        ClearReading();
-        InputDeviceSelected?.Invoke(this, SelectedInputDeviceIndex);
+        var background = new RadialGradientBrush
+        {
+            Center = new Point(.5, .37), GradientOrigin = new Point(.5, .37),
+            RadiusX = .71, RadiusY = .8
+        };
+        background.GradientStops.Add(new GradientStop(ThemeManager.GetColor("CentreBrush"), 0));
+        background.GradientStops.Add(new GradientStop(ThemeManager.GetColor("SectionBrush"), .58));
+        background.GradientStops.Add(new GradientStop(ThemeManager.GetColor("AppBackgroundBrush"), 1));
+        background.Freeze();
+        Surface.Background = background;
+        Dial.RefreshPalette();
+        ShowPitch();
     }
 
     private void ReadInput(object? sender, EventArgs e)
@@ -95,10 +101,8 @@ public partial class TunerView : UserControl, IThemeAware
         }
 
         _idleTicks = 0;
-        double level = Math.Clamp(volume * 1.9, 0, 1);
-        VolumeBar.Width = ((FrameworkElement)VolumeBar.Parent).ActualWidth * level;
-        VolumeBar.Fill = Brush(level < 0.6 ? "GoodBrush" : level < 0.85 ? "WarnBrush" : "DangerBrush");
-        if (frequency == 0 && _frequency == 0) return;
+        _tools.SetLevel(volume * 1.9);
+        if (frequency == _frequency) return;
         _frequency = frequency;
         ShowPitch();
     }
@@ -106,95 +110,201 @@ public partial class TunerView : UserControl, IThemeAware
     private void ClearReading()
     {
         _frequency = 0;
-        VolumeBar.Width = 0;
+        _tools.SetLevel(0);
         ShowPitch();
     }
 
     private void ShowPitch()
     {
+        if (_strings.Length == 0) return;
         bool signal = _frequency > 0;
-        var (note, cents) = NoteUtils.FrequencyToNote(_frequency, _reference, includeOctave: true);
-        NoteLabel.Text = note;
-        FreqLabel.Text = signal ? $"{_frequency:F2} Гц" : "— Гц";
-
+        var (note, cents) = NoteUtils.FrequencyToNote(_frequency, Reference, true);
         int index = -1;
-        string target = note;
-        if (signal && _strings.Length > 0)
+        if (Chromatic)
         {
-            (index, cents) = Tunings.ClosestString(_frequency, _strings, _reference);
-            target = index >= 0 ? _strings[index] : "—";
+            if (signal)
+            {
+                index = Array.IndexOf(ChromaticNotes, NoteUtils.StripOctave(note));
+                _referenceNote = note;
+            }
         }
-        for (int i = 0; i < StringsPanel.Items.Count; i++)
+        else
         {
-            var card = (Border)StringsPanel.Items[i];
-            card.BorderBrush = i == index ? Brush("AccentBrush") : Brushes.Transparent;
+            if (Locked)
+            {
+                index = _selected;
+                if (signal) cents = 1200 * MathF.Log2(_frequency / NoteUtils.NoteToFrequency(_strings[index], Reference));
+            }
+            else if (signal)
+            {
+                (index, cents) = Tunings.ClosestString(_frequency, _strings, Reference);
+                if (index >= 0) _selected = index;
+            }
+            _referenceNote = _strings[_selected];
+            if (signal && index >= 0) note = _referenceNote;
         }
 
-        bool hasTarget = signal && (_strings.Length == 0 || index >= 0);
-        TargetLabel.Text = hasTarget ? $"{target} · {NoteUtils.NoteToFrequency(target, _reference):F2} Гц" : "—";
-        NeedleArrow.Visibility = hasTarget ? Visibility.Visible : Visibility.Hidden;
-        NeedleTranslate.X = 170 + Math.Clamp(cents / 50, -1, 1) * 158;
-        CentsLabel.Text = hasTarget ? $"{cents:+0.0;-0.0;0.0} цента" : "—";
+        bool hasTarget = signal && index >= 0;
+        int limit = _tools.Precise.IsChecked == true ? 2 : 5;
+        bool tuned = hasTarget && Math.Abs(cents) <= limit;
+        string tone = !hasTarget ? "MutedTextBrush" : tuned ? "TargetBrush" : cents < 0 ? "AccentBrush" : "SharpBrush";
+        Dial.Update(hasTarget ? cents : null, limit, _tools.Motion.IsChecked == true && SystemParameters.ClientAreaAnimation);
+        NoteLabel.Text = signal ? NoteUtils.StripOctave(note) : "—";
+        OctaveLabel.Text = signal ? note[^1..] : "";
+        FreqLabel.Text = signal ? $"{_frequency:F2} Гц" : "— Гц";
+        CentsLabel.Text = hasTarget ? $"{cents:+0.0;−0.0;0.0} ¢" : "";
+        Divider.Visibility = Direction.Visibility = hasTarget ? Visibility.Visible : Visibility.Collapsed;
+        Direction.Data = tuned ? Check : cents < 0 ? Up : Down;
+        InTuneLabel.Text = !signal ? "Ожидание сигнала" : !hasTarget ? "Вне диапазона струн" :
+            tuned ? "В строе" : cents < 0 ? "Подтяните" : "Ослабьте";
+        if (!Equals(Guide.Tag, tone))
+        {
+            Guide.Tag = tone;
+            Guide.SetResourceReference(TextElement.ForegroundProperty, tone);
+        }
+        string accent = hasTarget ? tone : "AccentBrush";
+        for (int i = 0; i < StringsPanel.Children.Count; i++)
+        {
+            var key = (Button)StringsPanel.Children[i];
+            string state = i == index ? accent : "";
+            if (Equals(key.Tag, state)) continue;
+            key.Tag = state;
+            if (i == index)
+            {
+                key.SetResourceReference(BackgroundProperty, accent);
+                key.SetResourceReference(BorderBrushProperty, accent);
+                key.SetResourceReference(ForegroundProperty, "DarkBrush");
+            }
+            else
+            {
+                key.ClearValue(BackgroundProperty);
+                key.ClearValue(BorderBrushProperty);
+                key.ClearValue(ForegroundProperty);
+            }
+        }
+        UpdateReferenceHint();
+    }
 
-        bool tuned = hasTarget && Math.Abs(cents) < 5;
-        NeedleArrow.Fill = Brush(tuned ? "GoodBrush" : Math.Abs(cents) < 15 ? "WarnBrush" : "DangerBrush");
-        InTuneLabel.Foreground = Brush(!hasTarget ? "MutedTextBrush" : tuned ? "GoodBrush" : "TextBrush");
-        InTuneLabel.Text = !signal ? "Ожидание сигнала" :
-            !hasTarget ? "Вне диапазона струн" :
-            tuned ? "✓ В строе" : cents > 0 ? "▼ Понизьте" : "▲ Повысьте";
+    private void UpdateReferenceHint()
+    {
+        if (!Equals(Listen.Tag, _referenceNote))
+        {
+            Listen.Tag = _referenceNote;
+            Listen.ToolTip = $"Эталон {_referenceNote} · {NoteUtils.NoteToFrequency(_referenceNote, Reference):F2} Гц";
+        }
     }
 
     private void BuildStrings()
     {
-        if (TuningBox.SelectedItem is not string key) return;
-        _strings = Tunings.All.GetValueOrDefault(key) ?? [];
-        StringsPanel.Items.Clear();
-        for (int i = 0; i < _strings.Length; i++)
+        if (TuningBox.SelectedIndex < 0) return;
+        _strings = Tunings.All.Values.ElementAt(TuningBox.SelectedIndex);
+        StringsPanel.Children.Clear();
+        var notes = Chromatic ? ChromaticNotes : _strings;
+        StringsPanel.MaxWidth = Chromatic ? 1100 : 780;
+        for (int i = 0; i < notes.Length; i++)
         {
-            string note = _strings[i];
-            StringsPanel.Items.Add(new Border
+            int index = i;
+            string note = notes[i];
+            var text = new TextBlock { FontSize = 21, FontWeight = FontWeights.SemiBold };
+            text.Inlines.Add(new Run(Chromatic ? note : NoteUtils.StripOctave(note)));
+            if (!Chromatic) text.Inlines.Add(new Run(note[^1..]) { FontSize = 13 });
+            var key = new Button
             {
-                BorderThickness = new Thickness(2),
-                Background = Brush("ControlBrush"),
-                CornerRadius = new CornerRadius(5),
-                Margin = new Thickness(3, 0, 3, 0),
-                Padding = new Thickness(0, 8, 0, 8),
-                ToolTip = $"{note} · {NoteUtils.NoteToFrequency(note, _reference):F2} Гц",
-                Child = new TextBlock
+                DataContext = new
                 {
-                    Text = $"{_strings.Length - i}\n{note}",
-                    TextAlignment = TextAlignment.Center,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = Brush("TextBrush"),
-                    FontSize = 16
+                    Number = Chromatic ? "" : (6 - i).ToString(),
+                    Gauge = Chromatic ? 0 : Gauges[i],
+                    Wound = !Chromatic && i < 3 ? Visibility.Visible : Visibility.Collapsed
+                },
+                Style = (Style)FindResource("StringKey"),
+                ToolTip = Chromatic ? $"Прослушать {note}" : $"{note} · {NoteUtils.NoteToFrequency(note, Reference):F2} Гц",
+                Content = text
+            };
+            AutomationProperties.SetName(key, Chromatic ? $"Прослушать {note}" : $"Струна {6-i}, {note}");
+            key.Click += (_, _) =>
+            {
+                if (Chromatic)
+                {
+                    _referenceNote = note + _referenceNote[^1];
+                    UpdateReferenceHint();
+                    PlayReference();
                 }
-            });
+                else SelectString(index);
+            };
+            StringsPanel.Children.Add(key);
         }
-        HintLabel.Text = _strings.Length == 0
-            ? "Сыграйте одну ноту. Стрелка покажет отклонение от ближайшего полутона."
-            : "Сыграйте одну открытую струну и заглушите остальные.";
         ShowPitch();
     }
 
-    private Brush Brush(string key) => (Brush)FindResource(key);
-
-    private void TuningBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => BuildStrings();
-    private void RefUp_Click(object sender, RoutedEventArgs e) => SetReference(_reference + 1);
-    private void RefDown_Click(object sender, RoutedEventArgs e) => SetReference(_reference - 1);
-
-    private void SetReference(float value)
+    private void SelectString(int index)
     {
-        _reference = Math.Clamp(value, 420, 460);
-        RefLabel.Text = _reference.ToString("F0");
+        bool rebuild = Chromatic;
+        _selected = index;
+        SingleMode.IsChecked = true;
+        if (rebuild) BuildStrings();
+        else ShowPitch();
+    }
+
+    private void Mode_Click(object sender, RoutedEventArgs e) => BuildStrings();
+
+    private void TuningBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Chromatic) AutoMode.IsChecked = true;
         BuildStrings();
     }
 
-    private void GainSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => ApplyGain();
+    private void UpdateFocus()
+    {
+        Modes.Visibility = StringsPanel.Visibility = _tools.FocusButton.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+    }
 
-    private void ApplyGain()
+    internal bool HandleShortcut(KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.None || TuningBox.IsDropDownOpen || _tools.Options.IsOpen || ReferencePopup.IsOpen)
+            return false;
+        if (e.Key == Key.F || (e.Key == Key.Escape && _tools.FocusButton.IsChecked == true))
+        {
+            if (!e.IsRepeat) _tools.FocusButton.IsChecked = _tools.FocusButton.IsChecked != true;
+            UpdateFocus();
+        }
+        else if (e.Key is >= Key.D1 and <= Key.D6) SelectString(Key.D6 - e.Key);
+        else return false;
+        e.Handled = true;
+        return true;
+    }
+
+    private void Reference_Click(object sender, RoutedEventArgs e)
+    {
+        _initialReference = ReferenceSlider.Value;
+        ReferencePopup.IsOpen = true;
+        ReferenceSlider.Focus();
+    }
+
+    private void Reference_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        ReferenceSlider.Value = _initialReference;
+        ReferencePopup.IsOpen = false;
+        ReferenceButton.Focus();
+        e.Handled = true;
+    }
+
+    private void Reference_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_tuner == null) return;
-        _tuner.Gain = MathF.Pow(10, (float)GainSlider.Value / 20);
-        GainLabel.Text = $"+{GainSlider.Value:F0} dB";
+        RefLabel.Text = $"{Reference:F0} Гц";
+        Listen.Tag = null;
+        BuildStrings();
+    }
+
+    private void RefDown_Click(object sender, RoutedEventArgs e) => ReferenceSlider.Value--;
+    private void RefUp_Click(object sender, RoutedEventArgs e) => ReferenceSlider.Value++;
+    private void RefReset_Click(object sender, RoutedEventArgs e) => ReferenceSlider.Value = 440;
+    private void Listen_Click(object sender, RoutedEventArgs e) => PlayReference();
+
+    private void PlayReference()
+    {
+        if (_host is { SampleRate: > 0 })
+            _host.PlaySamples(NoteSynth.GenerateNote(NoteUtils.NoteToFrequency(_referenceNote, Reference), _host.SampleRate, 1.6f, .18f));
     }
 }

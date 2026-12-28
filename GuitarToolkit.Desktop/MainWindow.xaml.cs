@@ -24,6 +24,8 @@ public partial class MainWindow : Window
             var settings = UserSettings.Load();
             _toolkitView = new ToolkitHostView(_audio.Tuner, _audio.Metronome, _audio);
             _toolkitView.InputDeviceSelected += ToolkitView_InputDeviceSelected;
+            _toolkitView.ReserveWindowButtons(146);
+            _toolkitView.HeaderPressed += TitleBar_MouseLeftButtonDown;
             ContentArea.Content = _toolkitView;
 
             var devices = AudioBridge.GetInputDevices();
@@ -122,8 +124,10 @@ public partial class MainWindow : Window
 
     private void UpdateMaximizeButton()
     {
-        if (MaximizeButton != null)
-            MaximizeButton.Content = WindowState == WindowState.Maximized ? "\u2750" : "\u25A1";
+        if (MaximizeIcon != null)
+            MaximizeIcon.Data = System.Windows.Media.Geometry.Parse(WindowState == WindowState.Maximized
+                ? "M3 5H11V13H3Z M5 5V3H13V11H11"
+                : "M3 3H13V13H3Z");
     }
 
     private void ToolkitView_InputDeviceSelected(object? sender, int deviceIndex)
@@ -136,19 +140,12 @@ public partial class MainWindow : Window
         if (deviceIndex < 0) return;
 
         bool active = _audio.StartInput(deviceIndex);
-        _toolkitView?.SetInputStatus(active ? "● Запись" : "Ошибка входа", active);
+        _toolkitView?.SetInputStatus(active ? "Вход" : "Ошибка входа", active);
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         _toolkitView?.SaveSettings();
-
-        var settings = UserSettings.Load();
-        int selectedInputDeviceIndex = _toolkitView?.SelectedInputDeviceIndex ?? -1;
-        if (selectedInputDeviceIndex >= 0)
-            settings.LastInputDevice = selectedInputDeviceIndex;
-        settings.Save();
-
         _audio.Dispose();
     }
 
