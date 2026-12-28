@@ -18,7 +18,8 @@ public static class NoteUtils
     /// <summary>
     /// Определяет ближайшую ноту и отклонение в центах для заданной частоты.
     /// </summary>
-    public static (string Note, float Cents) FrequencyToNote(float freq, float referenceA = 440f)
+    public static (string Note, float Cents) FrequencyToNote(float freq, float referenceA = 440f,
+        bool includeOctave = false)
     {
         if (freq <= 0) return ("—", 0f);
 
@@ -27,7 +28,8 @@ public static class NoteUtils
         int noteIndex = ((rounded % 12) + 12) % 12;
         float cents = (float)((semitones - rounded) * 100.0);
 
-        return (NoteNames[noteIndex], cents);
+        string name = NoteNames[noteIndex];
+        return (includeOctave ? name + (rounded / 12 - 1) : name, cents);
     }
 
     /// <summary>

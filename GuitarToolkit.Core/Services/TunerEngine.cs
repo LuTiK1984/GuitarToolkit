@@ -1,131 +1,77 @@
+using System.Numerics;
 using GuitarToolkit.Core.DSP;
-using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.Core.Services;
 
-/// <summary>
-/// Движок тюнера: принимает сырые сэмплы, определяет ноту, частоту, отклонение.
-/// </summary>
-public class TunerEngine
+/// <summary>One audio writer, one display reader. Only the reader runs pitch analysis.</summary>
+public sealed class TunerEngine
 {
-    private readonly PitchDetector _detector;
-    private readonly float[] _ring;
-    private readonly int _fftSize;
-    private readonly int _sampleRate;
-    private int _ringPos;
-    private int _filled;
+    private const int Capacity = 16384;
+    private readonly float[] _ring = new float[Capacity];
+    private readonly float[] _frame = new float[Capacity];
+    private long _written;
+    private int _version;
+    private long _lastRead;
+    private long _start;
+    private float _previous;
+    private float _smoothed;
 
-    // Сглаживание и стабилизация
-    private float _smoothedFreq;
-    private string _lastNote = "—";
-    private int _stableCount;
+    public float Gain { get; set; } = 1;
 
-    // ── Настройки ────────────────────────────────────────────
-    public float Gain { get; set; } = 1f;
-    public float SilenceThreshold { get; set; } = 0.005f;
-    public float ReferenceA { get; set; } = 440f;
-    public int StableThreshold { get; set; } = 3;  // было 5 — быстрее реакция
-
-    // ── Текущее состояние ────────────────────────────────────
-    public string CurrentNote { get; private set; } = "—";
-    public float CurrentFrequency { get; private set; }
-    public float CurrentCents { get; private set; }
-    public float CurrentVolume { get; private set; }
-
-    // ── События ──────────────────────────────────────────────
-    public event Action<string, float, float>? NoteDetected;
-    public event Action<float>? VolumeChanged;
-
-    public TunerEngine(int fftSize = 8192, int sampleRate = 44100)
+    // PCM16 from Desktop, normalized doubles from the DAW. No conversion buffer.
+    public void ProcessSamples<T>(ReadOnlySpan<T> input, float scale = 1) where T : INumberBase<T>
     {
-        _fftSize = fftSize;
-        _sampleRate = sampleRate;
-        _ring = new float[fftSize];
-        _detector = new PitchDetector(fftSize, sampleRate);
+        if (input.IsEmpty) return;
+
+        // An odd version marks a write in progress. Publish once per block.
+        Interlocked.Increment(ref _version);
+        long end = _written + input.Length;
+        for (int i = Math.Max(0, input.Length - _ring.Length); i < input.Length; i++)
+            _ring[(int)((_written + i) & (Capacity - 1))] = float.CreateTruncating(input[i]) * scale;
+        _written = end;
+        Interlocked.Increment(ref _version);
     }
 
-    public void ProcessSamples(float[] samples, int count)
+    public bool TryRead(int sampleRate, out float frequency, out float volume)
     {
-        // Заполняем кольцевой буфер с усилением
-        for (int i = 0; i < count; i++)
-        {
-            _ring[_ringPos & (_fftSize - 1)] = samples[i] * Gain;
-            _ringPos++;
-        }
-        _filled = Math.Min(_filled + count, _fftSize);
+        frequency = volume = 0;
+        int length = sampleRate / 20; // 50 ms, independent of host buffer size.
+        if (length <= 0 || length > _frame.Length) return false;
 
-        // RMS-громкость
-        float sum = 0f;
-        for (int i = 0; i < _fftSize; i++) sum += _ring[i] * _ring[i];
-        CurrentVolume = MathF.Sqrt(sum / _fftSize);
-        VolumeChanged?.Invoke(CurrentVolume);
+        int version = Volatile.Read(ref _version);
+        long end = Volatile.Read(ref _written);
+        if ((version & 1) != 0 || end == _lastRead || end - _start < length) return false;
 
-        // Порог тишины
-        if (_filled < _fftSize) return;
-        if (CurrentVolume < SilenceThreshold)
-        {
-            _stableCount = 0;
-            _smoothedFreq = 0f;
-            CurrentNote = "—";
-            return;
-        }
+        int offset = (int)((end - length) % _ring.Length);
+        int first = Math.Min(length, _ring.Length - offset);
+        var frame = _frame.AsSpan(0, length);
+        _ring.AsSpan(offset, first).CopyTo(frame);
+        _ring.AsSpan(0, length - first).CopyTo(frame[first..]);
 
-        // Копируем буфер по порядку
-        float[] ordered = new float[_fftSize];
-        int start = _ringPos % _fftSize;
-        for (int i = 0; i < _fftSize; i++)
-            ordered[i] = _ring[(start + i) % _fftSize];
+        // Discard a concurrent write rather than blocking the audio thread.
+        Interlocked.MemoryBarrier();
+        if (Volatile.Read(ref _version) != version) return false;
+        _lastRead = end;
 
-        float freq = _detector.DetectPitch(ordered);
-        if (freq <= 0f) return;
+        double sum = 0;
+        foreach (float sample in frame) sum += sample * sample;
+        volume = (float)Math.Sqrt(sum / length) * Gain;
+        if (!float.IsFinite(volume)) volume = 0;
 
-        // Лёгкое сглаживание: 30% старое, 70% новое (было 50/50)
-        // Если частота прыгнула больше чем на полтона — сбрасываем, берём новую
-        if (_smoothedFreq < 1f || MathF.Abs(freq - _smoothedFreq) / _smoothedFreq > 0.05f)
-        {
-            _smoothedFreq = freq;
-        }
+        float pitch = volume >= 0.005f ? PitchDetector.DetectPitch(frame, sampleRate) : 0;
+        // Confirm a new pitch on the next frame. Never blend across a string change.
+        if (pitch == 0 || Math.Abs(pitch - _previous) > _previous * 0.03f)
+            _smoothed = 0;
         else
-        {
-            _smoothedFreq = _smoothedFreq * 0.3f + freq * 0.7f;
-        }
+            frequency = _smoothed = _smoothed == 0 ? pitch : 0.6f * pitch + 0.4f * _smoothed;
 
-        var (note, cents) = NoteUtils.FrequencyToNote(_smoothedFreq, ReferenceA);
-
-        // Стабилизация
-        if (note == _lastNote)
-        {
-            _stableCount++;
-        }
-        else
-        {
-            _stableCount = 0;
-            _lastNote = note;
-        }
-
-        // Обновляем всегда (для плавности стрелки), но ноту показываем после стабилизации
-        CurrentFrequency = _smoothedFreq;
-        CurrentCents = cents;
-
-        if (_stableCount >= StableThreshold)
-        {
-            CurrentNote = note;
-        }
-
-        NoteDetected?.Invoke(CurrentNote, _smoothedFreq, cents);
+        _previous = pitch;
+        return true;
     }
 
     public void Reset()
     {
-        Array.Clear(_ring);
-        _ringPos = 0;
-        _filled = 0;
-        _smoothedFreq = 0f;
-        _stableCount = 0;
-        _lastNote = "—";
-        CurrentNote = "—";
-        CurrentFrequency = 0f;
-        CurrentCents = 0f;
-        CurrentVolume = 0f;
+        _start = _lastRead = Volatile.Read(ref _written);
+        _previous = _smoothed = 0;
     }
 }

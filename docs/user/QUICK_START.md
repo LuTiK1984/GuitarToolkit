@@ -21,6 +21,8 @@ Open the latest GitHub Release and download the package you need:
 4. Open the Tuner tab and select your input device.
 5. Check the Metronome, Chords, Scales, Progressions, Circle of Fifths, and Tabs pages.
 
+Select a tuning and play one open string at a time. The left panel shows the measured note and frequency. The right panel shows the target string. Negative cents mean the string is flat, positive cents mean it is sharp. Choose **Хроматический** for the nearest semitone instead. A4 calibration applies in both modes. In VST3, select the input in the DAW.
+
 ## 3. VST3 plugin
 
 1. Download `GuitarToolkit_VST3_v.<version>.zip`.
@@ -100,6 +102,8 @@ When asking about VST3, include:
 3. Запустите desktop executable из распакованной папки.
 4. Откройте вкладку Tuner и выберите входное устройство.
 5. Проверьте Metronome, Chords, Scales, Progressions, Circle of Fifths и Tabs.
+
+Выберите строй и сыграйте одну открытую струну, заглушив остальные. Слева появятся измеренная нота и частота, справа — целевая струна. При отрицательном отклонении подтяните струну, при положительном — ослабьте. Для настройки по ближайшему полутону выберите «Хроматический». Эталон A4 действует в обоих режимах. В VST3 вход выбирается в DAW.
 
 ## 3. VST3-плагин
 

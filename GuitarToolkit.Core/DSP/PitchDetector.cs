@@ -1,83 +1,80 @@
+using System.Numerics;
+
 namespace GuitarToolkit.Core.DSP;
 
-/// <summary>
-/// Определение основной частоты методом FFT + Harmonic Product Spectrum.
-/// Улучшения: интерполяция по HPS, проверка качества пика, адаптивный порог.
-/// </summary>
-public class PitchDetector
+/// <summary>Monophonic YIN (de Cheveigné & Kawahara, 2002). Zero means no reliable period.</summary>
+public static class PitchDetector
 {
-    private readonly int _fftSize;
-    private readonly int _sampleRate;
+    private const float MinHz = 55f;
+    private const float MaxHz = 1400f;
 
-    public PitchDetector(int fftSize = 8192, int sampleRate = 44100)
+    public static float DetectPitch(ReadOnlySpan<float> samples, int sampleRate)
     {
-        _fftSize = fftSize;
-        _sampleRate = sampleRate;
+        // Keep YIN's quadratic work bounded even for 96/192 kHz DAW sessions.
+        int step = sampleRate / 22050;
+        if (step < 2) return Estimate(samples, sampleRate);
+
+        int count = Math.Min(samples.Length, sampleRate / 20) / step;
+        Span<float> reduced = stackalloc float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float sum = 0;
+            for (int j = 0; j < step; j++) sum += samples[i * step + j];
+            reduced[i] = sum / step;
+        }
+        return Estimate(reduced, (float)sampleRate / step);
     }
 
-    public float DetectPitch(float[] samples, float gain = 1f)
+    private static float Estimate(ReadOnlySpan<float> samples, float sampleRate)
     {
-        if (samples.Length < _fftSize) return 0f;
+        int maxLag = (int)Math.Ceiling(sampleRate / MinHz) + 1;
+        if (sampleRate <= 2 * MaxHz || samples.Length < 2 * maxLag)
+            return 0;
 
-        // Окно Хэннинга → комплексный буфер
-        var buf = new ComplexFloat[_fftSize];
-        for (int i = 0; i < _fftSize; i++)
+        // Compare equal-length windows at every lag. Keep only the neighbours of the dip.
+        var window = samples[..(samples.Length - maxLag)];
+        double sum = 0;
+        float left = 0, middle = 0, previous = 1;
+        for (int lag = 1; lag <= maxLag; lag++)
         {
-            double w = 0.5 * (1.0 - Math.Cos(2.0 * Math.PI * i / (_fftSize - 1)));
-            buf[i] = new ComplexFloat(samples[i] * gain * (float)w, 0f);
+            float right = SquaredDistance(window, samples[lag..]);
+            sum += right;
+            float normalized = sum > 0 ? (float)(right * lag / sum) : 1;
+
+            // First convincing YIN minimum. Do not select a global minimum on noise.
+            if (previous < 0.12f && normalized >= previous)
+            {
+                // Refine on the original difference curve, without the normalization bias.
+                float curvature = left + right - 2 * middle;
+                float shift = curvature > 0 ? 0.5f * (left - right) / curvature : 0;
+                float hz = sampleRate / (lag - 1 + Math.Clamp(shift, -0.5f, 0.5f));
+                return hz is >= MinHz and <= MaxHz ? hz : 0;
+            }
+
+            left = middle;
+            middle = right;
+            previous = normalized;
         }
 
-        Fft.Forward(buf);
+        return 0;
+    }
 
-        // Амплитудный спектр
-        int half = _fftSize / 2;
-        float[] spec = new float[half];
-        for (int i = 0; i < half; i++)
-            spec[i] = buf[i].Magnitude;
-
-        // HPS — 5 гармоник (было 4)
-        float[] hps = (float[])spec.Clone();
-        for (int h = 2; h <= 5; h++)
-            for (int i = 0; i < half / h; i++)
-                hps[i] *= spec[i * h];
-
-        // Диапазон гитары: 70–1400 Гц
-        int minBin = (int)(70f * _fftSize / _sampleRate);
-        int maxBin = Math.Min((int)(1400f * _fftSize / _sampleRate), half / 5);
-        int peak = minBin;
-        float peakVal = 0f;
-
-        for (int i = minBin; i < maxBin && i < hps.Length; i++)
+    private static float SquaredDistance(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        var sum = Vector<float>.Zero;
+        int i = 0;
+        for (; i <= a.Length - Vector<float>.Count; i += Vector<float>.Count)
         {
-            if (hps[i] > peakVal) { peakVal = hps[i]; peak = i; }
+            var diff = new Vector<float>(a[i..]) - new Vector<float>(b[i..]);
+            sum += diff * diff;
         }
 
-        // Проверка качества: пик должен быть значительно выше среднего
-        float avg = 0f;
-        int count = 0;
-        for (int i = minBin; i < maxBin && i < hps.Length; i++)
+        float result = Vector.Sum(sum);
+        for (; i < a.Length; i++)
         {
-            avg += hps[i];
-            count++;
+            float diff = a[i] - b[i];
+            result += diff * diff;
         }
-        avg /= Math.Max(count, 1);
-
-        if (peakVal < avg * 5f) return 0f;  // пик слабый — шум
-
-        // Параболическая интерполяция ПО HPS (не по spec!)
-        float freq;
-        if (peak > 0 && peak < hps.Length - 1)
-        {
-            float l = hps[peak - 1], c = hps[peak], r = hps[peak + 1];
-            float d = 2f * c - l - r;
-            float delta = Math.Abs(d) > 1e-10f ? 0.5f * (r - l) / d : 0f;
-            freq = (peak + delta) * _sampleRate / (float)_fftSize;
-        }
-        else
-        {
-            freq = peak * _sampleRate / (float)_fftSize;
-        }
-
-        return (freq >= 70f && freq <= 1400f) ? freq : 0f;
+        return result;
     }
 }

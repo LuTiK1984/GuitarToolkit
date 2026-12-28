@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using GuitarToolkit.Core.Services;
@@ -111,7 +112,7 @@ public class AudioBridge : IAudioPlayback, IDisposable
 
     public AudioBridge()
     {
-        Tuner = new TunerEngine(sampleRate: SampleRate);
+        Tuner = new TunerEngine();
         Metronome = new MetronomeEngine();
         Metronome.Initialize(SampleRate);
 
@@ -123,9 +124,10 @@ public class AudioBridge : IAudioPlayback, IDisposable
         _mixer.AddMixerInput(new MetronomeProvider(Metronome, SampleRate));
     }
 
-    public void StartInput(int deviceIndex)
+    public bool StartInput(int deviceIndex)
     {
         StopInput();
+        Tuner.Reset();
 
         try
         {
@@ -137,32 +139,30 @@ public class AudioBridge : IAudioPlayback, IDisposable
             };
             _waveIn.DataAvailable += OnDataAvailable;
             _waveIn.StartRecording();
+            return true;
         }
         catch (Exception ex)
         {
             AppLogger.Error("Audio input startup failed.", ex);
+            StopInput();
+            return false;
         }
     }
 
     public void StopInput()
     {
-        _waveIn?.StopRecording();
-        _waveIn?.Dispose();
+        if (_waveIn == null) return;
+        _waveIn.DataAvailable -= OnDataAvailable;
+        _waveIn.StopRecording();
+        _waveIn.Dispose();
         _waveIn = null;
     }
 
     private void OnDataAvailable(object? sender, WaveInEventArgs e)
     {
-        int count = e.BytesRecorded / 2;
-        float[] samples = new float[count];
-
-        for (int i = 0; i < count; i++)
-        {
-            short s16 = BitConverter.ToInt16(e.Buffer, i * 2);
-            samples[i] = s16 / 32768f;
-        }
-
-        Tuner.ProcessSamples(samples, count);
+        if (sender != _waveIn) return;
+        var pcm = MemoryMarshal.Cast<byte, short>(e.Buffer.AsSpan(0, e.BytesRecorded));
+        Tuner.ProcessSamples<short>(pcm, 1f / 32768);
     }
 
     public void Dispose()

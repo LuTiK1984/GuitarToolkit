@@ -16,7 +16,7 @@ public partial class ToolkitHostView : UserControl
 
         _settings = UserSettings.Load();
 
-        TunerTab.Initialize(tuner, _settings);
+        TunerTab.Initialize(tuner, audioHost, _settings);
         MetronomeTab.Initialize(metronome, _settings);
         ChordTab.Initialize(audioHost, _settings);
         IntervalTab.Initialize(audioHost);

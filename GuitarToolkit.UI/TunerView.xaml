@@ -237,8 +237,6 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="8"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="10"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
@@ -297,7 +295,7 @@
                                        HorizontalAlignment="Center"
                                        RenderTransformOrigin="0.5,0.5"/>
                             <TextBlock x:Name="FreqLabel"
-                                       Text="— Hz"
+                                       Text="— Гц"
                                        Style="{StaticResource MutedText}"
                                        FontSize="15"
                                        HorizontalAlignment="Center"
@@ -343,7 +341,7 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                                 <Polygon x:Name="NeedleArrow"
-                                         Points="0,-20 7,11 -7,11"
+                                         Visibility="Hidden" Points="0,-20 7,11 -7,11"
                                          Fill="{DynamicResource AccentBrush}">
                                     <Polygon.RenderTransform>
                                         <TranslateTransform x:Name="NeedleTranslate" X="170" Y="33"/>
@@ -354,13 +352,12 @@
 
                         <TextBlock x:Name="CentsLabel"
                                    Grid.Row="4"
-                                   Text="0 &#x446;&#x435;&#x43D;&#x442;&#x43E;&#x432;"
+                                   Text="—"
                                    Style="{StaticResource MutedText}"
                                    FontSize="13"
                                    HorizontalAlignment="Center"/>
 
-                        <Border x:Name="InTuneIndicator"
-                                Grid.Row="6"
+                        <Border Grid.Row="6"
                                 Background="{DynamicResource ControlBrush}"
                                 CornerRadius="6"
                                 Padding="12 6"
@@ -373,24 +370,6 @@
                         </Border>
                     </Grid>
                 </Border>
-
-                <Grid Grid.Row="4">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="6"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="&#x421;&#x442;&#x440;&#x443;&#x43D;&#x44B;"
-                               Style="{StaticResource GroupLabel}"/>
-                    <ItemsControl x:Name="StringsPanel"
-                                  Grid.Row="2">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="6"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </Grid>
             </Grid>
         </Border>
 
@@ -437,7 +416,7 @@
                                         Click="RefDown_Click"/>
                                 <TextBlock x:Name="RefLabel"
                                            Text="440"
-                                           Foreground="{DynamicResource AccentBrush}"
+                                           Foreground="{DynamicResource TextBrush}"
                                            FontSize="18"
                                            FontWeight="Bold"
                                            Width="46"
@@ -511,47 +490,23 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="4"
-                    Style="{StaticResource Panel}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="8"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="10"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="&#x414;&#x430;&#x43B;&#x44C;&#x448;&#x435; &#x441;&#x44E;&#x434;&#x430; &#x43F;&#x440;&#x43E;&#x441;&#x44F;&#x442;&#x441;&#x44F;"
-                               Style="{StaticResource GroupLabel}"/>
-                    <WrapPanel Grid.Row="2">
-                        <Border Style="{StaticResource SectionPanel}"
-                                Margin="0 0 6 6"
-                                Padding="8 6">
-                            <TextBlock Text="&#x441;&#x442;&#x440;&#x43E;&#x431;"
-                                       Style="{StaticResource MutedText}"/>
-                        </Border>
-                        <Border Style="{StaticResource SectionPanel}"
-                                Margin="0 0 6 6"
-                                Padding="8 6">
-                            <TextBlock Text="&#x440;&#x435;&#x436;&#x438;&#x43C; &#x441;&#x442;&#x440;&#x443;&#x43D;"
-                                       Style="{StaticResource MutedText}"/>
-                        </Border>
-                        <Border Style="{StaticResource SectionPanel}"
-                                Margin="0 0 6 6"
-                                Padding="8 6">
-                            <TextBlock Text="&#x441;&#x442;&#x430;&#x431;&#x438;&#x43B;&#x44C;&#x43D;&#x43E;&#x441;&#x442;&#x44C;"
-                                       Style="{StaticResource MutedText}"/>
-                        </Border>
-                        <Border Style="{StaticResource SectionPanel}"
-                                Margin="0 0 6 6"
-                                Padding="8 6">
-                            <TextBlock Text="&#x448;&#x443;&#x43C;&#x43E;&#x432;&#x43E;&#x439; &#x43F;&#x43E;&#x440;&#x43E;&#x433;"
-                                       Style="{StaticResource MutedText}"/>
-                        </Border>
-                    </WrapPanel>
-                    <TextBlock Grid.Row="4"
-                               Style="{StaticResource MutedText}"/>
-                </Grid>
+            <Border Grid.Row="4" Style="{StaticResource Panel}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Цель настройки" Style="{StaticResource GroupLabel}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TargetLabel" Text="—" FontSize="26" FontWeight="Bold"
+                               Foreground="{DynamicResource TextBrush}"
+                               HorizontalAlignment="Center" Margin="0 8 0 16"/>
+                    <ItemsControl x:Name="StringsPanel">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="6"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <TextBlock x:Name="HintLabel" Style="{StaticResource MutedText}"
+                               TextAlignment="Center" Margin="8 16 8 0"/>
+                </StackPanel>
             </Border>
         </Grid>
     </Grid>

@@ -17,4 +17,22 @@ public static class Tunings
         { "Half Step Down",     new[] { "Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4" } },
         { "Full Step Down",     new[] { "D2", "G2", "C3", "F3", "A3", "D4" } },
     };
+
+    /// <summary>Отклонение от ближайшей открытой струны. За пределами строя цель не выбираем.</summary>
+    public static (int Index, float Cents) ClosestString(float frequency, string[] strings, float referenceA)
+    {
+        int index = -1;
+        float cents = 250;
+        for (int i = 0; i < strings.Length; i++)
+        {
+            float target = NoteUtils.NoteToFrequency(strings[i], referenceA);
+            float delta = 1200 * MathF.Log2(frequency / target);
+            if (Math.Abs(delta) < Math.Abs(cents))
+            {
+                index = i;
+                cents = delta;
+            }
+        }
+        return (index, index < 0 ? 0 : cents);
+    }
 }

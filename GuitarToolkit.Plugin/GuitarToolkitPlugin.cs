@@ -78,7 +78,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
         }
         if (sr <= 0) sr = 44100;
 
-        Tuner = new TunerEngine(sampleRate: sr);
+        Tuner = new TunerEngine();
         Metronome = new MetronomeEngine();
         Metronome.Initialize(sr);
         AppLogger.Info($"Plugin initialized. SampleRate={sr}");
@@ -99,17 +99,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
                 outR[i] = input[i];
             }
 
-            try
-            {
-                float[] floatBuf = new float[len];
-                for (int i = 0; i < len; i++)
-                    floatBuf[i] = (float)input[i];
-                Tuner.ProcessSamples(floatBuf, len);
-            }
-            catch (Exception ex)
-            {
-                AppLogger.Warning("Plugin tuner processing failed.", ex);
-            }
+            Tuner.ProcessSamples<double>(input);
 
             try
             {

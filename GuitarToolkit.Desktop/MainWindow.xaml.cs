@@ -135,8 +135,8 @@ public partial class MainWindow : Window
     {
         if (deviceIndex < 0) return;
 
-        _audio.StartInput(deviceIndex);
-        _toolkitView?.SetInputStatus("\u25CF \u0417\u0430\u043F\u0438\u0441\u044C", true);
+        bool active = _audio.StartInput(deviceIndex);
+        _toolkitView?.SetInputStatus(active ? "● Запись" : "Ошибка входа", active);
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
