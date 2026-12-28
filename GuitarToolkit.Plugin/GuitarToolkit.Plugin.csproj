@@ -30,22 +30,18 @@
   <!-- После сборки: копируем и переименовываем бридж-файлы в output -->
   <Target Name="CopyBridgeFiles" AfterTargets="Build">
     <PropertyGroup>
-      <NuGetCache>$(UserProfile)\.nuget\packages</NuGetCache>
-      <Vst3Source>$(NuGetCache)\audioplugsharpvst3\0.7.9\contentFiles\vst</Vst3Source>
-      <WpfSource>$(NuGetCache)\audioplugssharpwpf\0.7.9</WpfSource>
+      <BridgeFiles>$(NuGetPackageRoot)\audioplugsharpvst3\0.7.9\contentFiles</BridgeFiles>
     </PropertyGroup>
 
     <!-- AudioPlugSharpVst.vst3 → GuitarToolkit.PluginBridge.vst3 -->
-    <Copy SourceFiles="$(Vst3Source)\AudioPlugSharpVst.vst3"
+    <Copy SourceFiles="$(BridgeFiles)\vst\AudioPlugSharpVst.vst3"
           DestinationFiles="$(OutputPath)GuitarToolkit.PluginBridge.vst3"
-          SkipUnchangedFiles="true"
-          Condition="Exists('$(Vst3Source)\AudioPlugSharpVst.vst3')" />
+          SkipUnchangedFiles="true" />
 
     <!-- Ijwhost.dll -->
-    <Copy SourceFiles="$(Vst3Source)\Ijwhost.dll"
+    <Copy SourceFiles="$(BridgeFiles)\other\Ijwhost.dll"
           DestinationFolder="$(OutputPath)"
-          SkipUnchangedFiles="true"
-          Condition="Exists('$(Vst3Source)\Ijwhost.dll')" />
+          SkipUnchangedFiles="true" />
 
     <!-- runtimeconfig для WPF-плагина -->
     <ItemGroup>
