@@ -1,235 +1,252 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Threading;
+using System.Windows.Input;
 using GuitarToolkit.Core.DSP;
 using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.UI;
 
-public partial class IntervalTrainerView : UserControl, IThemeAware
+public partial class IntervalTrainerView : TheoryView
 {
-    private IAudioPlayback? _audio;
-    private readonly IntervalTrainer _trainer = new();
-    private float[]? _lastSamples;
-    private bool _questionActive = false;
-    private DispatcherTimer? _autoAdvanceTimer;
+    private IntervalTrainer _trainer = null!;
+    private bool _hint;
+    private static readonly string[] DirectionNames = ["Вверх", "Вниз", "Вместе"];
+    private static readonly string[] ModeNames = ["Тренировка", "Ошибки", "Экзамен"];
+    private static readonly int[] Easy = [1, 2, 3, 4, 5, 6, 7];
+    private bool Exam => _trainer.Mode == TrainingMode.Exam;
+    private bool Revealed => _trainer.Answer != null;
+    private const string Chart = "M4 19v-6m5 6V7m5 12V3m5 16V9";
+    private const string Ear = "M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z";
+    private const string Hint = "M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4";
+    private static string Percent(int correct, int total) => total == 0 ? "—" : $"{Math.Round(100d * correct / total)}%";
 
-    private static SolidColorBrush BrushCorrect => ThemeManager.GetBrush("GoodBrush");
-    private static SolidColorBrush BrushWrong => ThemeManager.GetBrush("DangerBrush");
-    private static SolidColorBrush BrushAccent => ThemeManager.GetBrush("AccentBrush");
-    private static SolidColorBrush BrushBtn => ThemeManager.GetBrush("ControlBrush");
-    private static SolidColorBrush BrushButtonBorder => ThemeManager.GetBrush("PanelBorderBrush");
-    private static SolidColorBrush BrushPanelDark => ThemeManager.GetBrush("DarkBrush");
-    private static SolidColorBrush BrushText => ThemeManager.GetBrush("TextBrush");
-    private static SolidColorBrush BrushDim => ThemeManager.GetBrush("MutedTextBrush");
+    public IntervalTrainerView() => InitializeComponent();
 
-    public IntervalTrainerView()
+    protected override void Setup()
     {
-        InitializeComponent();
+        _trainer = new IntervalTrainer(Settings.IntervalScores);
+        Settings.IntervalScores = _trainer.Scores;
+        _trainer.SetDirection(Enum.IsDefined(Settings.IntervalDirection) ? Settings.IntervalDirection : IntervalDirection.Up);
+        if (!_trainer.Start(TrainingMode.Practice, Settings.IntervalPool ?? Easy)) _trainer.Start(TrainingMode.Practice, Easy);
+        Settings.IntervalPool = _trainer.Pool;
+        Play.Content = Glyph(Triangle, true, 21);
+        Listen.Content = Row(Glyph(Ear, size: 38), Txt("   Слушать интервал", 22));
     }
 
-    public void ApplyTheme()
+    public override void ApplyTheme()
     {
-        ResetButtonColors();
-        if (!_questionActive)
-        {
-            ResultLabel.Foreground = BrushDim;
-            ResultBorder.Background = BrushPanelDark;
-        }
+        base.ApplyTheme();
+        Neck.InvalidateVisual();
     }
 
-    public void Initialize(IAudioPlayback audio)
-    {
-        _audio = audio;
-        BuildAnswerButtons();
+    private void PlayClick(object sender, RoutedEventArgs e) => PlayPair(true);
 
-        _autoAdvanceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
-        _autoAdvanceTimer.Tick += (s, e) =>
-        {
-            _autoAdvanceTimer.Stop();
-            if (_audio != null) PlayNewQuestion();
-        };
+    private void PlayPair(bool toggle = false)
+    {
+        if (!toggle) Stop();
+        Sound(sr => TheoryAudio.Interval(_trainer.Shape, _trainer.Direction, sr), Play);
     }
 
-    private void UpdateVisibleButtons()
+    private void ChangeDirection(int value)
     {
-        AnswerButtons.Items.Clear();
-
-        int max = _trainer.MaxSemitones;
-        int start = _trainer.IncludeUnison ? 0 : 1;
-
-        for (int i = start; i <= max && i < IntervalTrainer.AllIntervals.Length; i++)
-        {
-            var interval = IntervalTrainer.AllIntervals[i];
-            var btn = new Button
-            {
-                Content = $"{interval.ShortName}\n{interval.Name}",
-                Width = 112, Height = 50,
-                FontSize = 12, FontWeight = FontWeights.Bold,
-                Background = BrushBtn, Foreground = BrushText,
-                BorderBrush = BrushButtonBorder,
-                BorderThickness = new Thickness(1),
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Margin = new Thickness(0, 0, 6, 6),
-                Padding = new Thickness(8, 0, 8, 0),
-                Style = (Style)FindResource("TrainerButton"),
-                Tag = interval.Semitones,
-                IsEnabled = false,
-                ToolTip = $"{interval.Name} ({interval.Semitones} полутонов)"
-            };
-            btn.Click += Answer_Click;
-            AnswerButtons.Items.Add(btn);
-        }
+        _trainer.SetDirection((IntervalDirection)value);
+        Settings.IntervalDirection = _trainer.Direction;
+        Refresh();
+        PlayPair();
     }
 
-    private void BuildAnswerButtons()
+    private void ToggleEar()
     {
-        AnswerButtons.Items.Clear();
-        UpdateVisibleButtons();
+        Settings.EarTraining = !Settings.EarTraining;
+        Refresh();
+        if (Settings.EarTraining && !Revealed) PlayPair();
     }
 
-    private void SetButtonsEnabled(bool enabled)
+    private void Start(TrainingMode mode, IEnumerable<int>? selected = null)
     {
-        foreach (var item in AnswerButtons.Items)
-            if (item is Button btn) btn.IsEnabled = enabled;
+        if (!_trainer.Start(mode, selected)) { Notice("Пока нет ошибок для повторения"); return; }
+        Settings.IntervalPool = _trainer.Pool;
+        _hint = false;
+        Refresh();
+        PlayPair();
     }
 
-    private void ResetButtonColors()
+    private void Answer(int value)
     {
-        foreach (var item in AnswerButtons.Items)
-        {
-            if (item is Button btn)
-            {
-                btn.Background = BrushBtn;
-                btn.BorderBrush = BrushButtonBorder;
-                btn.Foreground = BrushText;
-            }
-        }
+        if (Revealed) return;
+        _trainer.CheckAnswer(value);
+        _hint = false;
+        Refresh();
+        if (Actions.Children[^1] is Button next) next.Focus();
     }
 
-    // ── Играть ───────────────────────────────────────────────
-
-    private void PlayNewQuestion()
+    private void Advance()
     {
-        if (_audio == null) return;
-
-        ResetButtonColors();
-        var (f1, f2) = _trainer.GenerateQuestion();
-        _lastSamples = NoteSynth.GenerateInterval(f1, f2, _audio.SampleRate);
-        _audio.PlaySamples(_lastSamples);
-
-        _questionActive = true;
-        SetButtonsEnabled(true);
-        RepeatButton.IsEnabled = true;
-
-        ResultLabel.Text = "Слушай и выбери интервал...";
-        ResultLabel.Foreground = BrushAccent;
-        ResultBorder.Background = AlphaBrush("AccentBrush", 30);
-    }
-
-    private void Play_Click(object sender, RoutedEventArgs e) => PlayNewQuestion();
-
-    private void Repeat_Click(object sender, RoutedEventArgs e)
-    {
-        if (_lastSamples != null && _audio != null)
-            _audio.PlaySamples(_lastSamples);
-    }
-
-    // ── Ответ ────────────────────────────────────────────────
-
-    private void Answer_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_questionActive || sender is not Button btn) return;
-
-        int answered = (int)btn.Tag;
-        bool correct = _trainer.CheckAnswer(answered);
-
-        _questionActive = false;
-        SetButtonsEnabled(false);
-
-        foreach (var item in AnswerButtons.Items)
-        {
-            if (item is Button b)
-            {
-                int tag = (int)b.Tag;
-                if (tag == _trainer.CurrentInterval.Semitones)
-                {
-                    b.Background = BrushCorrect;
-                    b.BorderBrush = BrushCorrect;
-                    b.Foreground = BrushPanelDark;
-                }
-                else if (tag == answered && !correct)
-                {
-                    b.Background = BrushWrong;
-                    b.BorderBrush = BrushWrong;
-                    b.Foreground = BrushPanelDark;
-                }
-            }
-        }
-
-        if (correct)
-        {
-            ResultLabel.Text = $"✓ Верно! {_trainer.CurrentInterval.Name}";
-            ResultLabel.Foreground = BrushCorrect;
-            ResultBorder.Background = AlphaBrush("GoodBrush", 30);
-        }
+        if (Exam && !Revealed) return;
+        Stop();
+        bool finished = Exam && _trainer.ExamCount == IntervalTrainer.ExamLength;
+        bool reviewed = _trainer.Mode == TrainingMode.Review && _trainer.Missed.Length == 0;
+        _trainer.Next();
+        _hint = false;
+        Refresh();
+        if (finished) Statistics(true);
         else
         {
-            ResultLabel.Text = $"✗ Нет! Было: {_trainer.CurrentInterval.Name}";
-            ResultLabel.Foreground = BrushWrong;
-            ResultBorder.Background = AlphaBrush("DangerBrush", 30);
+            if (reviewed) Notice("Все ошибки исправлены");
+            PlayPair();
         }
-
-        UpdateStats();
-
-        // Автопереход к следующему вопросу через 1.5 сек
-        _autoAdvanceTimer?.Stop();
-        _autoAdvanceTimer?.Start();
     }
 
-    private void UpdateStats()
+    protected override bool Shortcut(Key key)
     {
-        StatsLabel.Text = $"{_trainer.CorrectAnswers}/{_trainer.TotalAnswers} ({_trainer.Accuracy:F0}%)";
-    }
-
-    private void Difficulty_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (DifficultyBox?.SelectedItem is ComboBoxItem item && item.Tag != null
-            && AnswerButtons != null)
+        if (key == Key.P) PlayPair(true);
+        else if (key == Key.Enter && Revealed && (Keyboard.FocusedElement is not Button button ||
+                 Actions.Children.Contains(button))) Advance();
+        else if (key is >= Key.D1 and <= Key.D9 || key is >= Key.NumPad1 and <= Key.NumPad9)
         {
-            int val = int.Parse(item.Tag.ToString()!);
-            if (val >= 13)
-            {
-                _trainer.MaxSemitones = 12;
-                _trainer.IncludeUnison = true;
-            }
-            else
-            {
-                _trainer.MaxSemitones = val;
-                _trainer.IncludeUnison = false;
-            }
-            UpdateVisibleButtons();
+            int index = key >= Key.NumPad1 ? key - Key.NumPad1 : key - Key.D1;
+            if (index >= _trainer.Choices.Length) return false;
+            Answer(_trainer.Choices[index]);
+        }
+        else return false;
+        return true;
+    }
+
+    protected override void Refresh()
+    {
+        var pool = _trainer.Pool;
+        string range = pool.SequenceEqual(Easy) ? "До квинты" : pool.Length == 12 && pool[0] == 1 ? "До октавы" :
+            pool.Length == 13 ? "Все интервалы" : $"Свой набор · {pool.Length}";
+        RangeButton.Content = Row(Glyph("M3 6h18M6 12h12M9 18h6", size: 17), Txt("   " + range + "  "), Glyph(Down, size: 12));
+        string stats = Exam ? $"{_trainer.ExamCount} / {IntervalTrainer.ExamLength}" :
+            _trainer.TotalAnswers == 0 ? "Статистика" : $"{_trainer.CorrectAnswers} / {_trainer.TotalAnswers}    {Percent(_trainer.CorrectAnswers, _trainer.TotalAnswers)}";
+        Stats.Content = Row(Glyph(Chart), Txt("  " + stats));
+        Bar.Visibility = Training.Visibility = Show(!Zoom);
+        HeaderRow.Height = new GridLength(Zoom ? 0 : 70);
+        Directions.Content = Segments(DirectionNames, (int)_trainer.Direction, ChangeDirection,
+            ["M4 18 19 5m-9 0h9v9", "M4 6l15 13M10 19h9v-9", "M7 4v16M17 4v16"]);
+        Training.Content = Segments(ModeNames, (int)_trainer.Mode, i =>
+        {
+            if ((int)_trainer.Mode == i) return;
+            if (i == 1 && _trainer.Missed.Length == 0) { Notice("Пока нет ошибок для повторения"); return; }
+            ConfirmExam(() => Start((TrainingMode)i));
+        }, ["M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 3v4h4",
+            "M4 10a8 8 0 1 1 1 7M4 5v5h5", "M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6"]);
+
+        DrawQuestion();
+        BuildAnswers();
+        Actions.Children.Clear();
+        var ear = Btn("На слух", _ => ToggleEar(), Settings.EarTraining, Ear);
+        ear.ToolTip = "Скрывать гриф до ответа";
+        Actions.Children.Add(ear);
+        if (Revealed)
+        {
+            var next = Btn(Exam && _trainer.ExamCount == IntervalTrainer.ExamLength ? "Итоги" : "Дальше   →", _ => Advance());
+            next.SetResourceReference(BackgroundProperty, Accent);
+            next.SetResourceReference(ForegroundProperty, "DarkBrush");
+            next.Width = 138;
+            next.Height = 45;
+            next.Margin = new Thickness(10, 0, 0, 0);
+            Actions.Children.Add(next);
+        }
+        else if (Exam) Actions.Children.Add(Btn("Завершить экзамен", _ =>
+        {
+            Stop();
+            _trainer.Start(TrainingMode.Practice);
+            Refresh();
+            Statistics(true);
+        }));
+        else
+        {
+            Actions.Children.Add(Btn("Подсказка", _ => { _hint = !_hint; Refresh(); }, _hint, Hint));
+            Actions.Children.Add(Btn("Пропустить   ›", _ => Advance()));
         }
     }
 
-    private void Reset_Click(object sender, RoutedEventArgs e)
+    private string Note(FretPoint p) => Harmony.Name(p.Pitch, Settings.PreferFlats) + (p.Midi / 12 - 1);
+
+    private string Finger(FretPoint p, FretPoint other)
     {
-        _autoAdvanceTimer?.Stop();
-        _trainer.ResetStats();
-        UpdateStats();
-        ResetButtonColors();
-        _questionActive = false;
-        SetButtonsEnabled(false);
-        ResultLabel.Text = "Статистика сброшена. Нажми «Играть»";
-        ResultLabel.Foreground = BrushDim;
-        ResultBorder.Background = BrushPanelDark;
+        string where = $"{6 - p.String}-я · ";
+        if (p.Fret == 0) return where + "открытая";
+        int span = p.Fret - other.Fret;
+        string finger = other.Fret == 0 || span < 0 ? "указательный" : span switch
+        {
+            0 when _trainer.Direction == IntervalDirection.Together && Math.Abs(p.String - other.String) == 1 => "мини-баррэ",
+            0 when p.String < other.String => "указательный",
+            0 or 1 => "средний", 2 => "безымянный", _ => "мизинец"
+        };
+        return where + $"{p.Fret} лад · {finger}";
     }
 
-    private static SolidColorBrush AlphaBrush(string resourceName, byte alpha)
+    private void DrawQuestion()
     {
-        Color color = ThemeManager.GetColor(resourceName);
-        color.A = alpha;
-        return new SolidColorBrush(color);
+        int n = _trainer.Shape.Distance;
+        bool together = _trainer.Direction == IntervalDirection.Together;
+        var (a, b) = _trainer.Shape.Ordered(_trainer.Direction);
+        string distance = n + (n == 1 ? " полутон" : n is >= 2 and <= 4 ? " полутона" : " полутонов");
+        Question.Text = Revealed ? _trainer.CurrentInterval.Name : "Какой интервал?";
+        Question.FontSize = Revealed ? 35 : 43;
+        bool correct = n == _trainer.Answer;
+        Fingers.Children.Clear();
+        if (Revealed)
+        {
+            string verdict = correct ? "Верно" : "Ваш ответ — " + IntervalTrainer.AllIntervals[_trainer.Answer!.Value].ShortName;
+            Detail.Text = $"{verdict}    ·    {Note(a)}{(together ? " + " : " → ")}{Note(b)}    ·    {distance}";
+            Fingers.Children.Add(Txt("●  " + Finger(a, b) + "     ", 13, Accent));
+            Fingers.Children.Add(Txt("●  " + Finger(b, a), 13, Mint));
+            if (_trainer.Alternatives.Length > 1)
+            {
+                var change = Btn("Другая позиция", _ => { _trainer.ChangeShape(); DrawQuestion(); }, icon: Shuffle);
+                change.ToolTip = "Те же ноты на других струнах";
+                Fingers.Children.Add(change);
+            }
+        }
+        else Detail.Text = _hint ? distance : Exam ? $"Задание {_trainer.ExamCount + 1} из {IntervalTrainer.ExamLength}" :
+            _trainer.Mode == TrainingMode.Review ? $"Осталось исправить · {_trainer.Missed.Length}" :
+            Settings.EarTraining ? "Нажмите P или кнопку воспроизведения" : "Определите расстояние между нотами на грифе";
+        Detail.SetResourceReference(ForegroundProperty, !Revealed ? Dim : correct ? Mint : "DangerBrush");
+        bool hidden = Settings.EarTraining && !Revealed;
+        Neck.Visibility = Show(!hidden);
+        Listen.Visibility = Show(hidden);
+        var pair = new IntervalMarkers(a, b, Revealed ? Note(a) : together ? "•" : "1",
+            Revealed ? Note(b) : together ? "•" : "2", together);
+        Neck.Update(new(Settings, 0, [], [], NoteMode.Notes, -1, null, null, 0, null, pair), null, true);
+        Neck.IsHitTestVisible = false;
+        AutomationProperties.SetName(Neck, $"{6-a.String}-я струна, лад {a.Fret}. {6-b.String}-я струна, лад {b.Fret}");
+    }
+
+    private void BuildAnswers()
+    {
+        Answers.Children.Clear();
+        var choices = _trainer.Choices;
+        bool compact = choices.Length > 8;
+        foreach (int i in choices)
+        {
+            var item = IntervalTrainer.AllIntervals[i];
+            var b = Btn(item.Name, _ => Answer(i));
+            b.ToolTip = item.Name;
+            bool hit = Revealed && i == _trainer.Shape.Distance, wrong = _trainer.Answer == i && !hit;
+            string color = hit ? Mint : wrong ? "DangerBrush" : Accent;
+            var stack = new StackPanel();
+            var shorthand = Txt(item.ShortName, compact ? 19 : 23, color);
+            shorthand.HorizontalAlignment = HorizontalAlignment.Center;
+            stack.Children.Add(shorthand);
+            if (!compact)
+            {
+                var title = Txt(item.Name, 12, "ToneTextBrush");
+                title.HorizontalAlignment = HorizontalAlignment.Center;
+                stack.Children.Add(title);
+            }
+            b.Content = stack;
+            b.Padding = new Thickness(1);
+            b.Margin = new Thickness(4);
+            b.MaxWidth = 160;
+            b.Height = compact ? 64 : 82;
+            b.SetResourceReference(BackgroundProperty, hit || wrong ? "KeyBrush" : "SubtleBrush");
+            b.IsEnabled = !Revealed || hit || wrong;
+            Answers.Children.Add(b);
+        }
     }
 }

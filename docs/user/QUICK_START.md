@@ -39,6 +39,26 @@ In **Гаммы**, click a note to highlight it across the neck. **Позици�
 
 Use **← / →** to change the fingering, position or octave step, **P** to play or stop and **F** to enlarge the diagram. The star saves a chord or scale. The sliders in the header let you mirror the neck for left-handed playing and select 12, 17 or 24 frets.
 
+### Intervals and the circle of fifths
+
+In **Интервалы**, select **Вместе** to hear both notes at once on different strings. **На слух** hides the notes until you answer. Use **Ошибки** to revisit missed intervals or **Экзамен** for ten questions.
+
+In **Круг квинт**, choose a major key on the outer ring or a minor key on the inner ring. Select a chord in the center to hear it and highlight its notes. **Переход** helps connect keys and **Подбор** finds keys that fit your chords. On both pages, **P** plays or stops audio and **F** enlarges the diagram.
+
+### Progressions, ideas and melodies
+
+These pages share one sketch. In **Прогрессии**, pick a bar and a chord, or drag a chord onto a bar. In **Идеи**, the center row is your progression. Select a chord above for a close substitution or below for more contrast. Lock a bar to keep it during generation. In **Мелодии**, drag a note vertically to change its pitch, or edit it with the keyboard. Use **P** to play, **Ctrl+Z** to undo and the star to save the complete sketch.
+
+The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted GuitarToolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token without extra melody weighting. **Без модели** uses the demo generator.
+
+### Tabs and practice
+
+Open **Табы** in the instrument menu. Open or drop a Guitar Pro or MusicXML file, or choose **Попробовать на примере**. The top right library includes folder search, recent files and favorites. A failed import keeps your current score open.
+
+Click a beat to seek or drag across measures to loop. The arrow beside the loop sets precise bounds and saves a bookmark. **Тренер** can raise the tempo after a number of repeats or alternate between playing the selected part and muting it. **Практика** shows the current fingering and outlines the next one. Use the mixer for track levels, solo and mute. The view menu controls notation and a second part.
+
+Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for the click and **R** for measure actions. Right-click a measure for harmonic suggestions. Sending the suggested chords to progressions replaces the active sketch and supports **Ctrl+Z**. The tuning line opens transposition, tuner and local MP3/WAV accompaniment. Align recordings manually. Playback follows the score clock and cannot automatically correct a different performance tempo.
+
 ## 3. VST3 plugin
 
 1. Download `GuitarToolkit_VST3_v.<version>.zip`.
@@ -136,6 +156,28 @@ When asking about VST3, include:
 В **Гаммах** нажмите на ноту, чтобы выделить её на всём грифе. **Позиция** выделяет пять ладов, а **Октава** показывает путь от тоники до следующей тоники. В семиступенных гаммах откройте **Аккорды**, выберите трезвучие и нажмите **Аппликатуры**.
 
 Клавиши **← / →** меняют аппликатуру, позицию или шаг октавы. **P** включает и останавливает звук, **F** увеличивает схему. Звёздочка сохраняет аккорд или гамму в избранном. Кнопка с ползунками вверху открывает настройки для левшей и выбор длины грифа на 12, 17 или 24 лада.
+
+### Интервалы и круг квинт
+
+В **Интервалах** выберите **Вместе**, чтобы услышать обе ноты одновременно на разных струнах. Режим **На слух** скрывает ноты до ответа. В **Ошибках** можно повторить сложные интервалы, а в **Экзамене** пройти десять заданий.
+
+В **Круге квинт** выберите мажорную тональность на внешнем кольце или минорную на внутреннем. Нажмите на аккорд в центре, чтобы услышать его и подсветить ноты. **Переход** помогает связать две тональности, **Подбор** ищет тональности по аккордам. На обеих вкладках **P** включает и останавливает звук, **F** увеличивает схему.
+
+### Прогрессии, идеи и мелодии
+
+Три вкладки работают с одним эскизом. В **Прогрессиях** выберите такт и аккорд или перетащите аккорд в такт. В **Идеях** по центру идёт текущая прогрессия. Сверху расположены близкие замены, снизу — контрастные. Нажмите на замену, чтобы применить её. Замок защищает такт при генерации. В **Мелодиях** меняйте высоту ноты перетаскиванием или стрелками. **P** включает воспроизведение, **Ctrl+Z** отменяет правку, звёздочка сохраняет эскиз целиком.
+
+Индикатор рядом с кнопкой генерации открывает меню модели. Зелёная точка означает, что модель прошла пробный запуск. Используйте совместимые ONNX из доверенных источников. Для мелодий выберите также соответствующий словарь JSON. Программа запоминает пути к файлам. **Топ 1** выбирает самый вероятный токен без дополнительной коррекции повторов и пауз. **Без модели** включает демонстрационный генератор.
+
+### Табы и практика
+
+Выберите **Табы** в меню инструментов. Откройте или перетащите файл Guitar Pro или MusicXML либо нажмите **Попробовать на примере**. В библиотеке доступны поиск по папке, недавние файлы и избранное. При ошибке импорта текущая партия остаётся открытой.
+
+Нажмите на ноту для перехода или протяните мышью по тактам для повтора. Стрелка у петли открывает точные границы и сохранение закладки. **Тренер** повышает скорость через заданное число повторов или поочерёдно включает и заглушает выбранную дорожку. В **Практике** гриф показывает текущую позицию и следующую пунктиром. Микшер управляет громкостью, соло и заглушением отдельных дорожек. В настройках вида можно выбрать нотную запись и вторую партию.
+
+**Пробел** запускает воспроизведение или ставит его на паузу. **L** управляет петлёй, **C** отсчётом, **N** метрономом, **R** открывает действия с тактом. В меню правой кнопки мыши есть разбор гармонии. Предложенные аккорды можно перенести в прогрессии с заменой текущего эскиза. Для отмены используйте **Ctrl+Z**.
+
+Нажмите на строй под названием композиции для транспонирования, перехода в тюнер или подключения MP3/WAV. Сдвиг записи задаётся вручную. Если темп исполнения расходится с табулатурой, автоматического выравнивания нет.
 
 ## 3. VST3-плагин
 

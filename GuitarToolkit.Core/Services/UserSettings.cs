@@ -1,4 +1,5 @@
 using System.Text.Json;
+using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.Core.Services;
 
@@ -45,7 +46,19 @@ public class UserSettings
     public int ScaleStart { get; set; } = 5;
     public HashSet<string> FavoriteScales { get; set; } = new();
 
+    public int CircleKey { get; set; }
+    public HashSet<int> FavoriteKeys { get; set; } = new();
+    public int[] IntervalPool { get; set; } = [1, 2, 3, 4, 5, 6, 7];
+    public IntervalScore[] IntervalScores { get; set; } = [];
+    public IntervalDirection IntervalDirection { get; set; }
+    public bool EarTraining { get; set; }
+
     // Прогрессии
+    public ComposerScore? Composer { get; set; }
+    public List<SavedSketch> Sketches { get; set; } = [];
+    public string? IdeaModelPath { get; set; }
+    public string? PhraseModelPath { get; set; }
+    public string? PhraseDictionary { get; set; }
     public string LastProgressionKey { get; set; } = "C";
     public int LastModeIndex { get; set; } = 0;
     public int ProgressionBPM { get; set; } = 120;
@@ -67,6 +80,16 @@ public class UserSettings
     public bool TabAutoScroll { get; set; } = true;
     public double TabSyncOffsetMilliseconds { get; set; } = 0d;
     public bool TabSoloSelectedTrack { get; set; }
+    public List<TabBookmark> TabBookmarks { get; set; } = [];
+    public int TabNotation { get; set; }
+    public int TabBarsPerRow { get; set; }
+    public bool TabRibbon { get; set; }
+    public bool TabLarge { get; set; }
+    public bool TabFrets { get; set; }
+    public bool TabRhythm { get; set; } = true;
+    public bool TabMetronome { get; set; }
+    public int TabCountIn { get; set; }
+    public bool TabCountEach { get; set; }
     public bool TabMuteSelectedTrack { get; set; }
 
     // ── Файл ─────────────────────────────────────────────────

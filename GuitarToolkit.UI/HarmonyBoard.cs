@@ -10,7 +10,9 @@ namespace GuitarToolkit.UI;
 
 internal enum NoteMode { Fingers, Notes, Degrees }
 internal sealed record BoardState(UserSettings Options, int Root, string[] Notes, string[] Degrees, NoteMode Mode,
-    int Highlight, int? Window, FretPoint[]? Route, int Step, Triad? Triad);
+    int Highlight, int? Window, FretPoint[]? Route, int Step, Triad? Triad, IntervalMarkers? Interval = null);
+
+internal sealed record IntervalMarkers(FretPoint First, FretPoint Second, string FirstLabel, string SecondLabel, bool Together);
 
 /// <summary>One drawing surface for chord charts, thumbnails and horizontal fretboards.</summary>
 public sealed class HarmonyBoard : FrameworkElement
@@ -54,9 +56,10 @@ public sealed class HarmonyBoard : FrameworkElement
         _targets.Clear();
         if (_state == null || ActualHeight <= 0 || ActualWidth <= 0) return;
         _face = new Typeface(TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-        int n = Math.Max(Options.FretCount, _shape?.Chord.Frets.Max() ?? 0);
+        int n = _state.Interval != null ? 12 : Math.Max(Options.FretCount, _shape?.Chord.Frets.Max() ?? 0);
         double width = _neck ? Math.Max(1030, n * 61 + 96) : 360;
         double height = _neck ? 354 : 419;
+        if (_state.Interval != null) width = Math.Clamp(ActualWidth * height / ActualHeight, 1030, 1240);
         double scale = Math.Min(ActualWidth / width, ActualHeight / height);
         var m = new Matrix(scale, 0, 0, scale, (ActualWidth - scale * width) / 2, (ActualHeight - scale * height) / 2);
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
@@ -207,7 +210,11 @@ public sealed class HarmonyBoard : FrameworkElement
         for (int f = 0; f <= count; f++)
         {
             Fret(dc, new(FretX(f), 30), new(FretX(f), 290), f == 0);
-            if (f == 0) continue;
+            if (f == 0)
+            {
+                if (_state.Interval != null) Label(dc, new(X(0), 320), "0", 16, Dim);
+                continue;
+            }
             bool dot = f % 12 is 0 or 3 or 5 or 7 or 9;
             if (dot)
             {
@@ -220,6 +227,32 @@ public sealed class HarmonyBoard : FrameworkElement
         {
             WireString(dc, s, new(FretX(0), Y(s)), new(FretX(count), Y(s)));
             Label(dc, new(X(0), Y(s)), _shape?.Chord.Frets[s] == -1 ? "×" : ScaleLibrary.NoteNames[ScaleLibrary.StandardTuning[s]], 16, Dim);
+        }
+        if (_state.Interval is { } pair)
+        {
+            var a = new Point(X(pair.First.Fret), Y(pair.First.String));
+            var b = new Point(X(pair.Second.Fret), Y(pair.Second.String));
+            Vector delta = b - a;
+            double r = delta.Length < 50 ? 18 : 22;
+            dc.DrawLine(new Pen(Ink("AppBackgroundBrush"), 7), a, b);
+            dc.DrawLine(new Pen(Accent, 2.5), a, b);
+            if (!pair.Together && delta.Length > 60)
+            {
+                var middle = a + delta / 2;
+                delta.Normalize();
+                var side = new Vector(-delta.Y, delta.X) * 6;
+                foreach (var tip in new[] { side, -side })
+                    dc.DrawLine(new Pen(Accent, 2.3), middle + delta * 4, middle - delta * 4 + tip);
+            }
+            void Mark(Point p, Brush color, string text)
+            {
+                dc.DrawEllipse(Ink("AppBackgroundBrush"), new Pen(color, 1.4), p, r + 2, r + 2);
+                dc.DrawEllipse(color, null, p, r, r);
+                Label(dc, p, text, r * (text.Length == 3 ? .64 : text.Length == 2 ? .82 : 1), Ink("DarkBrush"));
+            }
+            Mark(a, Accent, pair.FirstLabel);
+            Mark(b, Root, pair.SecondLabel);
+            return;
         }
         if (_state.Route is { } route)
         {

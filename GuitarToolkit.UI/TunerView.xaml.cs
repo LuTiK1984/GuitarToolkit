@@ -72,7 +72,7 @@ public partial class TunerView : UserControl, IThemeAware
     {
         _tools.SaveTo(settings);
         settings.ReferenceA = Reference;
-        settings.TuningIndex = Chromatic ? Tunings.All.Count : TuningBox.SelectedIndex;
+        settings.TuningIndex = Chromatic ? Tunings.All.Count : TuningBox.SelectedIndex == Tunings.All.Count ? 0 : TuningBox.SelectedIndex;
     }
 
     public void ApplyTheme()
@@ -194,10 +194,36 @@ public partial class TunerView : UserControl, IThemeAware
         }
     }
 
+    private string[]? _tabStrings;
+    internal void TuneFor(int[] notes)
+    {
+        int i = Tunings.All.Values.ToList().FindIndex(strings => strings.Select(note =>
+            (int)Math.Round(69 + 12 * Math.Log2(NoteUtils.NoteToFrequency(note) / 440d))).SequenceEqual(notes));
+        if (notes.Length is < 1 or > 12 || notes.Any(n => n < 12 || n > 127))
+        {
+            ChromaticMode.IsChecked = true;
+        }
+        else
+        {
+            AutoMode.IsChecked = true;
+            if (i < 0)
+            {
+                _tabStrings = notes.Select(n => ChromaticNotes[n % 12] + (n / 12 - 1)).ToArray();
+                TuningBox.ItemsSource = Tunings.All.Keys.Select(k => k.Split(" (")[0]).Append("Из табов").ToArray();
+                i = Tunings.All.Count;
+            }
+            TuningBox.SelectedIndex = i;
+        }
+        BuildStrings();
+        ClearReading();
+    }
+
     private void BuildStrings()
     {
         if (TuningBox.SelectedIndex < 0) return;
-        _strings = Tunings.All.Values.ElementAt(TuningBox.SelectedIndex);
+        _strings = TuningBox.SelectedIndex == Tunings.All.Count && _tabStrings != null
+            ? _tabStrings : Tunings.All.Values.ElementAt(TuningBox.SelectedIndex);
+        _selected = Math.Clamp(_selected, 0, _strings.Length - 1);
         StringsPanel.Children.Clear();
         var notes = Chromatic ? ChromaticNotes : _strings;
         StringsPanel.MaxWidth = Chromatic ? 1100 : 780;
@@ -212,15 +238,15 @@ public partial class TunerView : UserControl, IThemeAware
             {
                 DataContext = new
                 {
-                    Number = Chromatic ? "" : (6 - i).ToString(),
-                    Gauge = Chromatic ? 0 : Gauges[i],
+                    Number = Chromatic ? "" : (notes.Length - i).ToString(),
+                    Gauge = Chromatic ? 0 : Gauges[(int)Math.Round(i * 5d / Math.Max(1, notes.Length - 1))],
                     Wound = !Chromatic && i < 3 ? Visibility.Visible : Visibility.Collapsed
                 },
                 Style = (Style)FindResource("StringKey"),
                 ToolTip = Chromatic ? $"Прослушать {note}" : $"{note} · {NoteUtils.NoteToFrequency(note, Reference):F2} Гц",
                 Content = text
             };
-            AutomationProperties.SetName(key, Chromatic ? $"Прослушать {note}" : $"Струна {6-i}, {note}");
+            AutomationProperties.SetName(key, Chromatic ? $"Прослушать {note}" : $"Струна {notes.Length-i}, {note}");
             key.Click += (_, _) =>
             {
                 if (Chromatic)
@@ -267,7 +293,7 @@ public partial class TunerView : UserControl, IThemeAware
             if (!e.IsRepeat) _tools.FocusButton.IsChecked = _tools.FocusButton.IsChecked != true;
             UpdateFocus();
         }
-        else if (e.Key is >= Key.D1 and <= Key.D6) SelectString(Key.D6 - e.Key);
+        else if (e.Key is >= Key.D1 and <= Key.D9 && e.Key - Key.D0 <= _strings.Length) SelectString(_strings.Length - (e.Key - Key.D0));
         else return false;
         e.Handled = true;
         return true;

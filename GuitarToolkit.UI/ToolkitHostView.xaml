@@ -163,7 +163,8 @@
                 </ComboBox>
                 <Border DockPanel.Dock="Right" x:Name="WindowButtons" Width="0"/>
                 <StackPanel x:Name="HarmonyTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
-                    <Button Style="{StaticResource FlatButton}" Click="OtherHarmony">
+                    <StackPanel x:Name="ComposerTools" Orientation="Horizontal" Visibility="Collapsed"/>
+                    <Button x:Name="OtherButton" Style="{StaticResource FlatButton}" Click="OtherHarmony">
                         <StackPanel Orientation="Horizontal">
                             <Path x:Name="OtherIcon" Style="{StaticResource Icon}" Stroke="{DynamicResource AccentBrush}"/>
                             <TextBlock x:Name="OtherLabel" Margin="8,0" VerticalAlignment="Center"/>
@@ -236,29 +237,23 @@
                 <local:HarmonyView x:Name="FretboardTab"/>
             </TabItem>
 
-            <TabItem Header="Интервалы" Tag="M5 16v-6a7 7 0 0 1 14 0v6M5 12h3v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-3v7h3a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z">
-                <ScrollViewer>
-                    <local:IntervalTrainerView x:Name="IntervalTab"/>
-                </ScrollViewer>
+            <TabItem x:Name="IntervalsPage" Header="Интервалы" Tag="M5 16v-6a7 7 0 0 1 14 0v6M5 12h3v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-3v7h3a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z">
+                <local:IntervalTrainerView x:Name="IntervalTab"/>
             </TabItem>
 
             <TabItem Header="Прогрессии" Tag="M4 8h15l-4-4M20 16H5l4 4">
-                <ScrollViewer>
-                    <local:ProgressionView x:Name="ProgressionTab"/>
-                </ScrollViewer>
+                <local:ComposerView Page="0" x:Name="ProgressionTab"/>
             </TabItem>
 
             <TabItem Header="Идеи" Tag="M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2Z">
-                <ScrollViewer>
-                    <local:InspirationView x:Name="InspirationTab"/>
-                </ScrollViewer>
+                <local:ComposerView Page="1" x:Name="InspirationTab"/>
             </TabItem>
 
             <TabItem Header="Мелодии" Tag="M9 17V6l10-2v11M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0Zm10-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0Z">
-                <local:MelodyIdeasView x:Name="MelodyIdeasTab"/>
+                <local:ComposerView Page="2" x:Name="MelodyIdeasTab"/>
             </TabItem>
 
-            <TabItem Header="Круг квинт" Tag="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v9l8 4m-8-4-8 4M9 8h6">
+            <TabItem x:Name="CirclePage" Header="Круг квинт" Tag="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v9l8 4m-8-4-8 4M9 8h6">
                 <local:CircleOfFifthsView x:Name="CircleTab"/>
             </TabItem>
 

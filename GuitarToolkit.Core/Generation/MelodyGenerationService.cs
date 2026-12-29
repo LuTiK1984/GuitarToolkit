@@ -1,4 +1,4 @@
-﻿namespace GuitarToolkit.Core.Generation;
+namespace GuitarToolkit.Core.Generation;
 
 public sealed class MelodyGenerationService
 {
@@ -55,7 +55,9 @@ public sealed class MelodyGenerationService
                 output = _fallbackModel.PredictNext(input);
             }
 
-            var guardedProbabilities = ApplyMusicalGuards(output.NextTokenProbabilities, tokens, beats, targetBeats);
+            var guardedProbabilities = request.UseMusicalGuards
+                ? ApplyMusicalGuards(output.NextTokenProbabilities, tokens, beats, targetBeats)
+                : output.NextTokenProbabilities;
             string token = _sampler.Sample(guardedProbabilities, request.Temperature, request.TopK, random);
             if (token == "<EOS>")
                 break;
@@ -321,4 +323,3 @@ public sealed class MelodyGenerationService
         };
     }
 }
-

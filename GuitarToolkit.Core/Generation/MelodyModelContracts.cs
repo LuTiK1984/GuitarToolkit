@@ -43,6 +43,8 @@ public interface IMelodyNextTokenModel
 
 public sealed class MelodyGenerationRequest
 {
+    public bool UseMusicalGuards { get; init; } = true;
+
     public string RootNote { get; init; } = "E";
 
     public string Mode { get; init; } = "NaturalMinor";

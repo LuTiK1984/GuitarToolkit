@@ -61,7 +61,9 @@ User-installed models still live in:
 %AppData%\GuitarToolkit\models\MelodyPhraseTransformer.vocab.json
 ```
 
-At runtime the app prefers the user-installed model pair from `%AppData%`. If those files are missing, it falls back to the bundled release model in the application directory. If loading or inference fails, the app falls back to the deterministic demo generator and shows that status in the UI.
+The composer prefers the paths selected in each generator. With no explicit selection it checks `%AppData%` first, then the bundled files. A replacement must pass a prediction and output vocabulary check before the active session is replaced. A failed generation leaves the sketch intact. The demo generator is an explicit choice.
+
+To check an integration, run both bundled models, try a mismatched model and dictionary, and switch tabs while generating. Check that locked bars enter the progression history and that the melody uses the edited chords. With Top 1 selected, extra weighting is off. A phrase ending early leaves silence. The reference pitch for degree 1 at token octave 4 in A is 220 Hz.
 
 The helper script for the current training sandbox is:
 
@@ -210,7 +212,9 @@ models\MelodyPhraseTransformer.vocab.json
 %AppData%\GuitarToolkit\models\MelodyPhraseTransformer.vocab.json
 ```
 
-Во время работы программа сначала пытается использовать пользовательскую модель из `%AppData%`. Если её нет, берёт bundled-модель из папки приложения. Если модель не загрузилась или inference завершился ошибкой, программа переключается на встроенный fallback-генератор и показывает этот статус в интерфейсе.
+Редактор использует пути, выбранные в каждом генераторе. Если пользователь ничего не выбирал, программа проверяет `%AppData%`, затем папку приложения. Перед заменой активной модели выполняются пробное предсказание и проверка размера выхода по словарю. При ошибке генерации эскиз остаётся без изменений. Демонстрационный режим включается вручную.
+
+При проверке запустите обе встроенные модели, попробуйте несовместимую модель и словарь, смените вкладку при генерации. Проверьте, что закреплённые такты попадают в историю, а мелодия учитывает отредактированные аккорды. В режиме «Топ 1» дополнительная коррекция весов выключена. Если фраза завершилась раньше, остаток времени занимает пауза. Для первой ступени в ля при октаве токена 4 опорная частота равна 220 Гц.
 
 Не коммить случайные checkpoint-файлы, датасеты и экспериментальные модели. В репозиторий должны попадать только отобранные релизные ONNX-модели с понятным происхождением.
 

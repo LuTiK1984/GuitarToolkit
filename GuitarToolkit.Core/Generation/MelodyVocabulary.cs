@@ -89,6 +89,24 @@ public sealed class MelodyVocabulary
         return Tokens[id];
     }
 
+    public static MelodyVocabulary LoadChecked(string path)
+    {
+        using var stream = File.OpenRead(path);
+        var document = JsonSerializer.Deserialize<VocabularyDocument>(stream)
+            ?? throw new InvalidDataException("Пустой словарь мелодий.");
+        var vocabulary = FromDocument(document);
+        if (vocabulary.Tokens.Any(string.IsNullOrWhiteSpace) ||
+            vocabulary.Count != vocabulary.Tokens.Distinct().Count() ||
+            !new[] { "<PAD>", "<UNK>", "<BOS>", "<EOS>" }.All(vocabulary.Tokens.Contains) ||
+            new[] { vocabulary.ModeTokens, vocabulary.StyleTokens, vocabulary.MoodTokens,
+                vocabulary.MeterTokens, vocabulary.BarTokens, vocabulary.ProgressionTokens, vocabulary.PhraseTokens }.Any(g => g.Count == 0) ||
+            !vocabulary.PhraseTokens.Any(t => t.StartsWith("D:")) ||
+            vocabulary.PhraseTokens.Any(t => !System.Text.RegularExpressions.Regex.IsMatch(t,
+                @"^(?:R|D:(?:1|b2|2|b3|3|4|#4|5|b6|6|b7|7|8)(?::[0-8])?):1/(?:16|8|4|2)$")))
+            throw new InvalidDataException("Неверные группы или токены словаря мелодий.");
+        return vocabulary;
+    }
+
     public static MelodyVocabulary LoadOrDefault(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))

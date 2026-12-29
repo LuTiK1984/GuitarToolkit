@@ -7,7 +7,7 @@ internal static class RuntimeModelPaths
     private static string UserModelDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarToolkit", "models");
 
-    private static string BundledModelDirectory
+    internal static string BundledModelDirectory
     {
         get
         {

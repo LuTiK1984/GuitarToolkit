@@ -9,8 +9,8 @@ namespace GuitarToolkit.UI;
 
 public partial class AboutView : UserControl
 {
-    private const string GitHubUrl = "https://github.com/LuTiK1984/GuitarToolkitVST";
-    private const string LicenseUrl = "https://github.com/LuTiK1984/GuitarToolkitVST/blob/master/LICENSE";
+    private const string GitHubUrl = "https://github.com/LuTiK1984/GuitarToolkit";
+    private const string LicenseUrl = "https://github.com/LuTiK1984/GuitarToolkit/blob/master/LICENSE";
 
     public AboutView()
     {
@@ -20,8 +20,8 @@ public partial class AboutView : UserControl
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion ?? "dev";
 
-        VersionText.Text = $"Version {version}";
-        LogPathText.Text = AppLogger.LogDirectory;
+        VersionText.Text = $"Версия {version.Split('+')[0]}";
+        LogsButton.ToolTip = AppLogger.LogDirectory;
     }
 
     private void GitHub_Click(object sender, RoutedEventArgs e)

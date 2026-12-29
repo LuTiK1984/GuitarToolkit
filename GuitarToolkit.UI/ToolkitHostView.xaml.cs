@@ -19,24 +19,44 @@ public partial class ToolkitHostView : UserControl
         TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
         MetronomeTab.Initialize(metronome, _settings, this);
         ChordTab.Initialize(this, audioHost, _settings, scales: false);
-        IntervalTab.Initialize(audioHost);
-        ProgressionTab.Initialize(audioHost, _settings);
-        InspirationTab.Initialize(audioHost);
-        MelodyIdeasTab.Initialize(audioHost);
-        CircleTab.Initialize(audioHost);
+        IntervalTab.Initialize(this, audioHost, _settings);
+        var studio = new ComposerSession(_settings);
+        foreach (var view in new ComposerView[] { ProgressionTab, InspirationTab, MelodyIdeasTab })
+        {
+            view.Session = studio;
+            view.Initialize(this, audioHost, _settings);
+            view.IsVisibleChanged += HarmonyVisibility;
+        }
+        CircleTab.Initialize(this, audioHost, _settings);
         FretboardTab.Initialize(this, audioHost, _settings, scales: true);
         ChordTab.IsVisibleChanged += HarmonyVisibility;
         FretboardTab.IsVisibleChanged += HarmonyVisibility;
-        Library.Click += (_, _) => ActiveHarmony?.OpenLibrary(Library);
-        HarmonyOptions.Click += (_, _) => ActiveHarmony?.OpenOptions(HarmonyOptions);
-        HarmonyFocus.Click += (_, _) => ActiveHarmony?.SetFocus(HarmonyFocus.IsChecked == true);
+        CircleTab.IsVisibleChanged += HarmonyVisibility;
+        IntervalTab.IsVisibleChanged += HarmonyVisibility;
+        Library.Click += (_, _) =>
+        {
+            if (ActiveTheory != null) ActiveTheory.OpenLibrary(Library);
+            else ActiveHarmony?.OpenLibrary(Library);
+        };
+        HarmonyOptions.Click += (_, _) =>
+        {
+            if (ActiveTheory != null) ActiveTheory.OpenOptions(HarmonyOptions);
+            else ActiveHarmony?.OpenOptions(HarmonyOptions);
+        };
+        HarmonyFocus.Click += (_, _) =>
+        {
+            ActiveTheory?.SetFocus(HarmonyFocus.IsChecked == true);
+            ActiveHarmony?.SetFocus(HarmonyFocus.IsChecked == true);
+        };
         SettingsTab.Initialize(_settings);
         SettingsTab.ThemeChanged += SettingsTab_ThemeChanged;
 
         if (enableTabs)
         {
-            _tabPlayerTab = new TabPlayerView(_settings);
+            _tabPlayerTab = new TabPlayerView();
             TabPlayerTabItem.Content = _tabPlayerTab;
+            _tabPlayerTab.Initialize(this, audioHost, _settings);
+            _tabPlayerTab.IsVisibleChanged += HarmonyVisibility;
         }
         else
         {
@@ -58,18 +78,54 @@ public partial class ToolkitHostView : UserControl
 
     private HarmonyView? ActiveHarmony => ToolkitTabs.SelectedContent as HarmonyView;
 
+    private TheoryView? ActiveTheory => ToolkitTabs.SelectedContent as TheoryView;
+
+    private TabItem Partner(object sender) => sender == CircleTab ? IntervalsPage : sender == IntervalTab ? CirclePage :
+        sender == ChordTab ? ScalesPage : ChordsPage;
+
+    internal void TuneFor(int[] midi)
+    {
+        TunerTab.TuneFor(midi);
+        ToolkitTabs.SelectedIndex = 0;
+    }
+
+    internal void ImportProgression(GuitarToolkit.Core.Models.ComposerScore score)
+    {
+        var session = ProgressionTab.Session;
+        session.Remember();
+        session.Score = score;
+        session.Index = session.First = session.Note = 0;
+        ShowComposer(0);
+    }
+
+    internal void ShowComposer(int page) => ToolkitTabs.SelectedIndex = 5 + page;
+
     private void HarmonyVisibility(object sender, DependencyPropertyChangedEventArgs e)
     {
-        HarmonyTools.Visibility = ChordTab.IsVisible || FretboardTab.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+        HarmonyTools.Visibility = ChordTab.IsVisible || FretboardTab.IsVisible || CircleTab.IsVisible || IntervalTab.IsVisible || ActiveTheory is ComposerView or TabPlayerView ? Visibility.Visible : Visibility.Collapsed;
         if (!(bool)e.NewValue) return;
-        var other = sender == ChordTab ? ScalesPage : ChordsPage;
+        bool tabs = sender is TabPlayerView;
+        bool composer = sender is ComposerView || tabs;
+        Library.Visibility = tabs ? Visibility.Collapsed : Visibility.Visible;
+        ComposerTools.Visibility = composer ? Visibility.Visible : Visibility.Collapsed;
+        OtherButton.Visibility = composer ? Visibility.Collapsed : Visibility.Visible;
+        HarmonyFocus.IsChecked = false;
+        if (sender is TabPlayerView sheet) { sheet.Header(ComposerTools); return; }
+        if (sender is ComposerView studio) { studio.Header(ComposerTools); return; }
+        var other = Partner(sender);
         OtherLabel.Text = (string)other.Header;
         OtherIcon.Data = System.Windows.Media.Geometry.Parse((string)other.Tag);
         HarmonyFocus.IsChecked = false;
     }
 
     private void OtherHarmony(object sender, RoutedEventArgs e) =>
-        ToolkitTabs.SelectedItem = ChordTab.IsVisible ? ScalesPage : ChordsPage;
+        ToolkitTabs.SelectedItem = Partner(ToolkitTabs.SelectedContent);
+
+    internal void OpenCircle(int slot)
+    {
+        ToolkitTabs.SelectedItem = CirclePage;
+        CircleTab.SelectKey(slot);
+    }
 
     internal void OpenHarmony(bool scales, int root, int type, bool triad = false)
     {
@@ -133,12 +189,11 @@ public partial class ToolkitHostView : UserControl
         if (Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
         if (TunerTab.IsVisible && TunerTab.HandleShortcut(e)) return;
         if (MetronomeTab.IsVisible && MetronomeTab.HandleShortcut(e)) return;
-        if (ActiveHarmony?.HandleShortcut(e) == true) return;
+        if (ActiveTheory is ComposerView composer && composer.HandleEditorKey(e)) return;
+        if (ActiveTheory?.HandleShortcut(e) == true || ActiveHarmony?.HandleShortcut(e) == true) return;
         if (e.Key == Key.Space && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.ButtonBase or ComboBox))
         {
-            if (ToolkitTabs.SelectedContent is TabPlayerView && _tabPlayerTab?.HandleShortcut(e) == true)
-                return;
-
+            if (ActiveTheory is TabPlayerView) return;
             if (!e.IsRepeat) MetronomeTab.ToggleStartStop();
             e.Handled = true;
         }
@@ -151,7 +206,7 @@ public partial class ToolkitHostView : UserControl
     {
         TunerTab.SaveTo(_settings);
         MetronomeTab.SaveTo(_settings);
-        ProgressionTab.SaveTo(_settings);
+        ProgressionTab.Session.Save(_settings);
         _tabPlayerTab?.SaveTo(_settings);
         _settings.Save();
     }

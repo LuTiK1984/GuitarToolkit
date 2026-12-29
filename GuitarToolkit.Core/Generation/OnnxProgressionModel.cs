@@ -61,6 +61,9 @@ public sealed class OnnxProgressionModel : IProgressionNextTokenModel, IDisposab
             });
 
             var logits = results.First(item => item.Name == "next_token_logits").AsTensor<float>();
+            if (logits.Rank != 2 || logits.Dimensions[0] != 1 || logits.Dimensions[1] != _vocabulary.Count ||
+                logits.Any(value => !float.IsFinite(value)))
+                throw new InvalidOperationException("Выход модели не соответствует словарю.");
 
             return new ProgressionModelOutput
             {

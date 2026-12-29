@@ -1,4 +1,4 @@
-﻿using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
 namespace GuitarToolkit.Core.Generation;
@@ -6,7 +6,7 @@ namespace GuitarToolkit.Core.Generation;
 public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
 {
     private const int MaxContextLength = 16;
-    private const int MaxSequenceLength = 32;
+    private int _sequenceLength = 32;
 
     private readonly MelodyVocabulary _vocabulary;
     private InferenceSession? _session;
@@ -18,6 +18,12 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
     {
         ModelPath = modelPath;
         _vocabulary = MelodyVocabulary.LoadOrDefault(vocabularyPath);
+    }
+
+    public OnnxMelodyPhraseModel(string modelPath, MelodyVocabulary vocabulary)
+    {
+        ModelPath = modelPath;
+        _vocabulary = vocabulary;
     }
 
     public string ModelPath { get; }
@@ -56,6 +62,9 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
             });
 
             var logits = results.First(item => item.Name == "next_token_logits").AsTensor<float>();
+            if (logits.Rank != 2 || logits.Dimensions[0] != 1 || logits.Dimensions[1] != _vocabulary.Count ||
+                logits.Any(value => !float.IsFinite(value)))
+                throw new InvalidOperationException("Выход модели не соответствует словарю.");
 
             return new MelodyModelOutput
             {
@@ -94,6 +103,11 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
             byte[] modelBytes = File.ReadAllBytes(ModelPath);
             _session = new InferenceSession(modelBytes);
             _contextLength = GetContextLength(_session) ?? MaxContextLength;
+            if (!_session.InputMetadata.TryGetValue("previous_tokens", out var previous) || previous.Dimensions.Length != 2)
+                throw new InvalidOperationException("Не найден вход previous_tokens.");
+            _sequenceLength = previous.Dimensions[1] > 0 ? previous.Dimensions[1] : 32;
+            if (_sequenceLength > 4096 || _contextLength > 4096)
+                throw new InvalidOperationException("Неподдерживаемая длина входа.");
             _loadedWriteTimeUtc = writeTimeUtc;
             _loadError = null;
             return true;
@@ -215,23 +229,18 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
         var phraseTokens = previousTokens
             .Where(token => !string.IsNullOrWhiteSpace(token) && token != "<BOS>" && token != "<EOS>")
             .Select(NormalizePhraseToken)
-            .TakeLast(MaxSequenceLength - 1)
+            .TakeLast(_sequenceLength - 1)
             .ToArray();
-
-        if (phraseTokens.Length == 0)
-        {
-            phraseTokens = new[] { _vocabulary.TryGetId("D:1:4:1/8", out _) ? "D:1:4:1/8" : "D:1:1/8" };
-        }
 
         var tokens = new List<string> { "<BOS>" };
         tokens.AddRange(phraseTokens);
-        while (tokens.Count < MaxSequenceLength)
+        while (tokens.Count < _sequenceLength)
         {
             tokens.Insert(0, "<PAD>");
         }
 
         return tokens
-            .TakeLast(MaxSequenceLength)
+            .TakeLast(_sequenceLength)
             .Select(token => (long)_vocabulary.GetIdOrUnknown(token.Trim()))
             .ToArray();
     }
@@ -318,6 +327,7 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
     private static string NormalizeProgressionToken(string token)
     {
         return token
+            .Replace("°", "_dim", StringComparison.Ordinal)
             .Replace("В°", "_dim", StringComparison.Ordinal)
             .Replace("Вє", "_dim", StringComparison.Ordinal);
     }
@@ -346,4 +356,3 @@ public sealed class OnnxMelodyPhraseModel : IMelodyNextTokenModel, IDisposable
         return token;
     }
 }
-

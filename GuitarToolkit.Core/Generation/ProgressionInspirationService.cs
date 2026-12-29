@@ -91,13 +91,17 @@ public sealed class ProgressionInspirationService
 
     private static GeneratedChord ToGeneratedChord(string token, string rootNote, IReadOnlyList<ProgressionStep> diatonic)
     {
-        string normalized = NormalizeRoman(token);
-        var step = diatonic.FirstOrDefault(item => NormalizeRoman(item.Degree) == normalized)
-            ?? TryBuildBorrowedChord(token, rootNote)
-            ?? diatonic.FirstOrDefault(item => NormalizeRoman(item.Degree).Equals("i", StringComparison.OrdinalIgnoreCase))
-            ?? diatonic[0];
+        var step = ResolveChord(token, rootNote, diatonic);
+        return new GeneratedChord(step.Degree, step.Root, step.ChordType);
+    }
 
-        return new GeneratedChord(token, step.Root, step.ChordType);
+    // Accidentals, diminished symbols and case carry independent musical meaning.
+    public static ProgressionStep ResolveChord(string token, string rootNote, IReadOnlyList<ProgressionStep> diatonic)
+    {
+        token = token.Trim().Replace("_dim", "°").Replace("♭", "b");
+        return diatonic.FirstOrDefault(item => item.Degree == token)
+            ?? TryBuildBorrowedChord(token, rootNote)
+            ?? diatonic[0];
     }
 
     private static ProgressionStep? TryBuildBorrowedChord(string token, string rootNote)
@@ -109,6 +113,7 @@ public sealed class ProgressionInspirationService
 
         int semitone = clean.ToUpperInvariant() switch
         {
+            "I" => 0,
             "BII" => 1,
             "II" => 2,
             "BIII" => 3,
@@ -133,7 +138,7 @@ public sealed class ProgressionInspirationService
         string qualityToken = clean.StartsWith("b", StringComparison.OrdinalIgnoreCase)
             ? clean[1..]
             : clean;
-        string chordType = char.IsLower(qualityToken.FirstOrDefault(char.IsLetter)) ? "m" : "Major";
+        string chordType = token.EndsWith("°") ? "dim" : token.EndsWith("+") ? "aug" : char.IsLower(qualityToken.FirstOrDefault(char.IsLetter)) ? "m" : "Major";
         string chordRoot = NoteNames[(rootIndex + semitone) % NoteNames.Length];
         return new ProgressionStep(token, chordRoot, chordType);
     }
@@ -159,11 +164,4 @@ public sealed class ProgressionInspirationService
             || mode.Contains("phrygian", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string NormalizeRoman(string value)
-    {
-        return value.Replace("°", "", StringComparison.Ordinal)
-            .Replace("b", "", StringComparison.OrdinalIgnoreCase)
-            .Replace("+", "", StringComparison.Ordinal)
-            .Trim();
-    }
 }

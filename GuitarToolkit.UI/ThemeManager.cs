@@ -16,7 +16,7 @@ public sealed record Palette(string Id, string Name, uint Night, uint NightCentr
     uint NightAccent, uint Day, uint DayCentre, uint DayAccent, uint DayInk)
 {
     public Color Accent(bool light) => Rgb(light ? DayAccent : NightAccent);
-    private static Color Rgb(uint hex) => Color.FromRgb((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
+    internal static Color Rgb(uint hex) => Color.FromRgb((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
 
     private static Color Mix(Color a, Color b, double amount)
     {

@@ -23,7 +23,6 @@ public partial class SettingsView : UserControl
         _isUpdating = true;
         try
         {
-            LanguageBox.SelectedIndex = settings.Language == "en-US" ? 1 : 0;
             var theme = ThemeManager.Parse(settings.ThemeName);
             DarkThemeButton.IsChecked = !theme.IsLight;
             LightThemeButton.IsChecked = theme.IsLight;
@@ -40,6 +39,8 @@ public partial class SettingsView : UserControl
         PaletteList.ItemsSource = ThemeManager.Palettes.Select(p => new
         {
             p.Name,
+            Preview = new LinearGradientBrush(Palette.Rgb(theme.IsLight ? p.DayCentre : p.NightCentre),
+                Palette.Rgb(theme.IsLight ? p.Day : p.Night), 60),
             Swatch = new SolidColorBrush(p.Accent(theme.IsLight))
         }).ToArray();
         PaletteList.SelectedIndex = ThemeManager.Palettes.ToList().FindIndex(p => p.Id == theme.Id);
@@ -69,9 +70,4 @@ public partial class SettingsView : UserControl
         ThemeChanged?.Invoke(this, theme);
     }
 
-    private void LanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isUpdating || _settings == null) return;
-        _settings.Language = LanguageBox.SelectedIndex == 1 ? "en-US" : "ru-RU";
-    }
 }

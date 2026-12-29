@@ -10,7 +10,7 @@ This file tracks tablature files that fail before GuitarToolkit can render them 
 - Observed: 2026-05-02
 - Symptom: opening the file fails during import with `System.IndexOutOfRangeException`.
 - Stack location: `AlphaTab.Importer.Gp3To5Importer.ReadChord(Beat beat)`.
-- GuitarToolkit behavior: the failed file is logged, hidden from the current tab picker list for the session, and removed from recent/favorite lists so it is not retried repeatedly by accident.
+- GuitarToolkit logs the failed import and marks the file in the library for the session. The current score, recent files and favorites are preserved.
 
 Notes:
 
@@ -34,7 +34,7 @@ Notes:
 - Обнаружено: 2026-05-02
 - Симптом: открытие файла падает во время импорта с `System.IndexOutOfRangeException`.
 - Место в stack trace: `AlphaTab.Importer.Gp3To5Importer.ReadChord(Beat beat)`.
-- Поведение GuitarToolkit: проблемный файл логируется, скрывается из текущего списка выбора табов на время сессии и удаляется из recent/favorite списков, чтобы он случайно не запускал падение снова.
+- GuitarToolkit записывает ошибку в журнал и отмечает файл в библиотеке до конца сеанса. Текущая партия, недавние файлы и избранное сохраняются.
 
 Заметки:
 

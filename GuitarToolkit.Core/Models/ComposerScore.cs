@@ -1,0 +1,117 @@
+using GuitarToolkit.Core.Generation;
+using System.Text.Json.Serialization;
+
+namespace GuitarToolkit.Core.Models;
+
+// Positions and lengths are in sixteenths. Silence is a gap, never a repeated note.
+public record ScoreNote(int Midi, int Start, int Length);
+public record ScoreBar(string Roman, bool Locked, List<ScoreNote> Notes);
+public record SavedSketch(string Name, ComposerScore Score);
+
+public sealed record ComposerScore
+{
+    public int Root { get; set; } = 9;
+    public int Mode { get; set; } = 1;
+    public int Tempo { get; set; } = 96;
+    public int Meter { get; set; }
+    public int Style { get; set; }
+    public int Mood { get; set; }
+    public int TopK { get; set; } = 5;
+    public int Variation { get; set; } = 57;
+    public int ChordVolume { get; set; } = 75;
+    public int NoteVolume { get; set; } = 85;
+    public List<ScoreBar> Bars { get; set; } = [];
+    [JsonIgnore] public int Ticks => Meter == 0 ? 16 : 12;
+    [JsonIgnore] public string Tonic => ProgressionBuilder.AllRoots[Root];
+    [JsonIgnore] public ProgressionStep[] Palette => ProgressionBuilder.GetDiatonicChords(Tonic, Mode);
+    [JsonIgnore] public double Seconds => 15.0 * Ticks / Tempo;
+    public static readonly string[] Meters = ["4/4", "3/4", "6/8"];
+    public static readonly string[] Styles = ["Rock", "Metal", "Pop", "Ambient", "Blues"];
+    public static readonly string[] Moods = ["Dark", "Epic", "Bright", "Calm", "Tense"];
+    [JsonIgnore]
+    public string ModelMode => Mode switch
+    {
+        0 or 5 or 7 or 9 => "Major",
+        4 => "Dorian",
+        6 => "Phrygian",
+        2 => "HarmonicMinor",
+        _ => "NaturalMinor"
+    };
+    public ComposerScore Copy() => this with { Bars = Bars.Select(b => b with { Notes = [.. b.Notes] }).ToList() };
+    public ProgressionStep Resolve(string roman) => ProgressionInspirationService.ResolveChord(roman, Tonic, Palette);
+    public static string Name(ProgressionStep chord) => chord.Root.Replace("#", "♯") +
+        (chord.ChordType switch { "Major" => "", "dim" => "°", "aug" => "+", _ => chord.ChordType });
+    public static int Pitch(ProgressionStep chord) => Array.IndexOf(ProgressionBuilder.AllRoots.ToArray(), chord.Root);
+    public static GuitarFingering Shape(ProgressionStep c) => GuitarFingering.For(Pitch(c), c.ChordType)[0];
+    public static int[] Tones(ProgressionStep c) =>
+        (c.ChordType switch { "dim" => new[] { 0, 3, 6 }, "aug" => [0, 4, 8], "m" => [0, 3, 7], "7" => [0, 4, 7, 10], _ => [0, 4, 7] })
+        .Select(n => (Pitch(c) + n) % 12).ToArray();
+
+    public ScoreBar CreateBar(int degree)
+    {
+        var mode = ProgressionBuilder.AllModes[Mode];
+        int i = degree % mode.Scale.Length;
+        var notes = new List<ScoreNote>();
+        int time = 0;
+        foreach (var (step, length) in new[] { (0, 2), (2, 2), (4, 4), (3, 2), (2, Ticks - 10) })
+        {
+            int k = i + step + (i < 4 ? mode.Scale.Length : 0);
+            notes.Add(new(36 + Root + mode.Scale[k % mode.Scale.Length] + 12 * (k / mode.Scale.Length), time, length));
+            time += length;
+        }
+        return new(mode.Roman[i], false, notes);
+    }
+
+    public void ChangeKey(int root, int mode)
+    {
+        var before = ProgressionBuilder.AllModes[Mode];
+        var after = ProgressionBuilder.AllModes[mode];
+        for (int i = 0; i < Bars.Count; i++)
+        {
+            var bar = Bars[i];
+            int d = Array.IndexOf(before.Roman, bar.Roman);
+            if (mode != Mode && d >= 0) Bars[i] = bar with { Roman = after.Roman[d % after.Roman.Length] };
+            for (int j = 0; j < bar.Notes.Count; j++)
+            {
+                var n = bar.Notes[j];
+                int k = Array.IndexOf(before.Scale, (n.Midi - Root + 120) % 12);
+                int change = mode != Mode && k >= 0 && k < after.Scale.Length ? after.Scale[k] - before.Scale[k] : 0;
+                bar.Notes[j] = n with { Midi = Math.Clamp(n.Midi + root - Root + change, 0, 127) };
+            }
+        }
+        Root = root;
+        Mode = mode;
+    }
+
+    public void SetMeter(int meter)
+    {
+        Meter = meter;
+        foreach (var bar in Bars)
+        {
+            bar.Notes.RemoveAll(n => n.Start >= Ticks);
+            for (int i = 0; i < bar.Notes.Count; i++)
+            {
+                var n = bar.Notes[i];
+                bar.Notes[i] = n with { Length = Math.Min(Ticks - n.Start, n.Length) };
+            }
+        }
+    }
+
+    public void PutPhrase(int start, int count, IEnumerable<GeneratedMelodyEvent> events)
+    {
+        for (int b = start; b < start + count; b++) Bars[b].Notes.Clear();
+        int t = 0;
+        foreach (var e in events)
+        {
+            int length = (int)Math.Round(e.Beats * 4);
+            if (t >= count * Ticks) break;
+            if (!e.IsRest)
+            {
+                // The reference renderer uses A3 (220 Hz) for degree 1 at token octave 4.
+                int midi = 48 + Root + MelodyGenerationService.GetDegreeSemitone(e.Degree) + 12 * e.OctaveOffset;
+                Bars[start + t / Ticks].Notes.Add(new(Math.Clamp(midi, 0, 127), t % Ticks, Math.Min(length, count * Ticks - t)));
+            }
+            t += length;
+        }
+    }
+}
