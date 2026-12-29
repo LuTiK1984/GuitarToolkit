@@ -110,7 +110,7 @@ public sealed class PitchDial : FrameworkElement
             {
                 for (int i = Math.Max(-50, (int)pos - 6); i <= Math.Min(50, (int)pos + 6); i++)
                 {
-                    if (Math.Abs(i - pos) > 6 || (!tuned && Math.Abs(i) <= _limit)) continue;
+                    if (Math.Abs(i - pos) > 6) continue;
                     double amount = .5 + .5 * Math.Cos(Math.PI * (i - pos) / 6);
                     dc.DrawLine(Line(tone, 1.3 + amount * 1.5), At(i, 293), At(i, 302 + 21 * amount));
                 }

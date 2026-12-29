@@ -18,6 +18,13 @@ public class UserSettings
     public int BPM { get; set; } = 120;
     public int BeatsPerMeasure { get; set; } = 4;
     public float MetronomeVolume { get; set; } = 0.8f;
+    public int BeatUnit { get; set; } = 4;
+    public int Subdivision { get; set; } = 1;
+    public string BeatLevels { get; set; } = "2111";
+    public int TempoStep { get; set; } = 5;
+    public int ClickSound { get; set; }
+    public bool MetronomeMotion { get; set; } = true;
+    public PracticePlan Practice { get; set; } = new();
 
     // Аккорды
     public string LastChordRoot { get; set; } = "C";

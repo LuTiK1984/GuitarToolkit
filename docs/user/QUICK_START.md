@@ -25,6 +25,12 @@ Open the latest GitHub Release and download the package you need:
 
 Use the instrument menu next to the GuitarToolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
 
+### Metronome
+
+Open **Метроном**. Press **Space** to start or stop, **T** to tap the tempo, **M** to mute and **F** to enlarge the readout. Click the BPM number to set the tempo and change the default ±5 step. Drag the scale or use the arrow keys for fine adjustments.
+
+Choose a time signature or enter 1–32 beats per bar. BPM counts the selected note value, so 6/8 has six eighth-note pulses. Split each pulse into 1–16 equal parts. Click a waveform to cycle between a normal beat, an accent and a rest. **Тренировка** adds a count-in, gradual acceleration or silent bars. Stopping an acceleration exercise restores the starting tempo.
+
 ## 3. VST3 plugin
 
 1. Download `GuitarToolkit_VST3_v.<version>.zip`.
@@ -108,6 +114,12 @@ When asking about VST3, include:
 В режиме «Авто» тюнер ищет ближайшую открытую струну. Чтобы закрепить струну, нажмите на её ноту или клавишу от **1** до **6**. В режиме «Хроматика» тюнер определяет ближайший полутон. Кнопка **A4** меняет эталонную частоту. В настройках тюнера справа вверху можно сузить зону с ±5 до ±2 центов. Клавиша **F** увеличивает шкалу.
 
 Чтобы сменить инструмент, нажмите на его название рядом с логотипом GuitarToolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
+
+### Метроном
+
+Откройте **Метроном**. Пробел запускает и останавливает отсчёт, **T** задаёт темп по нажатиям, **M** выключает звук, **F** увеличивает цифры. Нажмите на число BPM, чтобы ввести темп и изменить шаг кнопок ±5. Для точной настройки тяните шкалу или используйте стрелки.
+
+Выберите размер или введите от 1 до 32 долей в такте. BPM отсчитывает выбранную длительность, поэтому в размере 6/8 прозвучат шесть восьмых. Каждую долю можно разделить на 1–16 равных частей. Нажимайте на импульс, чтобы переключаться между обычным ударом, акцентом и паузой. В меню **Тренировка** доступны отсчёт перед стартом, плавное увеличение темпа по тактам и такты тишины. После остановки упражнения с ускорением вернётся исходный темп.
 
 ## 3. VST3-плагин
 

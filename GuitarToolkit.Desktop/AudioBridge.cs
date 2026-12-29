@@ -103,9 +103,7 @@ public class AudioBridge : IAudioPlayback, IDisposable
         public int Read(float[] buffer, int offset, int count)
         {
             Array.Clear(buffer, offset, count);
-            float[] temp = new float[count];
-            _engine.ProcessBlock(temp, count);
-            Array.Copy(temp, 0, buffer, offset, count);
+            _engine.ProcessBlock(buffer.AsSpan(offset, count));
             return count;
         }
     }

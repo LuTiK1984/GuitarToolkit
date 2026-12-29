@@ -162,6 +162,35 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
                 <Border DockPanel.Dock="Right" x:Name="WindowButtons" Width="0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsVisible, ElementName=MetronomeTab, Converter={StaticResource VisibleIf}}">
+                    <ToggleButton x:Name="Mute" Style="{StaticResource FlatButton}" ToolTip="Звук метронома (M)" AutomationProperties.Name="Выключить звук">
+                        <Grid>
+                            <Path Style="{StaticResource Icon}" Data="M3 9h4l5-4v14l-5-4H3Z"/>
+                            <Path>
+                                <Path.Style>
+                                    <Style TargetType="Path" BasedOn="{StaticResource Icon}">
+                                        <Setter Property="Data" Value="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=Mute}" Value="True">
+                                                <Setter Property="Data" Value="M16 10l5 5m0-5-5 5"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Grid>
+                    </ToggleButton>
+                    <Slider x:Name="MetroVolume" Minimum="0" Maximum="1" SmallChange=".05" Width="100"
+                            Style="{StaticResource StudioSlider}" AutomationProperties.Name="Громкость метронома"/>
+                    <Rectangle Width="1" Height="21" Fill="{DynamicResource PanelBorderBrush}" Margin="16,0,10,0"/>
+                    <ToggleButton x:Name="MetroFocus" Style="{StaticResource FlatButton}" ToolTip="Крупный режим (F)" AutomationProperties.Name="Крупный режим">
+                        <Path Style="{StaticResource Icon}" Data="M4 9V5H9 M15 5H20V9 M20 15V19H15 M9 19H4V15 M9 10l3-3 3 3m-6 4 3 3 3-3"/>
+                    </ToggleButton>
+                    <Button x:Name="MetroOptions" Style="{StaticResource FlatButton}" ToolTip="Настройки метронома" AutomationProperties.Name="Настройки метронома">
+                        <Path Style="{StaticResource Icon}" Data="M4 6h8m5 0h3M4 12h3m5 0h8M4 18h9m5 0h2M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/>
+                    </Button>
+                </StackPanel>
                 <local:TunerToolbar DockPanel.Dock="Right" x:Name="TunerTools" VerticalAlignment="Center"
                                 Visibility="{Binding IsVisible, ElementName=TunerTab, Converter={StaticResource VisibleIf}}"/>
             </DockPanel>

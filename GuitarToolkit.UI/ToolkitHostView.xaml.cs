@@ -17,7 +17,7 @@ public partial class ToolkitHostView : UserControl
         _settings = UserSettings.Load();
 
         TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
-        MetronomeTab.Initialize(metronome, _settings);
+        MetronomeTab.Initialize(metronome, _settings, this);
         ChordTab.Initialize(audioHost, _settings);
         IntervalTab.Initialize(audioHost);
         ProgressionTab.Initialize(audioHost, _settings);
@@ -98,12 +98,13 @@ public partial class ToolkitHostView : UserControl
     {
         if (Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
         if (TunerTab.IsVisible && TunerTab.HandleShortcut(e)) return;
+        if (MetronomeTab.IsVisible && MetronomeTab.HandleShortcut(e)) return;
         if (e.Key == Key.Space && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.ButtonBase or ComboBox))
         {
             if (ToolkitTabs.SelectedContent is TabPlayerView && _tabPlayerTab?.HandleShortcut(e) == true)
                 return;
 
-            MetronomeTab.ToggleStartStop();
+            if (!e.IsRepeat) MetronomeTab.ToggleStartStop();
             e.Handled = true;
         }
     }
