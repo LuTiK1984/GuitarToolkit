@@ -31,6 +31,14 @@ Open **Метроном**. Press **Space** to start or stop, **T** to tap the te
 
 Choose a time signature or enter 1–32 beats per bar. BPM counts the selected note value, so 6/8 has six eighth-note pulses. Split each pulse into 1–16 equal parts. Click a waveform to cycle between a normal beat, an accent and a rest. **Тренировка** adds a count-in, gradual acceleration or silent bars. Stopping an acceleration exercise restores the starting tempo.
 
+### Chords and scales
+
+In **Аккорды**, choose a root and a chord type. Compare fingerings in **Лента**, or use **Гриф** to see where they sit on the neck. Click **Подходящие гаммы** to find scales with the same root that contain every chord tone.
+
+In **Гаммы**, click a note to highlight it across the neck. **Позиция** isolates five frets. **Октава** traces one ascending octave. For seven-note scales, **Аккорды** lets you select a triad and open its fingerings.
+
+Use **← / →** to change the fingering, position or octave step, **P** to play or stop and **F** to enlarge the diagram. The star saves a chord or scale. The sliders in the header let you mirror the neck for left-handed playing and select 12, 17 or 24 frets.
+
 ## 3. VST3 plugin
 
 1. Download `GuitarToolkit_VST3_v.<version>.zip`.
@@ -120,6 +128,14 @@ When asking about VST3, include:
 Откройте **Метроном**. Пробел запускает и останавливает отсчёт, **T** задаёт темп по нажатиям, **M** выключает звук, **F** увеличивает цифры. Нажмите на число BPM, чтобы ввести темп и изменить шаг кнопок ±5. Для точной настройки тяните шкалу или используйте стрелки.
 
 Выберите размер или введите от 1 до 32 долей в такте. BPM отсчитывает выбранную длительность, поэтому в размере 6/8 прозвучат шесть восьмых. Каждую долю можно разделить на 1–16 равных частей. Нажимайте на импульс, чтобы переключаться между обычным ударом, акцентом и паузой. В меню **Тренировка** доступны отсчёт перед стартом, плавное увеличение темпа по тактам и такты тишины. После остановки упражнения с ускорением вернётся исходный темп.
+
+### Аккорды и гаммы
+
+В **Аккордах** выберите тонику и тип аккорда. Сравните аппликатуры в режиме **Лента** или посмотрите их расположение на **Грифе**. Кнопка **Подходящие гаммы** покажет гаммы с той же тоникой, в которые входят все ноты аккорда.
+
+В **Гаммах** нажмите на ноту, чтобы выделить её на всём грифе. **Позиция** выделяет пять ладов, а **Октава** показывает путь от тоники до следующей тоники. В семиступенных гаммах откройте **Аккорды**, выберите трезвучие и нажмите **Аппликатуры**.
+
+Клавиши **← / →** меняют аппликатуру, позицию или шаг октавы. **P** включает и останавливает звук, **F** увеличивает схему. Звёздочка сохраняет аккорд или гамму в избранном. Кнопка с ползунками вверху открывает настройки для левшей и выбор длины грифа на 12, 17 или 24 лада.
 
 ## 3. VST3-плагин
 

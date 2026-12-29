@@ -33,6 +33,17 @@ public class UserSettings
     // Гаммы
     public string LastScaleRoot { get; set; } = "C";
     public int LastScaleIndex { get; set; } = 0;
+    public bool LeftHanded { get; set; }
+    public bool FlatFretboard { get; set; }
+    public bool OutlineNotes { get; set; }
+    public bool PreferFlats { get; set; }
+    public int FretCount { get; set; } = 17;
+    public int ChordLayout { get; set; }
+    public int ChordLabels { get; set; }
+    public int ScaleLayout { get; set; }
+    public bool ScaleDegrees { get; set; }
+    public int ScaleStart { get; set; } = 5;
+    public HashSet<string> FavoriteScales { get; set; } = new();
 
     // Прогрессии
     public string LastProgressionKey { get; set; } = "C";

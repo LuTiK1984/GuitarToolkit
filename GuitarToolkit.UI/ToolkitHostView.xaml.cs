@@ -18,13 +18,18 @@ public partial class ToolkitHostView : UserControl
 
         TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
         MetronomeTab.Initialize(metronome, _settings, this);
-        ChordTab.Initialize(audioHost, _settings);
+        ChordTab.Initialize(this, audioHost, _settings, scales: false);
         IntervalTab.Initialize(audioHost);
         ProgressionTab.Initialize(audioHost, _settings);
         InspirationTab.Initialize(audioHost);
         MelodyIdeasTab.Initialize(audioHost);
         CircleTab.Initialize(audioHost);
-        FretboardTab.Initialize(audioHost, _settings);
+        FretboardTab.Initialize(this, audioHost, _settings, scales: true);
+        ChordTab.IsVisibleChanged += HarmonyVisibility;
+        FretboardTab.IsVisibleChanged += HarmonyVisibility;
+        Library.Click += (_, _) => ActiveHarmony?.OpenLibrary(Library);
+        HarmonyOptions.Click += (_, _) => ActiveHarmony?.OpenOptions(HarmonyOptions);
+        HarmonyFocus.Click += (_, _) => ActiveHarmony?.SetFocus(HarmonyFocus.IsChecked == true);
         SettingsTab.Initialize(_settings);
         SettingsTab.ThemeChanged += SettingsTab_ThemeChanged;
 
@@ -50,6 +55,35 @@ public partial class ToolkitHostView : UserControl
     }
 
     public event MouseButtonEventHandler? HeaderPressed;
+
+    private HarmonyView? ActiveHarmony => ToolkitTabs.SelectedContent as HarmonyView;
+
+    private void HarmonyVisibility(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        HarmonyTools.Visibility = ChordTab.IsVisible || FretboardTab.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+        if (!(bool)e.NewValue) return;
+        var other = sender == ChordTab ? ScalesPage : ChordsPage;
+        OtherLabel.Text = (string)other.Header;
+        OtherIcon.Data = System.Windows.Media.Geometry.Parse((string)other.Tag);
+        HarmonyFocus.IsChecked = false;
+    }
+
+    private void OtherHarmony(object sender, RoutedEventArgs e) =>
+        ToolkitTabs.SelectedItem = ChordTab.IsVisible ? ScalesPage : ChordsPage;
+
+    internal void OpenHarmony(bool scales, int root, int type, bool triad = false)
+    {
+        var target = scales ? FretboardTab : ChordTab;
+        target.SelectMusic(root, type, triad);
+        ToolkitTabs.SelectedItem = scales ? ScalesPage : ChordsPage;
+    }
+
+    internal void SetHarmonyTheme(ToolkitTheme theme)
+    {
+        _settings.ThemeName = ThemeManager.ToSettingsValue(theme);
+        SettingsTab.Initialize(_settings);
+        ApplyTheme(theme);
+    }
 
     public void ReserveWindowButtons(double width) => WindowButtons.Width = width;
 
@@ -99,6 +133,7 @@ public partial class ToolkitHostView : UserControl
         if (Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
         if (TunerTab.IsVisible && TunerTab.HandleShortcut(e)) return;
         if (MetronomeTab.IsVisible && MetronomeTab.HandleShortcut(e)) return;
+        if (ActiveHarmony?.HandleShortcut(e) == true) return;
         if (e.Key == Key.Space && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.ButtonBase or ComboBox))
         {
             if (ToolkitTabs.SelectedContent is TabPlayerView && _tabPlayerTab?.HandleShortcut(e) == true)
@@ -116,9 +151,7 @@ public partial class ToolkitHostView : UserControl
     {
         TunerTab.SaveTo(_settings);
         MetronomeTab.SaveTo(_settings);
-        ChordTab.SaveTo(_settings);
         ProgressionTab.SaveTo(_settings);
-        FretboardTab.SaveTo(_settings);
         _tabPlayerTab?.SaveTo(_settings);
         _settings.Save();
     }
