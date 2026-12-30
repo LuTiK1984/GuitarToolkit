@@ -2,14 +2,14 @@
 
 [Русская версия](#ru)
 
-GuitarToolkit ships a VST3 plugin package. DAW compatibility depends on the DAW, Windows, plugin scanning, and the full VST3 runtime folder being copied.
+The project maintainer tested [GuitarToolkit 2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) in FL Studio and REAPER on Windows, including live input from a physical audio interface.
 
 ## Current Status
 
 | DAW | Status | Notes |
 | --- | --- | --- |
-| FL Studio | Primary manual target | Re-scan after deployment. Check input assignment after plugin load. |
-| REAPER 7.73 x64 | 2.0 smoke test | The plugin loaded, its editor opened and the track input changed in an isolated project. Live audio and recording still need testing. |
+| [FL Studio](FL_STUDIO.md) | Tested with 2.0.0 | Rescan plugins in FL Studio after installation. |
+| [REAPER](REAPER.md) | Tested with 2.0.0 | In a separate check on REAPER 7.73 x64, the plugin loaded, its editor opened and the track input changed. |
 | Cubase | Untested | Should be compatible with VST3, but needs manual validation. |
 | Ableton Live | Untested | Should be compatible with VST3, but needs manual validation. |
 | Other VST3 hosts | Unknown | Reports are welcome through the DAW compatibility issue template. |
@@ -38,14 +38,14 @@ Logs are written to:
 
 [English version](#supported-daws)
 
-GuitarToolkit поставляется как VST3-плагин. Совместимость зависит от конкретной DAW, Windows, сканирования плагинов и того, был ли скопирован полный каталог VST3 runtime.
+Автор проекта проверил [GuitarToolkit 2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) в FL Studio и REAPER под Windows, в том числе с инструментом, подключённым к аудиоинтерфейсу.
 
 ## Текущий статус
 
 | DAW | Статус | Заметки |
 | --- | --- | --- |
-| FL Studio | Основная ручная цель | После деплоя нужно пересканировать плагины. Проверять назначение входа после загрузки плагина. |
-| REAPER 7.73 x64 | Базовая проверка 2.0 | В отдельном проекте удалось загрузить плагин, открыть редактор и сменить вход дорожки. Запись и звук с инструмента пока не проверены. |
+| [FL Studio](FL_STUDIO.md#ru) | Проверено в 2.0.0 | После установки обновите список плагинов в FL Studio. |
+| [REAPER](REAPER.md#ru) | Проверено в 2.0.0 | В REAPER 7.73 x64 отдельно проверили загрузку плагина, открытие редактора и смену входа дорожки. |
 | Cubase | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Ableton Live | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Другие VST3-хосты | Неизвестно | Отчёты приветствуются через DAW compatibility issue template. |

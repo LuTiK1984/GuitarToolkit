@@ -13,7 +13,6 @@ GuitarToolkit is a personal, idea-driven guitar toolkit for Windows, available a
 
 ## Near-Term Priorities
 
-- Test recording and live monitoring with GuitarToolkit 2.0 in REAPER and FL Studio.
 - Verify upgrades from the first Windows installer and preserve user settings across upgrades.
 - Keep separate FL Studio, Reaper, and DAW compatibility docs.
 - Improve diagnostics and logs discoverability.
@@ -450,7 +449,6 @@ GuitarToolkit - личный, идейный гитарный набор инс�
 
 ## Ближайшие приоритеты
 
-- Проверить запись и мониторинг с GuitarToolkit 2.0 в REAPER и FL Studio.
 - Проверить обновление с первой версии установщика Windows и сохранность настроек.
 - Поддерживать отдельные инструкции для FL Studio, Reaper и общего списка совместимости DAW.
 - Улучшить диагностику и доступность логов.
