@@ -69,7 +69,15 @@ Run:
 powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version <version> -Configuration Release
 ```
 
-Expected assets:
+For a stable Windows release, use Inno Setup 6.7.3 and the [Microsoft .NET Desktop Runtime 8.0.34 x64 installer](https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.34/windowsdesktop-runtime-8.0.34-win-x64.exe). The packaging script verifies its SHA-512 digest and Microsoft signature. Run in Windows PowerShell with a clean build tree. Replace the version and tool paths as needed.
+
+```powershell
+.\build-release.ps1 -Version 2.0.0 -Configuration Release -InnoCompiler 'C:\Tools\Inno\ISCC.exe' -DesktopRuntime 'C:\Tools\windowsdesktop-runtime-8.0.34-win-x64.exe'
+```
+
+Include `GuitarToolkit-Setup-2.0.0-x64.exe` and its checksum in the release. Test install, repair and uninstall in isolation. Keep existing projects and profile data outside the installation folders. Check the actual VST3 path when a DAW has found multiple copies.
+
+Expected ZIP assets:
 
 ```text
 GuitarToolkit_DESKTOP_v.<version>.zip

@@ -4,8 +4,8 @@
 ![GuitarToolkit — Windows x64, Desktop + VST3](docs/images/v2/cover.svg)
 
 <p align="center">
-  <strong><a href="https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0-beta.1">Скачать 2.0 Beta 1</a></strong>　·　
-  <a href="https://github.com/LuTiK1984/GuitarToolkit/releases/latest">Стабильная версия</a>　·　
+  <strong><a href="https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe">Скачать 2.0</a></strong>　·　
+  <a href="https://github.com/LuTiK1984/GuitarToolkit/releases/latest">Все файлы релиза</a>　·　
   <a href="docs/user/QUICK_START.md#ru">Быстрый старт</a>　·　
   <a href="#english">English</a>
 </p>
@@ -14,15 +14,22 @@
 
 ## С чего начать
 
-Для обычных занятий хватит **Desktop**. Для беты нужны Windows 10 или 11 x64 и [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Установщика пока нет.
+[**Скачать установщик GuitarToolkit 2.0 для Windows 10/11 x64**](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe)
 
-| Скачать 2.0 Beta 1 | Как запустить |
+Для занятий без DAW выберите **Только программа**. Если хотите использовать GuitarToolkit как плагин, закройте DAW и выберите **Программа и плагин VST3** или **Только плагин VST3**. Мастер установит нужные компоненты и при необходимости .NET 8 Desktop Runtime x64. После установки обновите список плагинов в DAW.
+
+<details>
+<summary>Отдельные архивы и ML Trainer</summary>
+
+Для ручной установки понадобится [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0).
+
+| Скачать 2.0 | Как запустить |
 | --- | --- |
-| [Desktop · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0-beta.1/GuitarToolkit_DESKTOP_v.2.0.0-beta.1.zip) | Распакуйте архив в отдельную папку и запустите `GuitarToolkit.Desktop.exe`. |
-| [VST3 · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0-beta.1/GuitarToolkit_VST3_v.2.0.0-beta.1.zip) | Закройте DAW. Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
-| [ML Trainer · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0-beta.1/GuitarToolkit_ML_TRAINER_v.2.0.0-beta.1.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
+| [Desktop · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit_DESKTOP_v.2.0.0.zip) | Распакуйте архив в отдельную папку и запустите `GuitarToolkit.Desktop.exe`. |
+| [VST3 · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit_VST3_v.2.0.0.zip) | Закройте DAW. Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
+| [ML Trainer · ZIP](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit_ML_TRAINER_v.2.0.0.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
 
-Версия 2.0 проходит тестирование. [В релизе](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0-beta.1) перечислены ограничения беты. Для работы в текущих проектах доступна [стабильная 1.8.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v1.8.1) с прежним интерфейсом.
+</details>
 
 ## Разучите два такта
 
@@ -58,9 +65,11 @@
 
 **GuitarToolkit** is a Windows app and VST3 plugin for guitar practice and songwriting. Both use the same Russian-language interface. The [English guide](docs/user/QUICK_START.md) follows the labels on screen.
 
-[Download 2.0 Beta 1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0-beta.1) · [Latest stable release](https://github.com/LuTiK1984/GuitarToolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
+[Download the Windows installer](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe) · [Latest stable release](https://github.com/LuTiK1984/GuitarToolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
 
-For Windows 10 or 11 x64, install the [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Extract the **Desktop** ZIP and run `GuitarToolkit.Desktop.exe`. For **VST3**, extract the entire plugin ZIP into `C:\Program Files\Common Files\VST3\GuitarToolkit\` and rescan your plugins. **ML Trainer** is optional. Both builds include the two local ONNX models.
+On Windows 10 or 11 x64, choose Desktop, VST3 or both in the offline installer. Close your DAW before installing VST3 and rescan afterwards. Setup includes the runtime.
+
+For manual ZIP installation, install the [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Extract the **Desktop** ZIP and run `GuitarToolkit.Desktop.exe`. For **VST3**, extract the entire plugin ZIP into `C:\Program Files\Common Files\VST3\GuitarToolkit\` and rescan your plugins. **ML Trainer** is optional. Both builds include the two local ONNX models.
 
 Try **Табы → Библиотека → Открыть пример**. Drag across two bars, open **Практика** to see the next note on the fretboard, then use **Тренер → Сыграй сам** to trade solos with the player. You can also load Guitar Pro or MusicXML scores, tune to a track, explore chords and scales, train your ear, or sketch a melody over a progression.
 

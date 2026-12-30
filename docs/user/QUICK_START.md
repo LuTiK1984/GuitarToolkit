@@ -6,7 +6,9 @@ This guide helps you install and launch GuitarToolkit quickly. GuitarToolkit is 
 
 ## 1. Choose the package
 
-Use Windows 10 or 11 (x64) with the [.NET 8 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Pick a version on [GitHub Releases](https://github.com/LuTiK1984/GuitarToolkit/releases). The practice guide below describes the **2.0 beta**. The stable 1.8.1 release has a different interface.
+For Windows 10 or 11 x64, [download Setup](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 8 Desktop Runtime x64 and works offline. Launch GuitarToolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
+
+For manual installation, install [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) and choose a ZIP from [Releases](https://github.com/LuTiK1984/GuitarToolkit/releases/latest).
 
 | Package | Use for |
 | --- | --- |
@@ -50,7 +52,7 @@ In **Круг квинт**, choose a major key on the outer ring or a minor key 
 
 These pages share one sketch. In **Прогрессии**, pick a bar and a chord, or drag a chord onto a bar. In **Идеи**, the center row is your progression. Select a chord above for a close substitution or below for more contrast. Lock a bar to keep it during generation. In **Мелодии**, drag a note vertically to change its pitch, or edit it with the keyboard. Use **P** to play, **Ctrl+Z** to undo and the star to save the complete sketch.
 
-The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted GuitarToolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token without extra melody weighting. **Без модели** uses the demo generator.
+The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted GuitarToolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token that fits the bar without extra melody weighting. **Без модели** uses the demo generator.
 
 ### Tabs and practice
 
@@ -125,7 +127,9 @@ When asking about VST3, include:
 
 ## 1. Выберите пакет
 
-Для работы нужны Windows 10 или 11 (x64) и [.NET 8 Desktop Runtime для Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Выберите версию в [GitHub Releases](https://github.com/LuTiK1984/GuitarToolkit/releases). Ниже описана **бета 2.0**. В стабильной версии 1.8.1 интерфейс отличается.
+Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 8 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить GuitarToolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
+
+Если предпочитаете ZIP, установите [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) и выберите архив на [странице релиза](https://github.com/LuTiK1984/GuitarToolkit/releases/latest).
 
 | Пакет | Для чего |
 | --- | --- |
@@ -169,7 +173,7 @@ When asking about VST3, include:
 
 Три вкладки работают с одним эскизом. В **Прогрессиях** выберите такт и аккорд или перетащите аккорд в такт. В **Идеях** по центру идёт текущая прогрессия. Сверху расположены близкие замены, снизу — контрастные. Нажмите на замену, чтобы применить её. Замок защищает такт при генерации. В **Мелодиях** меняйте высоту ноты перетаскиванием или стрелками. **P** включает воспроизведение, **Ctrl+Z** отменяет правку, звёздочка сохраняет эскиз целиком.
 
-Индикатор рядом с кнопкой генерации открывает меню модели. Зелёная точка означает, что модель прошла пробный запуск. Используйте совместимые ONNX из доверенных источников. Для мелодий выберите также соответствующий словарь JSON. Программа запоминает пути к файлам. **Топ 1** выбирает самый вероятный токен без дополнительной коррекции повторов и пауз. **Без модели** включает демонстрационный генератор.
+Индикатор рядом с кнопкой генерации открывает меню модели. Зелёная точка означает, что модель прошла пробный запуск. Используйте совместимые ONNX из доверенных источников. Для мелодий выберите также соответствующий словарь JSON. Программа запоминает пути к файлам. **Топ 1** выбирает самую вероятную ноту или паузу, которая помещается в такт. Генератор не оставляет такт целиком пустым. **Без модели** включает демонстрационный генератор.
 
 ### Табы и практика
 

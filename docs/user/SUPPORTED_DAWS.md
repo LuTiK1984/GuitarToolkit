@@ -9,7 +9,7 @@ GuitarToolkit ships a VST3 plugin package. DAW compatibility depends on the DAW,
 | DAW | Status | Notes |
 | --- | --- | --- |
 | FL Studio | Primary manual target | Re-scan after deployment. Check input assignment after plugin load. |
-| Reaper | Planned/manual target | Use the common VST3 folder and clear cache/re-scan if the plugin does not appear. |
+| REAPER 7.73 x64 | 2.0 smoke test | The plugin loaded, its editor opened and the track input changed in an isolated project. Live audio and recording still need testing. |
 | Cubase | Untested | Should be compatible with VST3, but needs manual validation. |
 | Ableton Live | Untested | Should be compatible with VST3, but needs manual validation. |
 | Other VST3 hosts | Unknown | Reports are welcome through the DAW compatibility issue template. |
@@ -45,7 +45,7 @@ GuitarToolkit поставляется как VST3-плагин. Совмест�
 | DAW | Статус | Заметки |
 | --- | --- | --- |
 | FL Studio | Основная ручная цель | После деплоя нужно пересканировать плагины. Проверять назначение входа после загрузки плагина. |
-| Reaper | Плановая/ручная цель | Использовать общий VST3-каталог и `Clear cache/re-scan`, если плагин не появился. |
+| REAPER 7.73 x64 | Базовая проверка 2.0 | В отдельном проекте удалось загрузить плагин, открыть редактор и сменить вход дорожки. Запись и звук с инструмента пока не проверены. |
 | Cubase | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Ableton Live | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Другие VST3-хосты | Неизвестно | Отчёты приветствуются через DAW compatibility issue template. |

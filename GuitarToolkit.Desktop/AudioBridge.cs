@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using GuitarToolkit.Core.Services;
+using GuitarToolkit.Core.DSP;
 using GuitarToolkit.UI;
 
 namespace GuitarToolkit.Desktop;
@@ -12,7 +13,7 @@ public class AudioBridge : IAudioPlayback, IDisposable
     private WaveOutEvent? _waveOut;
     private MixingSampleProvider? _mixer;
 
-    private StoppableProvider? _currentPlayback;
+    private readonly SequenceProvider _sequence = new();
 
     private static readonly WaveFormat Format = WaveFormat.CreateIeeeFloatWaveFormat(44100, 1);
 
@@ -21,20 +22,22 @@ public class AudioBridge : IAudioPlayback, IDisposable
 
     public int SampleRate => 44100;
 
-    public void PlaySamples(float[] samples)
-    {
-        // Останавливаем предыдущее
-        _currentPlayback?.Stop();
+    public void PlaySamples(float[] samples) => PlaySequence(new SampleSequence(samples));
+    public void PlaySequence(SampleSequence sequence) => _sequence.Current = sequence;
+    public void StopPlayback() => _sequence.Current = null;
 
-        var provider = new StoppableProvider(samples, SampleRate);
-        _currentPlayback = provider;
-        _mixer?.AddMixerInput(provider);
-    }
-
-    public void StopPlayback()
+    public long? DeviceFrame
     {
-        _currentPlayback?.Stop();
-        _currentPlayback = null;
+        get
+        {
+            try
+            {
+                if (_waveOut?.PlaybackState != PlaybackState.Playing) return null;
+                return _waveOut.GetPosition() / Format.BlockAlign;
+            }
+            catch (NAudio.MmException) { return null; }
+            catch (ObjectDisposedException) { return null; }
+        }
     }
 
     public static List<string> GetInputDevices()
@@ -48,47 +51,32 @@ public class AudioBridge : IAudioPlayback, IDisposable
         return devices;
     }
 
-    /// <summary>
-    /// Провайдер, который можно остановить извне.
-    /// </summary>
-    private class StoppableProvider : ISampleProvider
+    // Stay in the mixer during silence so the first sample of every new
+    // sequence has an absolute position in the waveOut stream.
+    private sealed class SequenceProvider : ISampleProvider
     {
-        private readonly float[] _buffer;
-        private int _pos;
-        private bool _stopped;
-
-        public WaveFormat WaveFormat { get; }
-
-        public StoppableProvider(float[] buffer, int sampleRate)
+        private SampleSequence? current;
+        public SampleSequence? Current
         {
-            _buffer = buffer;
-            WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
+            get => Volatile.Read(ref current);
+            set => Volatile.Write(ref current, value);
         }
-
-        public void Stop() => _stopped = true;
+        private long submitted;
+        public WaveFormat WaveFormat => Format;
 
         public int Read(float[] buffer, int offset, int count)
         {
-            if (_stopped || _pos >= _buffer.Length)
-            {
-                Array.Clear(buffer, offset, count);
-                return 0; // сигнал микшеру убрать этот источник
-            }
-
-            int toCopy = Math.Min(count, _buffer.Length - _pos);
-            Array.Copy(_buffer, _pos, buffer, offset, toCopy);
-            _pos += toCopy;
-
-            if (toCopy < count)
-                Array.Clear(buffer, offset + toCopy, count - toCopy);
-
-            return toCopy;
+            var span = buffer.AsSpan(offset, count);
+            var sequence = Current;
+            int n = sequence?.Read(span, submitted) ?? 0;
+            span[n..].Clear();
+            submitted += count;
+            if (sequence is { Finished: true })
+                Interlocked.CompareExchange(ref current, null, sequence);
+            return count;
         }
     }
 
-    /// <summary>
-    /// Постоянный поток метронома.
-    /// </summary>
     private class MetronomeProvider : ISampleProvider
     {
         private readonly MetronomeEngine _engine;
@@ -116,7 +104,8 @@ public class AudioBridge : IAudioPlayback, IDisposable
 
         _mixer = new MixingSampleProvider(Format) { ReadFully = true };
         _waveOut = new WaveOutEvent { DesiredLatency = 100 };
-        _waveOut.Init(_mixer);
+        _mixer.AddMixerInput(_sequence);
+        _waveOut.Init(_mixer.ToWaveProvider());
         _waveOut.Play();
 
         _mixer.AddMixerInput(new MetronomeProvider(Metronome, SampleRate));

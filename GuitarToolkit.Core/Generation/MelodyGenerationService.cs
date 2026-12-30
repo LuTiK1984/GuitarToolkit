@@ -16,22 +16,30 @@ public sealed class MelodyGenerationService
         _sampler = sampler ?? new TemperatureSampler();
     }
 
-    public GeneratedMelodyPhrase Generate(MelodyGenerationRequest request)
+    public GeneratedMelodyPhrase Generate(MelodyGenerationRequest request, CancellationToken cancel = default)
     {
         int bars = Math.Clamp(request.Bars, 1, 4);
-        double targetBeats = GetBeatsPerBar(request.Meter) * bars;
+        double barBeats = GetBeatsPerBar(request.Meter);
+        double targetBeats = barBeats * bars;
         int maxTokens = Math.Clamp((int)Math.Ceiling(targetBeats * 4), 8, 64);
         var random = request.Seed.HasValue ? new Random(request.Seed.Value) : new Random();
-        var tokens = request.SeedPhraseTokens
-            .Where(token => !string.IsNullOrWhiteSpace(token) && token != "<BOS>")
-            .ToList();
+        var tokens = new List<string>();
+        double beats = 0;
+        bool hasNote = false;
+        foreach (var seed in request.SeedPhraseTokens)
+        {
+            if (string.IsNullOrWhiteSpace(seed) || ToEvent(seed) is not { } e) continue;
+            if (beats >= targetBeats || e.Beats > barBeats - beats % barBeats) break;
+            tokens.Add(seed);
+            beats += e.Beats;
+            hasNote = beats % barBeats != 0 && (hasNote || !e.IsRest);
+        }
 
         bool usedPrimary = true;
         string status = string.Empty;
-        double beats = tokens.Sum(GetTokenBeats);
-
         while (tokens.Count < maxTokens && beats < targetBeats)
         {
+            cancel.ThrowIfCancellationRequested();
             var input = new MelodyModelInput
             {
                 Style = request.Style,
@@ -44,7 +52,7 @@ public sealed class MelodyGenerationService
                 Contour = request.Contour,
                 NoteCount = request.NoteCount,
                 ProgressionRomanNumerals = request.ProgressionRomanNumerals,
-                PreviousPhraseTokens = tokens
+                PreviousPhraseTokens = tokens.ToArray()
             };
 
             var output = _primaryModel.PredictNext(input);
@@ -55,15 +63,27 @@ public sealed class MelodyGenerationService
                 output = _fallbackModel.PredictNext(input);
             }
 
-            var guardedProbabilities = request.UseMusicalGuards
-                ? ApplyMusicalGuards(output.NextTokenProbabilities, tokens, beats, targetBeats)
-                : output.NextTokenProbabilities;
-            string token = _sampler.Sample(guardedProbabilities, request.Temperature, request.TopK, random);
-            if (token == "<EOS>")
-                break;
+            // A fixed-length score has no EOS slot. Mask before top-k so the next
+            // candidate still comes from the model, including in greedy mode.
+            cancel.ThrowIfCancellationRequested();
+            double remaining = barBeats - beats % barBeats;
+            var valid = output.NextTokenProbabilities.Where(item =>
+                double.IsFinite(item.Probability) && item.Probability > 0 &&
+                GetTokenBeats(item.Token) <= remaining &&
+                (item.Token.StartsWith("D:", StringComparison.Ordinal) ||
+                 item.Token.StartsWith("R:", StringComparison.Ordinal) &&
+                 (hasNote || GetTokenBeats(item.Token) < remaining))).ToArray();
+            if (valid.Length == 0)
+                throw new InvalidDataException("Модель не предложила подходящую ноту для завершения такта.");
+
+            var candidates = request.UseMusicalGuards
+                ? ApplyMusicalGuards(valid, tokens, targetBeats)
+                : valid;
+            string token = _sampler.Sample(candidates, request.Temperature, request.TopK, random);
 
             tokens.Add(token);
             beats += GetTokenBeats(token);
+            hasNote = beats % barBeats != 0 && (hasNote || token.StartsWith("D:", StringComparison.Ordinal));
         }
 
         return new GeneratedMelodyPhrase
@@ -112,7 +132,6 @@ public sealed class MelodyGenerationService
     private static IReadOnlyList<ModelTokenProbability> ApplyMusicalGuards(
         IReadOnlyList<ModelTokenProbability> probabilities,
         IReadOnlyList<string> previousTokens,
-        double currentBeats,
         double targetBeats)
     {
         if (probabilities.Count == 0)
@@ -126,16 +145,12 @@ public sealed class MelodyGenerationService
         double restBeats = previousTokens.Where(token => token.StartsWith("R:", StringComparison.Ordinal)).Sum(GetTokenBeats);
         int eventCount = previousTokens.Count(token => token.StartsWith("D:", StringComparison.Ordinal) || token.StartsWith("R:", StringComparison.Ordinal));
         double densityLimit = Math.Max(4.0, targetBeats * 0.70);
-        double remainingBeats = Math.Max(0.0, targetBeats - currentBeats);
 
         return probabilities
             .Select(item =>
             {
                 double weight = Math.Max(item.Probability, 0.000001);
                 string token = item.Token;
-
-                if (token == "<EOS>" && currentBeats < targetBeats * 0.75)
-                    weight *= 0.05;
 
                 if (token.StartsWith("R:", StringComparison.Ordinal))
                 {
@@ -169,9 +184,6 @@ public sealed class MelodyGenerationService
                     else if (duration is "1/2")
                         weight *= 1.35;
                 }
-
-                if (remainingBeats <= 0.25 && token != "<EOS>" && GetTokenBeats(token) > remainingBeats + 0.01)
-                    weight *= 0.10;
 
                 return new ModelTokenProbability(token, weight);
             })

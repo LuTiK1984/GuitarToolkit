@@ -11,8 +11,10 @@ public partial class ComposerView
 {
     private double W => Surface.ActualWidth;
     private double H => Surface.ActualHeight;
-    private double Cell => W / VisibleCount;
-    private double X(int i) => (i - First + .5) * Cell;
+    private double LeftEdge => Page != 2 ? 0 : Alternative ? 38 : 18;
+    private double Cell => (W - LeftEdge - (Page == 2 ? 12 : 0)) / VisibleCount;
+    private double TimelineX(double bar) => LeftEdge + (bar - First) * Cell;
+    private double X(int i) => TimelineX(i + .5);
     private IEnumerable<int> WindowBars => Enumerable.Range(First, VisibleCount);
     private Border? target;
     private const string DragKind = "GuitarToolkit.Composer.Cell";

@@ -8,7 +8,9 @@ public static class ComposerAudio
 {
     public static float[] Render(ComposerScore score, ScorePart mix, int rate)
     {
-        int At(int tick) => (int)Math.Round((double)tick * rate * 15 / score.Tempo);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rate);
+        if (score.Tempo is < 35 or > 260) throw new ArgumentOutOfRangeException(nameof(score));
+        int At(int tick) => checked((int)Math.Round((double)tick * rate * 15 / score.Tempo));
         var audio = new float[At(score.Ticks * score.Bars.Count)];
         void Mix(int offset, float[] samples, float gain)
         {
@@ -33,9 +35,11 @@ public static class ComposerAudio
             if (mix == ScorePart.Chords) continue;
             foreach (var note in bar.Notes)
             {
+                int first = At(start + note.Start);
+                int frames = At(start + note.Start + note.Length) - first;
                 var samples = NoteSynth.GenerateNote(IntervalTrainer.Frequency(note.Midi), rate,
-                    (float)(note.Length * 15.0 / score.Tempo), .28f);
-                Mix(At(start + note.Start), samples, score.NoteVolume / 100f);
+                    (frames + .5f) / rate, .28f);
+                Mix(first, samples, score.NoteVolume / 100f);
             }
         }
         return audio;

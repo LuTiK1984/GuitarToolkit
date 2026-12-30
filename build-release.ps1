@@ -2,6 +2,8 @@ param(
     [string]$Version = "",
     [string]$Configuration = "Release",
     [string]$CertificateThumbprint = "",
+    [string]$InnoCompiler = "",
+    [string]$DesktopRuntime = "",
     [string]$TimestampUrl = "http://timestamp.digicert.com"
 )
 
@@ -169,6 +171,24 @@ function Sign-ReleaseDirectory {
         ForEach-Object { Sign-ReleaseFile -Path $_.FullName -SignTool $signTool }
 }
 
+# The NuGet output also contains native binaries for mobile, Unix and other CPUs.
+# Keep the entire Windows x64 runtime tree plus architecture-independent Windows files.
+function Copy-WindowsPayload {
+    param([string]$Source, [string]$Destination)
+    Get-ChildItem -LiteralPath $Source | Where-Object { $_.Name -ne 'runtimes' } |
+        Copy-Item -Destination $Destination -Recurse -Force
+    $runtimeDir = Join-Path $Destination "runtimes"
+    New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
+    foreach ($rid in @('win', 'win-x64')) {
+        $path = Join-Path $Source "runtimes\$rid"
+        if (Test-Path -LiteralPath $path) {
+            Copy-Item -LiteralPath $path -Destination $runtimeDir -Recurse -Force
+        }
+    }
+    Assert-File (Join-Path $runtimeDir "win-x64\native\libalphaskia.dll")
+    Assert-File (Join-Path $runtimeDir "win-x64\native\onnxruntime.dll")
+}
+
 function Copy-ReleaseDocs {
     param([string]$Destination)
 
@@ -218,13 +238,13 @@ Assert-File (Join-Path $trainerOut "GuitarToolkit.MLTrainer.exe")
 
 Write-Host
 Write-Host "Creating desktop archive..."
-Copy-Item -Path (Join-Path $desktopOut "*") -Destination $desktopPackage -Recurse -Force
+Copy-WindowsPayload -Source $desktopOut -Destination $desktopPackage
 Copy-ReleaseDocs -Destination $desktopPackage
 Sign-ReleaseDirectory -Path $desktopPackage
 Compress-Archive -Path (Join-Path $desktopPackage "*") -DestinationPath $desktopZip -Force
 
 Write-Host "Creating VST3 archive..."
-Copy-Item -Path (Join-Path $pluginOut "*") -Destination $pluginPackage -Recurse -Force
+Copy-WindowsPayload -Source $pluginOut -Destination $pluginPackage
 Copy-ReleaseDocs -Destination $pluginPackage
 Sign-ReleaseDirectory -Path $pluginPackage
 Compress-Archive -Path (Join-Path $pluginPackage "*") -DestinationPath $pluginZip -Force
@@ -259,17 +279,25 @@ Sign-ReleaseDirectory -Path $trainerPackage
 Compress-Archive -Path (Join-Path $trainerPackage "*") -DestinationPath $trainerZip -Force
 
 Write-Host
+$packages = @(Get-Item $desktopZip, $pluginZip, $trainerZip)
+if ($InnoCompiler -or $DesktopRuntime) {
+    if (!$InnoCompiler -or !$DesktopRuntime) { throw 'Specify both InnoCompiler and DesktopRuntime.' }
+    & "$root\tools\installer\Build-Installer.ps1" -Compiler $InnoCompiler -Runtime $DesktopRuntime -Version $Version
+    $setup = Join-Path $releaseDir "GuitarToolkit-Setup-$Version-x64.exe"
+    if ($CertificateThumbprint) { Sign-ReleaseFile -Path $setup -SignTool (Find-SignTool) }
+    $packages += Get-Item -LiteralPath $setup
+}
 Write-Host "Release artifacts:"
-Get-Item $desktopZip, $pluginZip, $trainerZip | Format-Table Name, Length, LastWriteTime
+$packages | Format-Table Name, Length, LastWriteTime
 
 $checksumsPath = Join-Path $releaseDir "SHA256SUMS.txt"
-$hashLines = foreach ($artifact in Get-Item $desktopZip, $pluginZip, $trainerZip) {
+$hashLines = foreach ($artifact in $packages) {
     $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $artifact.FullName
     "{0}  {1}" -f $hash.Hash.ToLowerInvariant(), $artifact.Name
 }
 $hashLines | Set-Content -LiteralPath $checksumsPath -Encoding utf8
 
-foreach ($artifact in Get-Item $desktopZip, $pluginZip, $trainerZip) {
+foreach ($artifact in $packages) {
     $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $artifact.FullName
     $sidecar = "$($artifact.FullName).sha256"
     "{0}  {1}" -f $hash.Hash.ToLowerInvariant(), $artifact.Name | Set-Content -LiteralPath $sidecar -Encoding utf8

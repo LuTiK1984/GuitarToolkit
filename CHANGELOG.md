@@ -4,9 +4,24 @@ All notable changes to GuitarToolkit are documented here.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+### Added
+
+- Offline Windows x64 installer with English and Russian setup screens, selectable Desktop and VST3 components, Start menu integration and optional desktop shortcut. Includes Microsoft .NET 8 Desktop Runtime x64.
+
+### Fixed
+
+- A premature end-of-phrase prediction could leave bar four empty. Fixed-length generation now chooses a playable event within the remaining bar time before applying top-k, including in greedy mode. Rests still occupy musical time.
+- The melody contour, fret labels and playhead now use the same note onsets. The playhead follows audio frames instead of a UI stopwatch. Playback loops inside the audio buffer.
+- Repaired overlapping notes when loading older sketches. Settings are written to a temporary file before replacing the previous copy.
+- Replaced shared mutable playback indices in the plugin and removed per-block metronome buffer allocations. Windows x64 packages omit native files for unrelated platforms.
+
+The beta entry below describes the rest of the changes since 1.8.1.
+
 ## [2.0.0-beta.1] - 2026-12-30
 
-First public beta of GuitarToolkit 2.0 for Windows x64. The stable release is [1.8.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v1.8.1).
+First public beta of GuitarToolkit 2.0 for Windows x64. The preceding stable release was [1.8.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v1.8.1).
 
 ### Practice
 

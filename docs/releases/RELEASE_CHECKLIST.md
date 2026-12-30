@@ -62,6 +62,8 @@ Expected:
 - Check tuner input, metronome playback, and chord/scale playback.
 - Check Tabs page loading, playback, recent files, favorites, and library folder if the DAW can open the editor reliably.
 
+For a stable release, also test the [offline installer](RELEASE_PROCESS.md#5-build-release-packages) with Desktop only, VST3 only, and both selected. Check an in-place reinstall, model files, shortcuts and uninstall. Verify the SHA-256 digest of the setup EXE and include it and its checksum with the release.
+
 ## 5. GitHub Release
 
 - Create a draft release.
@@ -144,6 +146,8 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version <version> 
 - Назначить или изменить вход записи после загрузки плагина.
 - Проверить вход тюнера, метроном и воспроизведение аккордов/гамм.
 - Проверить Tabs: загрузку, playback, recent files, favorites и library folder, если DAW стабильно открывает editor.
+
+Для стабильного выпуска проверьте автономный установщик с каждым компонентом отдельно и с обоими вместе. Проверьте повторную установку, файлы моделей, ярлыки и удаление. Опубликуйте EXE и его контрольную сумму.
 
 ## 5. GitHub Release
 

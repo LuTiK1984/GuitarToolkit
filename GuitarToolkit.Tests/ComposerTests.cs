@@ -53,18 +53,17 @@ public class ComposerTests
     }
 
     [Fact]
-    public void MelodyUsesEditedProgressionAndNeverLoopsAfterEos()
+    public void FixedLengthMelodyUsesNextValidCandidateAfterEarlyEos()
     {
         var score = new ComposerScore { TopK = 1 };
         score.Bars = Enumerable.Range(0, 7).Select(score.CreateBar).ToList();
         var model = new Phrase();
         ComposerGenerator.Melody(score, model, default);
-        Assert.Equal(new[] { 4, 4, 2, 2, 1, 1 }, model.Requests.Select(m => m.Bars));
+        Assert.Equal(28, model.Requests.Count);
         Assert.Equal(new[] { "i", "ii°", "III", "iv" }, model.Requests[0].ProgressionRomanNumerals);
-        Assert.Equal(new[] { "v", "VI" }, model.Requests[2].ProgressionRomanNumerals);
-        Assert.Equal(new ScoreNote(64, 0, 4), Assert.Single(score.Bars[0].Notes));
-        Assert.Empty(score.Bars[1].Notes);
-        Assert.Empty(score.Bars[3].Notes);
+        Assert.Equal(new[] { "v", "VI" }, model.Requests[16].ProgressionRomanNumerals);
+        Assert.Equal(new ScoreNote(64, 0, 4), score.Bars[0].Notes[0]);
+        Assert.All(score.Bars, bar => Assert.Equal(new[] { 0, 4, 8, 12 }, bar.Notes.Select(n => n.Start)));
     }
 
     [Fact]

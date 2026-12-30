@@ -46,12 +46,13 @@ public static class ComposerGenerator
                 Style = ComposerScore.Styles[score.Style],
                 Mood = ComposerScore.Moods[score.Mood],
                 Bars = count,
+                NoteCount = count switch { 4 => "NOTE_COUNT_DENSE", 2 => "NOTE_COUNT_8_12", _ => "NOTE_COUNT_4_6" },
                 Meter = ComposerScore.Meters[score.Meter],
                 Temperature = score.Variation / 66d,
                 TopK = score.TopK,
                 UseMusicalGuards = score.TopK != 1,
                 ProgressionRomanNumerals = score.Bars.Skip(i).Take(count).Select(b => b.Roman).ToArray()
-            });
+            }, cancel);
             if (!phrase.UsedPrimaryModel) throw new InvalidOperationException(phrase.ModelStatus);
             score.PutPhrase(i, count, phrase.Events);
             i += count;

@@ -2,6 +2,7 @@ using System.Windows.Controls;
 using AudioPlugSharp;
 using AudioPlugSharpWPF;
 using GuitarToolkit.Core.Services;
+using GuitarToolkit.Core.DSP;
 using GuitarToolkit.UI;
 
 namespace GuitarToolkit.Plugin;
@@ -14,9 +15,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
     public TunerEngine Tuner { get; private set; } = null!;
     public MetronomeEngine Metronome { get; private set; } = null!;
 
-    private float[]? _playbackBuffer;
-    private int _playbackPos;
-
+    private SampleSequence? _sequence;
 
     public int SampleRate
     {
@@ -31,17 +30,9 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
         }
     }
 
-    public void PlaySamples(float[] samples)
-    {
-        _playbackBuffer = samples;
-        _playbackPos = 0;
-    }
-
-    public void StopPlayback()
-    {
-        _playbackBuffer = null;
-        _playbackPos = 0;
-    }
+    public void PlaySamples(float[] samples) => PlaySequence(new SampleSequence(samples));
+    public void PlaySequence(SampleSequence sequence) => Volatile.Write(ref _sequence, sequence);
+    public void StopPlayback() => Volatile.Write(ref _sequence, null);
 
     public GuitarToolkitPlugin()
     {
@@ -84,6 +75,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
         AppLogger.Info($"Plugin initialized. SampleRate={sr}");
     }
 
+    private int _processErrors;
     public override void Process()
     {
         try
@@ -91,50 +83,32 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
             Span<double> input = _monoInput.GetAudioBuffer(0);
             Span<double> outL = _stereoOutput.GetAudioBuffer(0);
             Span<double> outR = _stereoOutput.GetAudioBuffer(1);
-            int len = input.Length;
-
-            for (int i = 0; i < len; i++)
-            {
-                outL[i] = input[i];
-                outR[i] = input[i];
-            }
-
+            int len = Math.Min(input.Length, Math.Min(outL.Length, outR.Length));
+            input[..len].CopyTo(outL);
+            input[..len].CopyTo(outR);
             Tuner.ProcessSamples<double>(input);
-
-            try
+            var sequence = Volatile.Read(ref _sequence);
+            Span<float> scratch = stackalloc float[1024];
+            for (int p = 0; p < len; p += 512)
             {
-                float[] metroBuf = new float[len];
-                Metronome.ProcessBlock(metroBuf, len);
-                for (int i = 0; i < len; i++)
+                int count = Math.Min(512, len - p);
+                var metro = scratch[..count];
+                metro.Clear();
+                Metronome.ProcessBlock(metro);
+                int n = sequence?.Read(scratch.Slice(512, count)) ?? 0;
+                for (int j = 0; j < count; j++)
                 {
-                    outL[i] += metroBuf[i];
-                    outR[i] += metroBuf[i];
+                    double value = input[p + j] + metro[j] + (j < n ? scratch[512 + j] : 0);
+                    outL[p + j] = outR[p + j] = value;
                 }
             }
-            catch (Exception ex)
-            {
-                AppLogger.Warning("Plugin metronome processing failed.", ex);
-            }
-
-            var buf = _playbackBuffer;
-            if (buf != null && _playbackPos < buf.Length)
-            {
-                for (int i = 0; i < len && _playbackPos < buf.Length; i++, _playbackPos++)
-                {
-                    outL[i] += buf[_playbackPos];
-                    outR[i] += buf[_playbackPos];
-                }
-
-                if (_playbackPos >= buf.Length)
-                {
-                    _playbackBuffer = null;
-                    _playbackPos = 0;
-                }
-            }
+            if (sequence is { Finished: true })
+                Interlocked.CompareExchange(ref _sequence, null, sequence);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            AppLogger.Error("Plugin audio process failed.", ex);
+            // Never raise exceptions or perform file I/O on the host's audio thread.
+            Interlocked.Increment(ref _processErrors);
         }
     }
 
@@ -144,6 +118,8 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
         try
         {
             AppLogger.Info("Creating plugin editor view.");
+            int failures = Interlocked.Exchange(ref _processErrors, 0);
+            if (failures > 0) AppLogger.Warning($"Audio blocks with processing errors: {failures}");
             return new ToolkitHostView(Tuner, Metronome, this, enableTabs: true);
         }
         catch (Exception ex)

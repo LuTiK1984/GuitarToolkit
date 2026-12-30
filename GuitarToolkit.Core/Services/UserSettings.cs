@@ -124,7 +124,17 @@ public class UserSettings
 
             var options = new JsonSerializerOptions { WriteIndented = true };
             string json = JsonSerializer.Serialize(this, options);
-            System.IO.File.WriteAllText(FilePath, json);
+            // A crash mid-write must not truncate the user's sketches and bookmarks.
+            var temp = System.IO.Path.Combine(dir, System.IO.Path.GetRandomFileName());
+            try
+            {
+                System.IO.File.WriteAllText(temp, json);
+                System.IO.File.Move(temp, FilePath, overwrite: true);
+            }
+            finally
+            {
+                System.IO.File.Delete(temp);
+            }
         }
         catch (Exception ex)
         {

@@ -83,6 +83,38 @@ public sealed record ComposerScore
         Mode = mode;
     }
 
+    // Older sketches could contain events crossing into the next editable
+    // bar. Keep each attack, but end it before the next note or bar line.
+    public void Normalize()
+    {
+        Root = Math.Clamp(Root, 0, 11);
+        Mode = Math.Clamp(Mode, 0, ProgressionBuilder.AllModes.Length - 1);
+        Meter = Math.Clamp(Meter, 0, Meters.Length - 1);
+        Style = Math.Clamp(Style, 0, Styles.Length - 1);
+        Mood = Math.Clamp(Mood, 0, Moods.Length - 1);
+        Tempo = Math.Clamp(Tempo, 35, 260);
+        TopK = Math.Clamp(TopK, 1, 16);
+        Variation = Math.Clamp(Variation, 0, 100);
+        ChordVolume = Math.Clamp(ChordVolume, 0, 100);
+        NoteVolume = Math.Clamp(NoteVolume, 0, 100);
+        Bars ??= [];
+        for (int i = 0; i < Bars.Count; i++)
+        {
+            var bar = Bars[i];
+            if (bar == null || string.IsNullOrWhiteSpace(bar.Roman))
+                bar = Bars[i] = CreateBar(0) with { Notes = bar?.Notes ?? [] };
+            var notes = (bar.Notes ?? []).Where(n => n != null && n.Start >= 0 && n.Start < Ticks && n.Length > 0)
+                .OrderBy(n => n.Start).DistinctBy(n => n.Start).ToList();
+            for (int j = 0; j < notes.Count; j++)
+            {
+                var note = notes[j];
+                int end = j + 1 == notes.Count ? Ticks : notes[j + 1].Start;
+                notes[j] = note with { Midi = Math.Clamp(note.Midi, 0, 127), Length = Math.Min(note.Length, end - note.Start) };
+            }
+            Bars[i] = bar with { Notes = notes };
+        }
+    }
+
     public void SetMeter(int meter)
     {
         Meter = meter;
@@ -109,7 +141,7 @@ public sealed record ComposerScore
             {
                 // The reference renderer uses A3 (220 Hz) for degree 1 at token octave 4.
                 int midi = 48 + Root + MelodyGenerationService.GetDegreeSemitone(e.Degree) + 12 * e.OctaveOffset;
-                Bars[start + t / Ticks].Notes.Add(new(Math.Clamp(midi, 0, 127), t % Ticks, Math.Min(length, count * Ticks - t)));
+                Bars[start + t / Ticks].Notes.Add(new(Math.Clamp(midi, 0, 127), t % Ticks, Math.Min(length, Ticks - t % Ticks)));
             }
             t += length;
         }

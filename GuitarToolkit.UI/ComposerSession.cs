@@ -13,12 +13,15 @@ internal sealed class ComposerSession
     public ComposerSession(UserSettings settings)
     {
         settings.Sketches ??= [];
+        settings.Sketches.RemoveAll(item => item?.Score?.Bars is not { Count: > 0 });
+        foreach (var sketch in settings.Sketches) sketch.Score.Normalize();
         Score = settings.Composer ?? new ComposerScore
         {
             Root = Math.Max(0, Array.IndexOf(ProgressionBuilder.AllRoots.ToArray(), settings.LastProgressionKey)),
             Mode = Math.Clamp(settings.LastModeIndex, 0, ProgressionBuilder.AllModes.Length - 1),
             Tempo = Math.Clamp(settings.ProgressionBPM, 35, 260)
         };
+        Score.Normalize();
         if (Score.Bars.Count == 0)
             foreach (int d in Score.Mode == 0 ? new[] { 0, 4, 5, 3 } : [0, 5, 2, 6]) Score.Bars.Add(Score.CreateBar(d));
         ProgressionBuilder.LoadPresetsFromDisk();
