@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="292" viewBox="0 0 1280 292" role="img" aria-labelledby="name desc">
+  <title id="name">GuitarToolkit</title>
+  <desc id="desc">The notes in A minor, F, C and G traced as three guitar voices.</desc>
+  <defs>
+    <radialGradient id="stage" cx="73%" cy="28%" r="74%">
+      <stop stop-color="#32214f"/><stop offset="1" stop-color="#110e1c"/>
+    </radialGradient>
+    <linearGradient id="pick" x2=".8" y2="1">
+      <stop stop-color="#e6d6ff"/><stop offset="1" stop-color="#b58aff"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/>
+      <stop offset=".86" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".08"/>
+    </linearGradient>
+    <mask id="strings"><rect x="650" y="0" width="630" height="292" fill="url(#fade)"/></mask>
+    <path id="high" d="M650 123 C719 123 717 116 778 116 S860 102 920 102 S1002 116 1062 116 S1144 130 1204 130 H1280"/>
+    <path id="mid" d="M650 168 C715 168 723 158 778 158 H1062 C1122 158 1144 172 1204 172 H1280"/>
+    <path id="low" d="M650 209 C715 209 723 200 778 200 H920 C980 200 1002 228 1062 228 H1280"/>
+  </defs>
+  <rect width="1280" height="292" rx="26" fill="url(#stage)"/>
+  <g transform="translate(57 78) scale(2.42)">
+    <path fill="url(#pick)" d="M3.3 8C8.6 1.6 29.6.1 36 7c7 7.5-5.7 27.1-13.2 32.2-2.3 1.5-4 1.1-6.1-.7C9.3 32.4-2.8 15.1 3.3 8Z"/>
+    <path stroke="#160f25" fill="none" stroke-width="2.65" stroke-linejoin="round" d="M9 18h2.8l3.3-7.2 3.4 15.6 4.3-18 2.4 13.4 2.5-6.1H31"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fcf9ff">
+    <text x="174" y="150" font-weight="700" font-size="80" letter-spacing="-3.6">GuitarToolkit</text>
+    <text x="181" y="205" font-size="22" font-weight="600" letter-spacing="3.3" fill="#cfaeff">WINDOWS x64  ·  DESKTOP + VST3</text>
+    <g mask="url(#strings)">
+      <path d="M778 0V292M920 0V292M1062 0V292M1204 0V292" stroke="#dac4ff" stroke-opacity=".13" stroke-dasharray="3 7"/>
+      <g fill="none" stroke="#6ce5c5">
+        <use href="#high" stroke-width="15" opacity=".06"/><use href="#high" stroke-width="7" opacity=".1"/>
+        <use href="#high" stroke-width="2.5"/>
+      </g>
+      <g fill="none" stroke="#c6a5ff">
+        <use href="#mid" stroke-width="15" opacity=".06"/><use href="#mid" stroke-width="7" opacity=".1"/>
+        <use href="#mid" stroke-width="2.5"/>
+      </g>
+      <g fill="none" stroke="#f2eaff">
+        <use href="#low" stroke-width="15" opacity=".06"/><use href="#low" stroke-width="7" opacity=".1"/>
+        <use href="#low" stroke-width="2.5"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-weight="600">
+      <g transform="translate(778)">
+        <text y="61" font-size="29">Am</text>
+        <circle cy="116" r="10" fill="#6ce5c5" stroke="#211730" stroke-width="3"/>
+        <circle cy="158" r="10" fill="#c6a5ff" stroke="#211730" stroke-width="3"/>
+        <circle cy="200" r="10" fill="#f2eaff" stroke="#211730" stroke-width="3"/>
+      </g>
+      <g transform="translate(920)">
+        <text y="61" font-size="29">F</text>
+        <circle cy="102" r="10" fill="#6ce5c5" stroke="#211730" stroke-width="3"/>
+        <circle cy="158" r="10" fill="#c6a5ff" stroke="#211730" stroke-width="3"/>
+        <circle cy="200" r="10" fill="#f2eaff" stroke="#211730" stroke-width="3"/>
+      </g>
+      <g transform="translate(1062)">
+        <text y="61" font-size="29">C</text>
+        <circle cy="116" r="10" fill="#6ce5c5" stroke="#211730" stroke-width="3"/>
+        <circle cy="158" r="10" fill="#c6a5ff" stroke="#211730" stroke-width="3"/>
+        <circle cy="228" r="10" fill="#f2eaff" stroke="#211730" stroke-width="3"/>
+      </g>
+      <g transform="translate(1204)">
+        <text y="61" font-size="29">G</text>
+        <circle cy="130" r="10" fill="#6ce5c5" stroke="#211730" stroke-width="3"/>
+        <circle cy="172" r="10" fill="#c6a5ff" stroke="#211730" stroke-width="3"/>
+        <circle cy="228" r="10" fill="#f2eaff" stroke="#211730" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
+</svg>

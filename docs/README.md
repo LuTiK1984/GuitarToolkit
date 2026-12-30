@@ -30,7 +30,6 @@ This directory contains extended documentation for GuitarToolkit. The main proje
 | [Repository Presentation](maintainer/REPOSITORY_PRESENTATION.md) | Ready-to-use About text, topics, pinned posts, and release descriptions. |
 | [Discussions Guide](maintainer/DISCUSSIONS.md) | GitHub Discussions setup and category guidance. |
 | [Inspiration Engine Model](maintainer/INSPIRATION_ENGINE_MODEL.md) | ONNX-first generation contract, model location, and training workflow. |
-| [UI Prototype](maintainer/ui-prototype/index.html) | Local HTML prototype for the next GuitarToolkit interface direction. |
 
 ## Release documentation
 
@@ -45,7 +44,8 @@ This directory contains extended documentation for GuitarToolkit. The main proje
 
 | Directory | Purpose |
 | --- | --- |
-| [images](images/) | README and documentation screenshots. |
+| [GuitarToolkit 2.0](images/v2/) | Screenshots from the 2.0 beta and the project cover. |
+| [images](images/) | Screenshots from earlier releases. |
 
 ## Root-level documentation
 
@@ -101,7 +101,6 @@ Some project files intentionally stay in the repository root because GitHub expe
 | [GitHub Settings](maintainer/GITHUB_SETTINGS.md) | Настройки GitHub UI, expected checks и troubleshooting external checks. |
 | [Repository Presentation](maintainer/REPOSITORY_PRESENTATION.md) | Готовые тексты About, topics, pinned posts и release descriptions. |
 | [Discussions Guide](maintainer/DISCUSSIONS.md) | Настройка GitHub Discussions и категорий. |
-| [UI Prototype](maintainer/ui-prototype/index.html) | Локальный HTML-прототип следующего направления интерфейса GuitarToolkit. |
 
 ## Релизная документация
 
@@ -116,7 +115,8 @@ Some project files intentionally stay in the repository root because GitHub expe
 
 | Папка | Назначение |
 | --- | --- |
-| [images](images/) | Скриншоты для README и документации. |
+| [GuitarToolkit 2.0](images/v2/) | Интерфейс беты 2.0 и обложка проекта. |
+| [images](images/) | Снимки предыдущих версий. |
 
 ## Документы в корне
 

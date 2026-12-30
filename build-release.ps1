@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.8.0",
+    [string]$Version = "",
     [string]$Configuration = "Release",
     [string]$CertificateThumbprint = "",
     [string]$TimestampUrl = "http://timestamp.digicert.com"
@@ -8,6 +8,10 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $props = [xml](Get-Content -Raw -LiteralPath (Join-Path $root "Directory.Build.props"))
+    $Version = $props.Project.PropertyGroup.Version
+}
 $artifacts = Join-Path $root "artifacts"
 $releaseDir = Join-Path $artifacts "release"
 $packageDir = Join-Path $artifacts "package"
@@ -29,6 +33,14 @@ $releaseDocs = @(
     "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md",
     "docs\README.md",
+    "docs\images\v2\cover.svg",
+    "docs\images\v2\practice.png",
+    "docs\images\v2\circle.png",
+    "docs\images\v2\tuner.png",
+    "docs\images\v2\voices.png",
+    "docs\images\v2\metronome.png",
+    "GuitarToolkit.UI\Fonts\Inter-OFL.txt",
+    "GuitarToolkit.UI\Fonts\Manrope-OFL.txt",
     "docs\user\QUICK_START.md",
     "docs\user\SUPPORTED_DAWS.md",
     "docs\user\FL_STUDIO.md",
@@ -87,11 +99,13 @@ New-Item -ItemType Directory -Path $pluginPackage | Out-Null
 New-Item -ItemType Directory -Path $trainerPackage | Out-Null
 
 Write-Host "Building solution..."
-dotnet build (Join-Path $root "GuitarToolkit.sln") --configuration $Configuration --no-restore
+dotnet build (Join-Path $root "GuitarToolkit.sln") --configuration $Configuration --no-restore -p:Platform=x64
+if ($LASTEXITCODE -ne 0) { throw "Solution build failed." }
 
 Write-Host
 Write-Host "Running tests..."
-dotnet test (Join-Path $root "GuitarToolkit.sln") --configuration $Configuration --no-build
+dotnet test (Join-Path $root "GuitarToolkit.sln") --configuration $Configuration --no-build -p:Platform=x64
+if ($LASTEXITCODE -ne 0) { throw "Release tests failed." }
 
 function Assert-File {
     param([string]$Path)
@@ -217,7 +231,7 @@ Compress-Archive -Path (Join-Path $pluginPackage "*") -DestinationPath $pluginZi
 
 Write-Host "Creating ML Trainer archive..."
 Copy-Item -Path (Join-Path $trainerOut "*") -Destination $trainerPackage -Recurse -Force
-Copy-Item -LiteralPath (Join-Path $root "tools\ml\GuitarToolkit.MLTrainer\README.md") -Destination $trainerPackage -Force
+Copy-Item -LiteralPath (Join-Path $root "tools\ml\GuitarToolkit.MLTrainer\README.md") -Destination (Join-Path $trainerPackage "ML-TRAINER.md") -Force
 $trainerToolsPackage = Join-Path $trainerPackage "progression_next_token"
 New-Item -ItemType Directory -Path $trainerToolsPackage -Force | Out-Null
 foreach ($fileName in $mlTrainerToolFiles) {

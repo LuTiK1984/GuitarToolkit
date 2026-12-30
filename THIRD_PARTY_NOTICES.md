@@ -14,6 +14,10 @@ GuitarToolkit uses several open-source libraries and runtime components. This fi
 | NAudio | 2.2.1 | Desktop audio input/output | MIT | https://github.com/naudio/NAudio |
 | .NET / WPF | 8.0 | Application runtime and desktop UI | Microsoft/.NET licenses | https://dotnet.microsoft.com/ |
 
+## Fonts
+
+The interface uses Manrope and Inter under the SIL Open Font License 1.1. The archives include `Manrope-OFL.txt` and `Inter-OFL.txt`. The source copies are in `GuitarToolkit.UI/Fonts/`.
+
 ## Development/Test Dependencies
 
 | Component | Version | Purpose | License | Project |
@@ -46,6 +50,10 @@ GuitarToolkit использует несколько open-source библиот
 | Microsoft.ML.OnnxRuntime | 1.20.1 | Локальный ONNX inference для Inspiration Engine | MIT | https://github.com/microsoft/onnxruntime |
 | NAudio | 2.2.1 | Desktop audio input/output | MIT | https://github.com/naudio/NAudio |
 | .NET / WPF | 8.0 | Runtime приложения и desktop UI | Microsoft/.NET licenses | https://dotnet.microsoft.com/ |
+
+## Шрифты
+
+В интерфейсе используются Manrope и Inter. Оба шрифта распространяются по лицензии SIL Open Font License 1.1. В архивы включены файлы `Manrope-OFL.txt` и `Inter-OFL.txt`. В исходном коде они лежат в `GuitarToolkit.UI/Fonts/`.
 
 ## Зависимости разработки и тестов
 

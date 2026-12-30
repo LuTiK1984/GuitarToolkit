@@ -4,6 +4,34 @@ All notable changes to GuitarToolkit are documented here.
 
 ## [Unreleased]
 
+## [2.0.0-beta.1] - 2026-12-30
+
+First public beta of GuitarToolkit 2.0 for Windows x64. The stable release is [1.8.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v1.8.1).
+
+### Practice
+
+- Loop a passage in a Guitar Pro or MusicXML score, save a bookmark with its tempo, and follow the current and next notes on the fretboard. The included two-guitar example works without an external score.
+- Raise the tempo after a set number of repeats or trade turns with the selected track. Mix parts, view two staves, add a count-in or align a local MP3/WAV backing track manually.
+- Send a track’s tuning to the tuner. The new pitch display marks the target range and supports automatic, fixed-string and chromatic tuning.
+- Set custom meter, subdivisions, accents and rests in the metronome. Practise with gradual acceleration or silent bars.
+
+### Theory and writing
+
+- Compare chord fingerings and scale positions. The interval trainer shows playable note pairs and lets you revisit mistakes. The circle of fifths shows scale degrees and can suggest keys for a set of chords.
+- Progressions, Ideas and Melodies share one sketch. Compare voice leading and fretboard shapes, lock bars during generation and edit individual melody notes.
+- Check local model readiness in the composer or select compatible ONNX files. The melody model requires its matching vocabulary.
+
+### Desktop and VST3
+
+- Switch tools from the header and choose from ten color palettes in light and dark modes. Updated the app icon, settings and About page.
+- Include the native VST3 host loader on clean builds and report the current assembly version to the host.
+
+### Known limits
+
+- Some GP4 chord records fail during import. The current score stays open. See [import notes](docs/user/KNOWN_TAB_IMPORT_ISSUES.md).
+- Backing tracks follow the score clock. A recording with a different tempo can drift.
+- This beta still needs testing in DAW hosts. The Windows installer is planned for the stable release.
+
 ## [1.8.1] - 2026-07-01
 
 ### Added
