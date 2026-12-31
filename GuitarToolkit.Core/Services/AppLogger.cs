@@ -6,11 +6,10 @@ public static class AppLogger
 {
     private static readonly object Sync = new();
 
-    public static string LogDirectory =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "GuitarToolkit",
-            "logs");
+    private static string? _lastIssue;
+    public static string? LastIssue => Volatile.Read(ref _lastIssue);
+
+    public static string LogDirectory => Path.Combine(UserSettings.ProfileDirectory, "logs");
 
     public static string LogFilePath =>
         Path.Combine(LogDirectory, $"GuitarToolkit-{DateTime.Now:yyyy-MM-dd}.log");
@@ -20,9 +19,9 @@ public static class AppLogger
         Write("INFO", message, null);
     }
 
-    public static void Warning(string message, Exception? exception = null)
+    public static void Warning(string message, Exception? exception = null, string? area = null)
     {
-        Write("WARN", message, exception);
+        Write("WARN", message, exception, area);
     }
 
     public static void Error(string message, Exception? exception = null)
@@ -30,8 +29,11 @@ public static class AppLogger
         Write("ERROR", message, exception);
     }
 
-    private static void Write(string level, string message, Exception? exception)
+    private static void Write(string level, string message, Exception? exception, string? area = null)
     {
+        // Keep file names, local paths and exception details out of the UI summary.
+        if (level != "INFO")
+            Volatile.Write(ref _lastIssue, $"{DateTime.Now:HH:mm:ss} · {area ?? level} · {exception?.GetType().Name ?? "см. журнал"}");
         try
         {
             Directory.CreateDirectory(LogDirectory);

@@ -1,11 +1,46 @@
 namespace GuitarToolkit.Core.Models;
 
-public sealed record TabBookmark(string Path, string Name, int Track, int From, int To, int Speed, int Target, bool Done = false);
+public sealed record TabBookmark(string Path, string Name, int Track, int From, int To, int Speed, int Target, bool Done = false)
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+}
 
 public enum PracticeMode { Off, Accelerate, Alternate }
 
 public sealed class TabPractice
 {
+    public int Speed { get; private set; } = 100;
+    public (int A, int B)? Loop { get; private set; }
+
+    public void SetSpeed(int percent)
+    {
+        Speed = Math.Clamp(percent, 25, 200);
+        Stop();
+    }
+
+    public bool SelectLoop(int from, int to, int measures)
+    {
+        if (from < 0 || from > to || to >= measures) return false;
+        Loop = (from, to);
+        return true;
+    }
+
+    public void ClearLoop()
+    {
+        Loop = null;
+        Stop();
+    }
+
+    public void CompletePass() => Speed = Complete(Speed);
+
+    public Guid[] MatchingBookmarks(IEnumerable<TabBookmark> marks, int track, bool pending)
+    {
+        if (Loop is not { } loop) return [];
+        return marks.Where(m => m.Track == track && m.From == loop.A && m.To == loop.B)
+            .Where(m => pending || m.Speed != Speed || (Mode == PracticeMode.Accelerate && m.Target != Target))
+            .Select(m => m.Id).ToArray();
+    }
+
     public PracticeMode Mode { get; private set; }
     public int Repeats { get; private set; }
     public int Every { get; private set; } = 2;

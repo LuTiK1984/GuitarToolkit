@@ -330,7 +330,11 @@ public partial class TunerView : UserControl, IThemeAware
 
     private void PlayReference()
     {
-        if (_host is { SampleRate: > 0 })
-            _host.PlaySamples(NoteSynth.GenerateNote(NoteUtils.NoteToFrequency(_referenceNote, Reference), _host.SampleRate, 1.6f, .18f));
+        if (_host is { OutputAvailable: true, SampleRate: > 0 })
+        {
+            int rate = _host.SampleRate;
+            _host.PlaySequence(new SampleSequence(NoteSynth.GenerateNote(
+                NoteUtils.NoteToFrequency(_referenceNote, Reference), rate, 1.6f, .18f), rate));
+        }
     }
 }

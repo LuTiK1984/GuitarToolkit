@@ -10,8 +10,8 @@ contact_links:
     url: https://github.com/LuTiK1984/GuitarToolkit/discussions/categories/daw-compatibility
     about: Report VST3 behavior in FL Studio, Reaper, Cubase, Ableton Live, and other DAWs here. / Отчёты о работе VST3 в DAW оставляйте здесь.
   - name: Support guide / Руководство по поддержке
-    url: https://github.com/LuTiK1984/GuitarToolkit/blob/master/SUPPORT.md
+    url: https://github.com/LuTiK1984/GuitarToolkit/blob/master/docs/SUPPORT.md
     about: Read where to ask questions, report bugs, or request help. / Куда писать вопросы, баги и запросы помощи.
   - name: Security policy / Политика безопасности
-    url: https://github.com/LuTiK1984/GuitarToolkit/blob/master/SECURITY.md
+    url: https://github.com/LuTiK1984/GuitarToolkit/blob/master/docs/SECURITY.md
     about: Read how to report security-sensitive issues. / Как сообщать о чувствительных проблемах безопасности.

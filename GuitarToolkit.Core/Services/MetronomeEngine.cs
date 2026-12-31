@@ -22,7 +22,7 @@ public sealed class MetronomeEngine
     private volatile bool _mute;
     private int _preview;
     private float[][] _bank = [];
-    private int _sampleRate;
+    private int _sampleRate, _outputRate;
 
     private volatile Settings? _active;
     private int _bar, _step;
@@ -35,7 +35,7 @@ public sealed class MetronomeEngine
     private struct Voice
     {
         public float[] Samples;
-        public int Position;
+        public double Position;
     }
 
     public int BPM
@@ -89,7 +89,7 @@ public sealed class MetronomeEngine
 
     public void Initialize(int sampleRate)
     {
-        _sampleRate = sampleRate > 0 ? sampleRate : 44100;
+        _outputRate = _sampleRate = sampleRate > 0 ? sampleRate : 44100;
         _bank = Enum.GetValues<ClickSound>().SelectMany(sound =>
             Enumerable.Range(0, 3).Select(level => ClickGenerator.Render(sound, level, _sampleRate))).ToArray();
         _active = null;
@@ -131,11 +131,19 @@ public sealed class MetronomeEngine
 
     public void ProcessBlock(float[] output, int numSamples) => ProcessBlock(output.AsSpan(0, numSamples));
 
-    public void ProcessBlock(Span<float> output)
+    public void ProcessBlock(Span<float> output) => ProcessBlock(output, _sampleRate);
+
+    public void ProcessBlock(Span<float> output, int sampleRate)
     {
-        if (_bank.Length == 0) return;
+        if (_bank.Length == 0 || sampleRate <= 0) return;
+        if (sampleRate != _outputRate)
+        {
+            _phase = (long)Math.Round((double)_phase * sampleRate / _outputRate);
+            _outputRate = sampleRate;
+        }
+        double step = (double)_sampleRate / sampleRate;
         var settings = _settings;
-        long period = 60L * _sampleRate;
+        long period = 60L * sampleRate;
         var active = _active;
         if (active?.Generation != settings.Generation)
         {
@@ -172,8 +180,12 @@ public sealed class MetronomeEngine
             for (int j = _voiceCount - 1; j >= 0; j--)
             {
                 ref var voice = ref _voices[j];
-                mixed += voice.Samples[voice.Position++];
-                if (voice.Position == voice.Samples.Length)
+                int i = (int)voice.Position;
+                float a = voice.Samples[i];
+                float b = i + 1 < voice.Samples.Length ? voice.Samples[i + 1] : 0;
+                mixed += a + (b - a) * (float)(voice.Position - i);
+                voice.Position += step;
+                if (voice.Position >= voice.Samples.Length)
                     voice = _voices[--_voiceCount];
             }
             sample += mixed * volume;

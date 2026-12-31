@@ -6,7 +6,10 @@ namespace GuitarToolkit.Core.Models;
 // Positions and lengths are in sixteenths. Silence is a gap, never a repeated note.
 public record ScoreNote(int Midi, int Start, int Length);
 public record ScoreBar(string Roman, bool Locked, List<ScoreNote> Notes);
-public record SavedSketch(string Name, ComposerScore Score);
+public record SavedSketch(string Name, ComposerScore Score)
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+}
 
 public sealed record ComposerScore
 {

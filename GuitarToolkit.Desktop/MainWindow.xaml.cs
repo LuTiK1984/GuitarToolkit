@@ -9,7 +9,10 @@ namespace GuitarToolkit.Desktop;
 
 public partial class MainWindow : Window
 {
-    private readonly AudioBridge _audio;
+    private readonly AudioBridge _audio = new();
+    private readonly System.Windows.Threading.DispatcherTimer _devices = new() { Interval = TimeSpan.FromSeconds(2) };
+    private string[]? _inputs;
+    private UserSettings Profile => ((App)Application.Current).Profile;
     private ToolkitHostView? _toolkitView;
 
     public MainWindow()
@@ -19,33 +22,21 @@ public partial class MainWindow : Window
 
         try
         {
-            _audio = new AudioBridge();
-
-            var settings = UserSettings.Load();
-            _toolkitView = new ToolkitHostView(_audio.Tuner, _audio.Metronome, _audio);
+            var settings = Profile;
+            _toolkitView = new ToolkitHostView(_audio.Tuner, _audio.Metronome, _audio, settings: settings);
             _toolkitView.InputDeviceSelected += ToolkitView_InputDeviceSelected;
             _toolkitView.ReserveWindowButtons(146);
             _toolkitView.HeaderPressed += TitleBar_MouseLeftButtonDown;
             ContentArea.Content = _toolkitView;
 
-            var devices = AudioBridge.GetInputDevices();
-            if (devices.Count > 0)
-            {
-                int selectedIndex = Math.Clamp(settings.LastInputDevice, 0, devices.Count - 1);
-                _toolkitView.SetInputDevices(devices, selectedIndex);
-                StartInput(selectedIndex);
-            }
-            else
-            {
-                _toolkitView.SetInputDevices(Array.Empty<string>(), -1);
-                _toolkitView.SetInputStatus("\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B", false);
-            }
+            _devices.Tick += (_, _) => RefreshDevices();
+            RefreshDevices();
+            _devices.Start();
         }
         catch (Exception ex)
         {
             AppLogger.Error("Desktop startup failed.", ex);
             MessageBox.Show(ex.ToString(), "\u041E\u0448\u0438\u0431\u043A\u0430 \u0437\u0430\u043F\u0443\u0441\u043A\u0430");
-            _audio = new AudioBridge();
         }
     }
 
@@ -132,20 +123,44 @@ public partial class MainWindow : Window
 
     private void ToolkitView_InputDeviceSelected(object? sender, int deviceIndex)
     {
-        StartInput(deviceIndex);
+        if (_inputs == null || (uint)deviceIndex >= _inputs.Length) return;
+        Profile.LastInputDevice = deviceIndex;
+        Profile.LastInputName = _inputs[deviceIndex];
+        RefreshDevices();
     }
 
-    private void StartInput(int deviceIndex)
+    private void RefreshDevices()
     {
-        if (deviceIndex < 0) return;
-
-        bool active = _audio.StartInput(deviceIndex);
-        _toolkitView?.SetInputStatus(active ? "Вход" : "Ошибка входа", active);
+        _audio.RefreshOutput();
+        NoOutput.Visibility = _audio.OutputAvailable ? Visibility.Collapsed : Visibility.Visible;
+        string[] inputs;
+        try { inputs = AudioBridge.GetInputDevices(); }
+        catch (NAudio.MmException) { return; } // Device list changed during enumeration.
+        int index = Profile.ResolveInput(inputs);
+        if (_inputs == null || !_inputs.SequenceEqual(inputs))
+        {
+            _inputs = inputs;
+            _toolkitView!.SetInputDevices(inputs, index);
+        }
+        if (index >= 0)
+        {
+            Profile.LastInputName = inputs[index];
+            Profile.LastInputDevice = index;
+        }
+        bool active = _audio.EnsureInput(index);
+        _toolkitView!.SetInputStatus(active ? "Вход" : index < 0 ? "Нет входа" : "Ошибка входа", active);
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        _toolkitView?.SaveSettings();
+        if (_toolkitView?.SaveSettings() == false &&
+            MessageBox.Show(this, "Не удалось записать все изменения. Закрыть программу без повторной попытки?",
+                "GuitarToolkit", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        {
+            e.Cancel = true;
+            return;
+        }
+        _devices.Stop();
         _audio.Dispose();
     }
 

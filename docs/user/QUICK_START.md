@@ -6,9 +6,11 @@ This guide helps you install and launch GuitarToolkit quickly. GuitarToolkit is 
 
 ## 1. Choose the package
 
-For Windows 10 or 11 x64, [download Setup](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 8 Desktop Runtime x64 and works offline. Launch GuitarToolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
+For Windows 10 or 11 x64, [download Setup](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch GuitarToolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
 
-For manual installation, install [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) and choose a ZIP from [Releases](https://github.com/LuTiK1984/GuitarToolkit/releases/latest).
+To update both Desktop and VST3, leave both selected. Setup keeps the current version of any installed component you deselect.
+
+For manual installation of 2.0.1, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).
 
 | Package | Use for |
 | --- | --- |
@@ -25,6 +27,8 @@ For manual installation, install [.NET 8 Desktop Runtime x64](https://dotnet.mic
 5. Choose a tuning and play one open string at a time. Mute the others. Tighten the string if the needle points left of the highlighted zone and loosen it if the needle points right.
 
 **Авто** detects the closest open string. Click a string or press **1–6** to lock the target. **Хроматика** follows the nearest semitone. **A4** changes the reference frequency. The controls next to the input switch between ±5 and ±2 cents. Press **F** to enlarge the dial.
+
+Desktop checks for audio devices every two seconds. If **Нет аудиовыхода** appears, connect or select a Windows default output. Start the interrupted phrase again. **Нет входа** means the selected input is missing. Reconnect it or choose another input. Devices with identical Windows names may need manual selection.
 
 Use the instrument menu next to the GuitarToolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
 
@@ -58,9 +62,13 @@ The indicator beside the generation button opens the model menu. A green dot mea
 
 Open **Табы** in the instrument menu. Open or drop a Guitar Pro or MusicXML file, or choose **Попробовать на примере**. The top right library includes folder search, recent files and favorites. A failed import keeps your current score open.
 
-Click a beat to seek or drag across measures to loop. The arrow beside the loop sets precise bounds and saves a bookmark. **Тренер** can raise the tempo after a number of repeats or alternate between playing the selected part and muting it. **Практика** shows the current fingering and outlines the next one. Use the mixer for track levels, solo and mute. The view menu controls notation and a second part.
+Press **Esc** or click **Отмена** to cancel a pending import. Opening another file or leaving Tabs also cancels it. During playback the score scales with the window. Pause to fit the bars to the new width.
 
-Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for the click and **R** for measure actions. Right-click a measure for harmonic suggestions. Sending the suggested chords to progressions replaces the active sketch and supports **Ctrl+Z**. The tuning line opens transposition, tuner and local MP3/WAV accompaniment. Align recordings manually. Playback follows the score clock and cannot automatically correct a different performance tempo.
+For troubleshooting, open **О проекте → Диагностика**. The panel shows the sample rate, the Desktop output status or VST3 processing error count, and the most recent warning or error.
+
+Click a beat to seek or drag across measures to loop. The arrow beside the loop sets precise bounds and saves a bookmark. **Тренер** can raise the tempo after a number of repeats or alternate between playing the selected part and muting it. **Практика** shows the current fingering and outlines the next one. The neck stays fixed at 24 frets or the highest fret in the selected track, whichever is greater. Use the mixer for track levels, solo and mute. The view menu controls notation and a second part.
+
+Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for the click and **R** for measure actions. Right-click a measure for harmonic suggestions. Sending the suggested chords to progressions replaces the active sketch and supports **Ctrl+Z**. The tuning line opens transposition, tuner and local MP3/WAV accompaniment. Use the offset to align the start. In VST3 keep host processing enabled during count-in. Playback follows the score clock and cannot automatically correct a different performance tempo.
 
 ## 3. VST3 plugin
 
@@ -82,6 +90,16 @@ Do not copy only `GuitarToolkit.PluginBridge.vst3`. The plugin needs its DLL dep
 9. Test the tuner input, metronome playback, chord/scale playback, and Tabs page.
 
 ## 4. Troubleshooting
+
+<a id="storage"></a>
+
+### Sketches and bookmarks after 2.0
+
+Close Desktop and all DAWs before switching versions. The first launch of the new build moves the draft, saved sketches and practice bookmarks from `%APPDATA%\GuitarToolkit\settings.json` into `library.json`. The original profile is preserved as `settings.json.v2.bak`. If two sessions change the same draft, look for the other take under **Копия черновика** in the sketch library.
+
+The app tries the matching `.bak` file if a file is missing or damaged. A damaged original is kept with a `.damaged-…` suffix. If recovery fails, close all instances and copy the whole folder somewhere safe before restoring a known good copy. Version 2.0.0 cannot read the new library. If you use it again, its separate changes may be archived in `settings.json.v2-*.bak` and will not be merged automatically.
+
+### Startup and plugin checks
 
 If GuitarToolkit does not start or the VST3 plugin does not load:
 
@@ -127,9 +145,11 @@ When asking about VST3, include:
 
 ## 1. Выберите пакет
 
-Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.0/GuitarToolkit-Setup-2.0.0-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 8 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить GuitarToolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
+Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить GuitarToolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
 
-Если предпочитаете ZIP, установите [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) и выберите архив на [странице релиза](https://github.com/LuTiK1984/GuitarToolkit/releases/latest).
+Чтобы обновить программу и плагин, оставьте обе галочки. Если снять галочку с уже установленного компонента, он останется в прежней версии.
+
+Для ZIP версии 2.0.1 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).
 
 | Пакет | Для чего |
 | --- | --- |
@@ -146,6 +166,8 @@ When asking about VST3, include:
 5. Выберите строй и сыграйте одну открытую струну, заглушив остальные. Если стрелка левее выделенной зоны, подтяните струну. Если правее, ослабьте её.
 
 В режиме «Авто» тюнер ищет ближайшую открытую струну. Чтобы закрепить струну, нажмите на её ноту или клавишу от **1** до **6**. В режиме «Хроматика» тюнер определяет ближайший полутон. Кнопка **A4** меняет эталонную частоту. В настройках тюнера справа вверху можно сузить зону с ±5 до ±2 центов. Клавиша **F** увеличивает шкалу.
+
+Desktop проверяет устройства каждые две секунды. Если появилось «Нет аудиовыхода», подключите устройство или выберите выход по умолчанию в Windows. Прерванную фразу запустите заново. Если видите «Нет входа», верните выбранное устройство или выберите другое. При одинаковых названиях в Windows может понадобиться повторный выбор.
 
 Чтобы сменить инструмент, нажмите на его название рядом с логотипом GuitarToolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
 
@@ -179,11 +201,15 @@ When asking about VST3, include:
 
 Выберите **Табы** в меню инструментов. Откройте или перетащите файл Guitar Pro или MusicXML либо нажмите **Попробовать на примере**. В библиотеке доступны поиск по папке, недавние файлы и избранное. При ошибке импорта текущая партия остаётся открытой.
 
-Нажмите на ноту для перехода или протяните мышью по тактам для повтора. Стрелка у петли открывает точные границы и сохранение закладки. **Тренер** повышает скорость через заданное число повторов или поочерёдно включает и заглушает выбранную дорожку. В **Практике** гриф показывает текущую позицию и следующую пунктиром. Микшер управляет громкостью, соло и заглушением отдельных дорожек. В настройках вида можно выбрать нотную запись и вторую партию.
+Загрузку можно прервать кнопкой **Отмена** или клавишей **Esc**. Выбор другого файла и переход к другому инструменту тоже отменяют загрузку. Во время игры страница меняет масштаб вместе с окном. Поставьте воспроизведение на паузу, чтобы заново распределить такты по строкам.
+
+Если возникла проблема, откройте **О проекте → Диагностика**. Здесь видны частота дискретизации, состояние аудиовыхода Desktop или счётчик ошибок обработки VST3, а также последнее предупреждение или ошибка.
+
+Нажмите на ноту для перехода или протяните мышью по тактам для повтора. Стрелка у петли открывает точные границы и сохранение закладки. **Тренер** повышает скорость через заданное число повторов или поочерёдно включает и заглушает выбранную дорожку. В **Практике** гриф показывает текущую позицию и следующую пунктиром. Видны минимум 24 лада. Если в партии есть ноты выше, гриф сразу расширяется до самого высокого лада и при игре остаётся неподвижным. Микшер управляет громкостью, соло и заглушением отдельных дорожек. В настройках вида можно выбрать нотную запись и вторую партию.
 
 **Пробел** запускает воспроизведение или ставит его на паузу. **L** управляет петлёй, **C** отсчётом, **N** метрономом, **R** открывает действия с тактом. В меню правой кнопки мыши есть разбор гармонии. Предложенные аккорды можно перенести в прогрессии с заменой текущего эскиза. Для отмены используйте **Ctrl+Z**.
 
-Нажмите на строй под названием композиции для транспонирования, перехода в тюнер или подключения MP3/WAV. Сдвиг записи задаётся вручную. Если темп исполнения расходится с табулатурой, автоматического выравнивания нет.
+Нажмите на строй под названием композиции для транспонирования, перехода в тюнер или подключения MP3/WAV. Совместите начало записи с партией с помощью сдвига в миллисекундах. В VST3 на время отсчёта оставьте обработку дорожки включённой. Если темп исполнения расходится с табулатурой, автоматического выравнивания нет.
 
 ## 3. VST3-плагин
 
@@ -205,6 +231,16 @@ C:\Program Files\Common Files\VST3\GuitarToolkit\
 9. Проверьте вход тюнера, звук метронома, воспроизведение аккордов/гамм и вкладку Tabs.
 
 ## 4. Если что-то не работает
+
+<a id="storage-ru"></a>
+
+### Эскизы и фрагменты после 2.0
+
+Перед сменой версии закройте программу и все DAW. При первом запуске новой сборки черновик, эскизы и фрагменты переедут из `%APPDATA%\GuitarToolkit\settings.json` в `library.json`. Исходный профиль останется в `settings.json.v2.bak`. Если один черновик изменили в двух окнах, второй вариант ищите в «Моих эскизах» под названием «Копия черновика».
+
+Если файл пропал или повреждён, программа попробует восстановить его из соседнего файла `.bak`. Повреждённый оригинал сохранится с суффиксом `.damaged-…`. Если восстановление не удалось, закройте все экземпляры и скопируйте всю папку в безопасное место перед возвратом к исправной копии. Версия 2.0.0 не видит новую библиотеку. При возврате к ней отдельные правки могут попасть в архив `settings.json.v2-*.bak`. Автоматического объединения таких правок нет.
+
+### Запуск программы и плагина
 
 Если GuitarToolkit не запускается или VST3-плагин не загружается:
 

@@ -1,12 +1,10 @@
 # Build outputs
-bin/
-obj/
 [Bb]in/
 [Oo]bj/
 artifacts/
 artifacts-*/
 release/
-releases/
+/releases/
 publish/
 
 # Visual Studio / Rider / IDE state

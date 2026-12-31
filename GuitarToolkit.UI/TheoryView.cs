@@ -17,7 +17,8 @@ public class TheoryView : UserControl, IThemeAware
     protected UserSettings Settings = null!;
     protected IAudioPlayback Audio => _audio;
     private IAudioPlayback _audio = null!;
-    private readonly DispatcherTimer _end = new();
+    private readonly PlaybackTransport _preview = new();
+    private readonly DispatcherTimer _end = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private readonly DispatcherTimer _hide = new() { Interval = TimeSpan.FromSeconds(1.6) };
     private readonly Border _notice = new();
     private Button? _playing;
@@ -61,7 +62,11 @@ public class TheoryView : UserControl, IThemeAware
         Grid.SetColumnSpan(_notice, 10);
         root.Children.Add(_notice);
         _hide.Tick += (_, _) => { _hide.Stop(); _notice.Visibility = Visibility.Collapsed; };
-        _end.Tick += (_, _) => Stop(false);
+        _end.Tick += (_, _) =>
+        {
+            if (_preview.Position(Audio.OutputGeneration, Audio.DeviceFrame) is not int frame ||
+                frame >= _preview.Clip!.Length) Stop(false);
+        };
         _menu.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) { Dismiss(); e.Handled = true; }
@@ -113,6 +118,7 @@ public class TheoryView : UserControl, IThemeAware
     {
         if (!Playing) return;
         _end.Stop();
+        _preview.Pause();
         if (interrupt) _audio.StopPlayback();
         if (_playing != null) _playing.Content = _original;
         _playing = null;
@@ -124,10 +130,9 @@ public class TheoryView : UserControl, IThemeAware
         bool toggle = button != null && button == _playing;
         Stop();
         int rate = _audio.SampleRate;
-        if (toggle || rate <= 0) return;
+        if (toggle || rate <= 0 || !_audio.OutputAvailable) return;
         var samples = synthesize(rate);
-        _audio.PlaySamples(samples);
-        _end.Interval = TimeSpan.FromSeconds((double)samples.Length / rate);
+        _audio.PlaySequence(_preview.Start(samples, rate, Audio.OutputGeneration));
         _end.Start();
         _playing = button;
         if (button != null)

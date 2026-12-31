@@ -81,7 +81,7 @@ Expected checks from this repository:
 | Check | Expected behavior |
 | --- | --- |
 | `CI / Build and test` | Runs on push and pull request. Should pass. |
-| `CI / Release package check` | Runs only on manual `workflow_dispatch`. Skipped on normal push is expected. |
+| `CI / Release package check` | Verifies Setup and ZIPs on master pushes and manual dispatch. |
 
 ## Automatic Dependency Submission
 
@@ -175,7 +175,7 @@ For this project, the main required check should be:
 CI / Build and test
 ```
 
-Do not require `CI / Release package check` because it is a manual release verification job.
+Do not require `CI / Release package check` on pull requests. It runs after merge or on manual dispatch.
 
 Do not require external checks like `submit-nuget` unless the project intentionally starts publishing NuGet packages or relying on automatic dependency submission.
 
@@ -266,7 +266,7 @@ CI / Build and test
 | Check | Ожидаемое поведение |
 | --- | --- |
 | `CI / Build and test` | Запускается на push и pull request. Должен проходить. |
-| `CI / Release package check` | Запускается только вручную через `workflow_dispatch`. Skipped на обычном push — это нормально. |
+| `CI / Release package check` | Проверяет установщик и ZIP при push в master и при ручном запуске. |
 
 ## Automatic Dependency Submission
 
@@ -360,6 +360,6 @@ Repository -> Settings -> Code security and analysis
 CI / Build and test
 ```
 
-Не делайте required check из `CI / Release package check`, потому что это ручная release verification job.
+Не делайте required check из `CI / Release package check`, этот шаг выполняется после слияния или по ручному запросу.
 
 Не требуйте внешние checks вроде `submit-nuget`, если проект намеренно не начинает публиковать NuGet packages или полагаться на automatic dependency submission.

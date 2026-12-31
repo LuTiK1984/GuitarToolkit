@@ -10,16 +10,20 @@ public partial class ToolkitHostView : UserControl
     private readonly UserSettings _settings;
     private readonly TabPlayerView? _tabPlayerTab;
 
-    public ToolkitHostView(TunerEngine tuner, MetronomeEngine metronome, IAudioPlayback audioHost, bool enableTabs = true)
+    public ToolkitHostView(TunerEngine tuner, MetronomeEngine metronome, IAudioPlayback audioHost,
+        bool enableTabs = true, UserSettings? settings = null)
     {
         InitializeComponent();
 
-        _settings = UserSettings.Load();
+        _settings = settings ?? UserSettings.Load();
+        if (_settings.LoadFailed)
+            StorageWarning.Visibility = Visibility.Visible;
 
         TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
         MetronomeTab.Initialize(metronome, _settings, this);
         ChordTab.Initialize(this, audioHost, _settings, scales: false);
         IntervalTab.Initialize(this, audioHost, _settings);
+        Core.Models.ProgressionBuilder.LoadPresetsFromDisk();
         var studio = new ComposerSession(_settings);
         foreach (var view in new ComposerView[] { ProgressionTab, InspirationTab, MelodyIdeasTab })
         {
@@ -49,6 +53,7 @@ public partial class ToolkitHostView : UserControl
             ActiveHarmony?.SetFocus(HarmonyFocus.IsChecked == true);
         };
         SettingsTab.Initialize(_settings);
+        AboutTab.Audio = audioHost;
         SettingsTab.ThemeChanged += SettingsTab_ThemeChanged;
 
         if (enableTabs)
@@ -70,7 +75,10 @@ public partial class ToolkitHostView : UserControl
         // Горячие клавиши
         Focusable = true;
         Loaded += (s, e) => Focus();
-        Unloaded += (s, e) => SaveSettings();
+        Unloaded += (s, e) =>
+        {
+            if (!SaveSettings()) AppLogger.Warning("Could not save the editor profile on unload.");
+        };
         PreviewKeyDown += OnKeyDown;
     }
 
@@ -202,12 +210,12 @@ public partial class ToolkitHostView : UserControl
     /// <summary>
     /// Вызывается при закрытии — сохраняет настройки.
     /// </summary>
-    public void SaveSettings()
+    public bool SaveSettings()
     {
         TunerTab.SaveTo(_settings);
         MetronomeTab.SaveTo(_settings);
-        ProgressionTab.Session.Save(_settings);
-        _tabPlayerTab?.SaveTo(_settings);
-        _settings.Save();
+        bool draftSaved = ProgressionTab.Session.Save(_settings);
+        bool tabsSaved = _tabPlayerTab?.SaveTo(_settings) ?? true;
+        return _settings.Save() && draftSaved && tabsSaved;
     }
 }

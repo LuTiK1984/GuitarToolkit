@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using GuitarToolkit.Core.Models;
+using GuitarToolkit.Core.Services;
 using GuitarToolkit.Core.DSP;
 
 namespace GuitarToolkit.UI;
@@ -55,11 +56,11 @@ public partial class ComposerView : TheoryView
         Surface.SizeChanged += (_, _) => { if (IsVisible && Session != null) Refresh(); };
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible) { cancelDrag?.Invoke(); Halt(); }
+            if (!IsVisible) { cancelDrag?.Invoke(); _controller?.Cancel(); Halt(); }
             else if (Session != null) EnsureModel();
         };
         Loaded += (_, _) => { if (IsVisible) EnsureModel(); };
-        Unloaded += (_, _) => { Halt(); ReleaseModel(); };
+        Unloaded += (_, _) => { Halt(); _controller?.Release(); };
     }
 
     protected override void Setup()
@@ -147,10 +148,7 @@ public partial class ComposerView : TheoryView
     protected override void Refresh()
     {
         if (Session == null || !IsVisible || Bars.Count == 0) return;
-        Index = Math.Clamp(Index, 0, Bars.Count - 1);
-        Selected = Math.Clamp(Selected, 0, Math.Max(0, Notes.Count - 1));
-        if (Index < First || Index >= First + VisibleCount) First = Index / VisibleCount * VisibleCount;
-        First = Math.Clamp(First, 0, Bars.Count - VisibleCount);
+        Session.ConstrainSelection(VisibleCount);
         Tools.Visibility = Editor.Visibility = ContextBar.Visibility = Show(!Zoom);
         Layout(Tools,
             Row(Pick(roots[Score.Root] + " · " + modes[Score.Mode], KeyMenu, Music),

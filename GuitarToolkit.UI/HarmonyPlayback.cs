@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using GuitarToolkit.Core.Services;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Media;
@@ -11,15 +11,14 @@ namespace GuitarToolkit.UI;
 public partial class HarmonyView
 {
     private readonly DispatcherTimer _progress = new() { Interval = TimeSpan.FromMilliseconds(30) };
-    private readonly Stopwatch _clock = new();
-    private double _duration;
+    private readonly PlaybackTransport _transport = new();
     private const double StepSeconds = .39;
 
     private void PlayClick(object sender, RoutedEventArgs e)
     {
         if (_progress.IsEnabled) { Stop(); return; }
         int rate = _audio.SampleRate;
-        if (rate <= 0) return;
+        if (rate <= 0 || !_audio.OutputAvailable) return;
         var shape = _board.Triad is { } t ? GuitarFingering.For(t.Root, t.Type)[0] : Current;
         float[] samples;
         if (shape != null) samples = ChordPlayer.Synthesize(shape.Chord, rate);
@@ -38,17 +37,17 @@ public partial class HarmonyView
         }
         else return;
 
-        _duration = (double)samples.Length / rate;
-        _audio.PlaySamples(samples);
-        _clock.Restart();
+        _audio.PlaySequence(_transport.Start(samples, rate, _audio.OutputGeneration));
         _progress.Start();
         UpdatePlay();
     }
 
     private void PlaybackTick(object? sender, EventArgs e)
     {
-        double seconds = _clock.Elapsed.TotalSeconds;
-        if (seconds >= _duration) { Stop(false); return; }
+        var clip = _transport.Clip;
+        if (clip == null || _transport.Position(_audio.OutputGeneration, _audio.DeviceFrame) is not int frame ||
+            frame >= clip.Length) { Stop(false); return; }
+        double seconds = (double)frame / clip.SampleRate;
         if (!Walk) return;
         int step = Math.Min((int)(seconds / StepSeconds), _route.Length - 1);
         if (_step == step) return;
@@ -62,7 +61,7 @@ public partial class HarmonyView
     {
         if (!_progress.IsEnabled) return;
         _progress.Stop();
-        _clock.Reset();
+        _transport.Pause();
         if (interrupt) _audio.StopPlayback();
         UpdatePlay();
     }

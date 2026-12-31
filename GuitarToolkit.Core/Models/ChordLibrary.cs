@@ -17,9 +17,7 @@ public static class ChordLibrary
     public static readonly HashSet<string> Favorites = new();
 
     private static string FavoritesPath =>
-        System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "GuitarToolkit", "favorites.json");
+        System.IO.Path.Combine(Services.UserSettings.ProfileDirectory, "favorites.json");
 
     public static void LoadFavorites()
     {

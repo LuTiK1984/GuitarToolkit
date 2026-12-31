@@ -58,6 +58,7 @@ public partial class TabPlayerView
         Nav.Visibility = Transport.Visibility = TabScrollViewer.Visibility = Show(ready);
         Empty.Visibility = Show(!ready);
         Neck.Visibility = Show(ready && _practice);
+        if (ready) Neck.SetTrack(Current);
         if (!ready)
         {
             Empty.Children.Clear();

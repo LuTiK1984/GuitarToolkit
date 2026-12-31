@@ -29,9 +29,7 @@ release/v<version>
 
 Check and update:
 
-- `Directory.Build.props`;
-- `GuitarToolkit.Plugin/GuitarToolkitPlugin.cs` if the VST3 plugin version is defined there;
-- desktop window title or About page if the app version is visible;
+- Set the numeric major.minor.patch version once in `Directory.Build.props`. The SDK, plugin, About page, ZIPs and Setup use that value.
 - README download asset names if they mention a specific version;
 - `CHANGELOG.md`.
 
@@ -63,23 +61,22 @@ dotnet test GuitarToolkit.sln --configuration Debug
 
 ## 5. Build release packages
 
-Run:
+The plugin project copies the runtime configuration from `GuitarToolkit.Plugin/Bridge/`. The release script compares the built bridge, host DLL, WPF adapter and runtime configuration with this directory before signing. Keep the four files together at the top of the VST3 package. After a bridge update, check the loaded path and switch track inputs in the host.
+
+Run in Windows PowerShell with Inno Setup 6.7.3. The script downloads the [Microsoft .NET Desktop Runtime 10.0.16 x64 installer](https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe) and checks its SHA-512 and Microsoft signature. Use `-DesktopRuntime <path>` to supply the pinned EXE locally.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version <version> -Configuration Release
+.\build-release.ps1 -Configuration Release -InnoCompiler 'C:\Tools\Inno\ISCC.exe'
 ```
 
-For a stable Windows release, use Inno Setup 6.7.3 and the [Microsoft .NET Desktop Runtime 8.0.34 x64 installer](https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.34/windowsdesktop-runtime-8.0.34-win-x64.exe). The packaging script verifies its SHA-512 digest and Microsoft signature. Run in Windows PowerShell with a clean build tree. Replace the version and tool paths as needed.
+The build uses a fresh directory, runs tests, verifies each ZIP entry and checks an isolated installer with all component selections. A deselected component stays installed at its existing version. Reinstall, downgrade refusal and uninstall are tested without modifying Program Files. Verify the bundled runtime on a clean Windows machine offline before publishing.
 
-```powershell
-.\build-release.ps1 -Version 2.0.0 -Configuration Release -InnoCompiler 'C:\Tools\Inno\ISCC.exe' -DesktopRuntime 'C:\Tools\windowsdesktop-runtime-8.0.34-win-x64.exe'
-```
+The verified set replaces `artifacts/release` and `artifacts/package`. Without a compiler, ZIPs go to `artifacts/zip-only/release`. The `-Version ci` check writes to `artifacts/check/release` and never changes the product version. Other explicit versions must match the props file. CI builds the full set on master pushes and manual dispatch, without publishing a GitHub Release.
 
-Include `GuitarToolkit-Setup-2.0.0-x64.exe` and its checksum in the release. Test install, repair and uninstall in isolation. Keep existing projects and profile data outside the installation folders. Check the actual VST3 path when a DAW has found multiple copies.
-
-Expected ZIP assets:
+The completed build contains the following files.
 
 ```text
+GuitarToolkit-Setup-<version>-x64.exe
 GuitarToolkit_DESKTOP_v.<version>.zip
 GuitarToolkit_VST3_v.<version>.zip
 GuitarToolkit_ML_TRAINER_v.<version>.zip
@@ -89,12 +86,14 @@ SHA256SUMS.txt
 If a Windows code-signing certificate is available, pass its thumbprint so release binaries are Authenticode-signed before packaging:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version <version> -Configuration Release -CertificateThumbprint <thumbprint>
+powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Release -InnoCompiler 'C:\Tools\Inno\ISCC.exe' -CertificateThumbprint <thumbprint>
 ```
 
-The script also writes per-asset `.sha256` files. Upload both the ZIP files and checksum files to GitHub Releases.
+The script also writes per-asset `.sha256` files. Upload Setup, all three ZIPs and their checksums to GitHub Releases.
 
 ## 6. Manual Desktop smoke test
+
+For isolated profile migration checks, set `GUITARTOOLKIT_PROFILE_DIR` to an absolute temporary directory for the test process and launch Desktop and the test DAW from that process. Use a disposable 2.0 settings fixture. A regular launch uses the existing roaming profile.
 
 Check:
 
@@ -167,7 +166,7 @@ GuitarToolkit поставляется как standalone Windows desktop app и 
 ## Шаги
 
 1. Создать ветку `release/v<version>`.
-2. Обновить версии в `Directory.Build.props`, plugin metadata, UI/About и `CHANGELOG.md`.
+2. Задать версию один раз в `Directory.Build.props` в формате X.Y.Z и обновить `CHANGELOG.md`.
 3. Собрать и протестировать:
 
 ```powershell
@@ -176,14 +175,16 @@ dotnet build GuitarToolkit.sln --configuration Debug
 dotnet test GuitarToolkit.sln --configuration Debug
 ```
 
-4. Собрать release packages:
+4. Собрать пакеты. Проект плагина берёт конфигурацию среды из `GuitarToolkit.Plugin/Bridge/`. До подписи скрипт сверяет с этой папкой мост, две DLL и конфигурацию. Все четыре файла должны лежать рядом в корне пакета VST3. После обновления моста проверить в DAW путь к загруженному плагину и смену входа.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version <version> -Configuration Release
+powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Release -InnoCompiler 'C:\Tools\Inno\ISCC.exe'
 ```
 
-5. Проверить Desktop вручную.
+Скрипт проверяет SHA-512 и подпись Microsoft у среды .NET 10.0.16 x64. Для локального файла добавьте `-DesktopRuntime <путь>`. После тестов и сверки ZIP готовый комплект заменяет `artifacts/release`. Без компилятора ZIP попадут в `artifacts/zip-only/release`. Проверка `-Version ci` использует `artifacts/check/release`.
+
+5. Проверить Desktop вручную. На чистой Windows без сети проверить установку среды и обновление с 2.0. Компонент без галочки останется в прежней версии.
 6. Проверить VST3 в DAW вручную, если возможно.
 7. Создать GitHub Release с тегом `v<version>`.
-8. Загрузить Desktop ZIP и VST3 ZIP.
+8. Загрузить Setup, три ZIP и контрольные суммы.
 9. После релиза скачать оба архива и проверить ссылки.

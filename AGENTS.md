@@ -47,7 +47,7 @@ User documentation:
 - `docs/user/SUPPORTED_DAWS.md` - DAW compatibility notes.
 - `docs/user/FL_STUDIO.md` - FL Studio setup.
 - `docs/user/REAPER.md` - Reaper setup.
-- `docs/user/SUPPORT.md` - support routing.
+- `docs/SUPPORT.md` - support routing.
 - `docs/user/KNOWN_TAB_IMPORT_ISSUES.md` - known alphaTab/Guitar Pro import limitations.
 
 Maintainer documentation:
@@ -68,7 +68,6 @@ Release documentation:
 - `docs/releases/RELEASE_CHECKLIST.md` - short release checklist.
 - `docs/releases/RELEASE_PROCESS.md` - full release process.
 - `docs/releases/RELEASE_PAGE_GUIDE.md` - GitHub Releases page guidance.
-- `docs/releases/RELEASE_NOTES_v1.6.0_DRAFT.md` - draft repository-polish release notes.
 
 ## Project shape
 
@@ -105,7 +104,7 @@ For risky work, keep changes isolated and update relevant documentation/checklis
 ## VST notes
 
 - Build and test VST-related changes as `x64`.
-- The NuGet-sourced bridge/runtime files in the repository root are intentional and are used for VST deployment:
+- Keep the VST3 runtime configuration and the three reference binaries in `GuitarToolkit.Plugin/Bridge/`. The release script compares all four with the build output before signing.
   - `GuitarToolkit.PluginBridge.vst3`
   - `GuitarToolkit.PluginBridge.runtimeconfig.json`
   - `AudioPlugSharpWPF.dll`
@@ -137,7 +136,7 @@ When moving or adding docs:
 
 `build-release.ps1` packages current user-facing documentation from:
 
-- `docs/README.md`;
+- `docs/README.md`, `docs/user/README.md`, `docs/SUPPORT.md` and `docs/SECURITY.md`;
 - `docs/user/QUICK_START.md`;
 - `docs/user/SUPPORTED_DAWS.md`;
 - `docs/user/FL_STUDIO.md`;
@@ -176,7 +175,7 @@ For VST changes, also test manually in a DAW:
 Expected project checks:
 
 - `CI / Build and test` should pass on push and pull request.
-- `CI / Release package check` is manual and may be skipped on normal push.
+- `CI / Release package check` runs on pushes to `master` and manual dispatch, and skips pull requests.
 
 If GitHub shows `dynamic / submit-nuget`, it comes from Automatic Dependency Submission, not from this repository's normal CI. See `docs/maintainer/GITHUB_SETTINGS.md`.
 

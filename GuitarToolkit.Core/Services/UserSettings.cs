@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.Core.Services;
@@ -54,8 +56,6 @@ public class UserSettings
     public bool EarTraining { get; set; }
 
     // Прогрессии
-    public ComposerScore? Composer { get; set; }
-    public List<SavedSketch> Sketches { get; set; } = [];
     public string? IdeaModelPath { get; set; }
     public string? PhraseModelPath { get; set; }
     public string? PhraseDictionary { get; set; }
@@ -65,6 +65,19 @@ public class UserSettings
 
     // Desktop
     public int LastInputDevice { get; set; } = 0;
+    public string? LastInputName { get; set; }
+
+    public int ResolveInput(string[] devices)
+    {
+        if (devices.Length == 0) return -1;
+        if (string.IsNullOrEmpty(LastInputName))
+            return Math.Clamp(LastInputDevice, 0, devices.Length - 1);
+        // Never start recording an unrelated microphone when the preferred USB input disappears.
+        if ((uint)LastInputDevice < devices.Length && devices[LastInputDevice] == LastInputName)
+            return LastInputDevice;
+        return Array.IndexOf(devices, LastInputName);
+    }
+
     public string ThemeName { get; set; } = "Dark";
     public string Language { get; set; } = "ru-RU";
 
@@ -80,7 +93,6 @@ public class UserSettings
     public bool TabAutoScroll { get; set; } = true;
     public double TabSyncOffsetMilliseconds { get; set; } = 0d;
     public bool TabSoloSelectedTrack { get; set; }
-    public List<TabBookmark> TabBookmarks { get; set; } = [];
     public int TabNotation { get; set; }
     public int TabBarsPerRow { get; set; }
     public bool TabRibbon { get; set; }
@@ -92,53 +104,76 @@ public class UserSettings
     public bool TabCountEach { get; set; }
     public bool TabMuteSelectedTrack { get; set; }
 
-    // ── Файл ─────────────────────────────────────────────────
+    private ProfileFiles? files;
+    private JsonObject? baseline;
 
-    private static string FilePath =>
-        System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "GuitarToolkit", "settings.json");
+    [JsonIgnore] public MusicLibrary Library { get; private set; } = null!;
+    [JsonIgnore] public bool LoadFailed { get; private set; }
 
-    public static UserSettings Load()
+    // Set on the test process only so installer and host checks never migrate a real profile.
+    public static string ProfileDirectory { get; } =
+        Environment.GetEnvironmentVariable("GUITARTOOLKIT_PROFILE_DIR") is { Length: > 0 } path &&
+        Path.IsPathFullyQualified(path) ? path :
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarToolkit");
+
+    public static UserSettings Load() => Load(ProfileDirectory);
+
+    public static UserSettings Load(string folder)
     {
+        var store = new ProfileFiles(folder);
+        var settings = new UserSettings();
         try
         {
-            if (!System.IO.File.Exists(FilePath)) return new UserSettings();
-            string json = System.IO.File.ReadAllText(FilePath);
-            return JsonSerializer.Deserialize<UserSettings>(json) ?? new UserSettings();
+            using var handle = store.Enter();
+            var preferences = store.LoadPreferences();
+            settings = preferences.Deserialize<UserSettings>() ?? new UserSettings();
+            settings.Library = new MusicLibrary(store, store.OpenLibrary(preferences));
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ProfileFiles.StorageError(ex))
         {
-            AppLogger.Warning("Failed to load user settings.", ex);
-            return new UserSettings();
+            settings.LoadFailed = true;
+            settings.Library = new MusicLibrary(store, MusicLibrary.Data.Import(new JsonObject()));
         }
+        settings.files = store;
+        settings.baseline = JsonSerializer.SerializeToNode(settings)!.AsObject();
+        return settings;
     }
 
-    public void Save()
+    public bool Save()
     {
+        if (files == null || baseline == null || LoadFailed) return false;
         try
         {
-            var dir = System.IO.Path.GetDirectoryName(FilePath)!;
-            if (!System.IO.Directory.Exists(dir))
-                System.IO.Directory.CreateDirectory(dir);
+            var local = JsonSerializer.SerializeToNode(this)!.AsObject();
+            if (JsonNode.DeepEquals(local, baseline)) return true;
+            using var handle = files.Enter();
+            var latest = files.LoadPreferences();
+            foreach (var (key, value) in local)
+            {
+                if (JsonNode.DeepEquals(value, baseline[key])) continue;
+                latest[key] = key switch
+                {
+                    nameof(FavoriteKeys) => MergeFavorites<int>(baseline[key], value, latest[key]),
+                    nameof(FavoriteScales) or nameof(FavoriteTabFilePaths) =>
+                        MergeFavorites<string>(baseline[key], value, latest[key], StringComparer.OrdinalIgnoreCase),
+                    _ => value?.DeepClone()
+                };
+            }
+            ProfileFiles.Write(files.Settings, latest);
+            // Keep our own snapshot as the reference for the next delta.
+            baseline = local;
+            return true;
+        }
+        catch (Exception ex) when (ProfileFiles.StorageError(ex)) { return false; }
+    }
 
-            var options = new JsonSerializerOptions { WriteIndented = true };
-            string json = JsonSerializer.Serialize(this, options);
-            // A crash mid-write must not truncate the user's sketches and bookmarks.
-            var temp = System.IO.Path.Combine(dir, System.IO.Path.GetRandomFileName());
-            try
-            {
-                System.IO.File.WriteAllText(temp, json);
-                System.IO.File.Move(temp, FilePath, overwrite: true);
-            }
-            finally
-            {
-                System.IO.File.Delete(temp);
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLogger.Warning("Failed to save user settings.", ex);
-        }
+    private static JsonNode? MergeFavorites<T>(JsonNode? before, JsonNode? local, JsonNode? disk,
+        IEqualityComparer<T>? comparer = null)
+    {
+        var old = before?.Deserialize<T[]>() ?? [];
+        var edited = local?.Deserialize<T[]>() ?? [];
+        var current = disk?.Deserialize<T[]>() ?? [];
+        return JsonSerializer.SerializeToNode(current.Except(old.Except(edited, comparer), comparer)
+            .Union(edited.Except(old, comparer), comparer).ToArray());
     }
 }

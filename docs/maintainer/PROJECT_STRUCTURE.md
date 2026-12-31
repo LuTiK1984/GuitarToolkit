@@ -15,18 +15,12 @@ Recommended root files:
 | `README.md` | Main project overview and public landing page. |
 | `LICENSE` | Project license. |
 | `CHANGELOG.md` | Canonical release history. |
-| `CONTRIBUTING.md` | Contribution guide recognized by GitHub. |
-| `CODE_OF_CONDUCT.md` | Community rules recognized by GitHub. |
-| `SECURITY.md` | Security policy recognized by GitHub. |
-| `SUPPORT.md` | Support routing recognized by GitHub. |
-| `RELEASE_CHECKLIST.md` | Short release checklist. |
 | `THIRD_PARTY_NOTICES.md` | Third-party dependency/license notes. |
-| `ROADMAP.md` | Product direction. |
-| `DISCUSSIONS.md` | GitHub Discussions setup guide. |
 | `AGENTS.md` | Development notes for AI/coding agents and project boundaries. |
 | `.gitignore` | Ignore rules for build outputs and local files. |
 | `.editorconfig` | Shared editor formatting rules, if present. |
 | `GuitarToolkit.sln` | Solution file. |
+| `global.json` | .NET SDK selection. |
 | `Directory.Build.props` | Shared .NET build/version metadata. |
 | `build-release.ps1` | Release package build script. |
 | `deploy-vst.bat` | Local VST3 deployment helper. |
@@ -40,7 +34,7 @@ Avoid adding random notes, reports, screenshots, archives, logs, or temporary fi
 | `GuitarToolkit.Core/` | DSP, music theory models, engines, settings, and shared non-UI logic. |
 | `GuitarToolkit.UI/` | Shared WPF UI used by Desktop and VST3 targets. |
 | `GuitarToolkit.Desktop/` | Standalone Windows desktop application and desktop-specific integration. |
-| `GuitarToolkit.Plugin/` | VST3 plugin entry point and plugin-specific integration. |
+| `GuitarToolkit.Plugin/` | VST3 entry point. The `Bridge/` directory contains the runtime configuration and reference binaries. |
 | `GuitarToolkit.Tests/` | Unit tests for core behavior. |
 
 Important rule: `GuitarToolkit.Core` should stay independent from WPF, NAudio, and AudioPlugSharp.
@@ -52,13 +46,14 @@ Documentation is split by audience.
 ```text
 docs/
 |-- README.md
+|-- SUPPORT.md
+|-- SECURITY.md
 |-- user/
 |   |-- README.md
 |   |-- QUICK_START.md
 |   |-- SUPPORTED_DAWS.md
 |   |-- FL_STUDIO.md
 |   |-- REAPER.md
-|   |-- SUPPORT.md
 |   `-- KNOWN_TAB_IMPORT_ISSUES.md
 |-- maintainer/
 |   |-- README.md
@@ -69,12 +64,14 @@ docs/
 |   |-- BRANCHING_AND_PROTECTION.md
 |   |-- LABELS_AND_MILESTONES.md
 |   |-- DEPENDENCY_POLICY.md
-|   `-- DISCUSSIONS.md
+|   |-- DISCUSSIONS.md
+|   |-- INSPIRATION_ENGINE_MODEL.md
+|   `-- ROADMAP.md
 |-- releases/
 |   |-- README.md
 |   |-- RELEASE_PROCESS.md
 |   |-- RELEASE_PAGE_GUIDE.md
-|   `-- RELEASE_NOTES_v1.6.0_DRAFT.md
+|   `-- RELEASE_CHECKLIST.md
 `-- images/
 ```
 
@@ -91,14 +88,16 @@ Use `.github/` for GitHub-specific configuration:
 | `.github/dependabot.yml` | Dependabot configuration. |
 | `.github/CODEOWNERS` | Code owner rules. |
 
-GitHub-recognized community docs may stay in the root for visibility and compatibility.
+Contribution guidelines and the code of conduct live in `.github/`. Keep `SUPPORT.md` and `SECURITY.md` in `docs/` so both can ship with the application.
 
 ## Release assets
 
 Release ZIP files should not be committed to the repository. Use GitHub Releases for downloadable assets:
 
 - `GuitarToolkit_DESKTOP_v.<version>.zip`;
-- `GuitarToolkit_VST3_v.<version>.zip`.
+- `GuitarToolkit_VST3_v.<version>.zip`;
+- `GuitarToolkit_ML_TRAINER_v.<version>.zip`;
+- `GuitarToolkit-Setup-<version>-x64.exe`.
 
 Local release outputs should be ignored by `.gitignore`.
 
@@ -165,18 +164,12 @@ When cleaning the repository:
 | `README.md` | Главная витрина проекта. |
 | `LICENSE` | Лицензия. |
 | `CHANGELOG.md` | Canonical release history. |
-| `CONTRIBUTING.md` | Contribution guide, распознаётся GitHub. |
-| `CODE_OF_CONDUCT.md` | Правила сообщества, распознаётся GitHub. |
-| `SECURITY.md` | Security policy, распознаётся GitHub. |
-| `SUPPORT.md` | Support routing, распознаётся GitHub. |
-| `RELEASE_CHECKLIST.md` | Короткий чеклист релиза. |
 | `THIRD_PARTY_NOTICES.md` | Сторонние зависимости и лицензии. |
-| `ROADMAP.md` | Направление развития. |
-| `DISCUSSIONS.md` | Настройка GitHub Discussions. |
 | `AGENTS.md` | Заметки для AI/coding agents и границы проекта. |
 | `.gitignore` | Ignore rules. |
 | `.editorconfig` | Общие правила форматирования, если файл есть. |
 | `GuitarToolkit.sln` | Solution file. |
+| `global.json` | Выбор .NET SDK. |
 | `Directory.Build.props` | Общие .NET build/version metadata. |
 | `build-release.ps1` | Скрипт сборки release packages. |
 | `deploy-vst.bat` | Helper для локального VST3 deploy. |
@@ -190,7 +183,7 @@ When cleaning the repository:
 | `GuitarToolkit.Core/` | DSP, теория музыки, движки, настройки и общая non-UI логика. |
 | `GuitarToolkit.UI/` | Общий WPF UI для Desktop и VST3. |
 | `GuitarToolkit.Desktop/` | Standalone Windows desktop app. |
-| `GuitarToolkit.Plugin/` | VST3 plugin entry point. |
+| `GuitarToolkit.Plugin/` | Точка входа VST3. В `Bridge/` лежат конфигурация среды и эталонные бинарные файлы. |
 | `GuitarToolkit.Tests/` | Unit tests для core behavior. |
 
 Важное правило: `GuitarToolkit.Core` не должен зависеть от WPF, NAudio и AudioPlugSharp.
@@ -202,6 +195,8 @@ When cleaning the repository:
 ```text
 docs/
 |-- README.md
+|-- SUPPORT.md
+|-- SECURITY.md
 |-- user/
 |-- maintainer/
 |-- releases/
@@ -221,14 +216,16 @@ docs/
 | `.github/dependabot.yml` | Dependabot configuration. |
 | `.github/CODEOWNERS` | Code owner rules. |
 
-GitHub-recognized community docs можно оставить в корне для совместимости и видимости.
+Правила участия и поведения находятся в `.github/`. Памятки `SUPPORT.md` и `SECURITY.md` лежат в `docs/` и входят в комплект приложения.
 
 ## Release assets
 
 Release ZIP-файлы не должны попадать в репозиторий. Используйте GitHub Releases для downloadable assets:
 
 - `GuitarToolkit_DESKTOP_v.<version>.zip`;
-- `GuitarToolkit_VST3_v.<version>.zip`.
+- `GuitarToolkit_VST3_v.<version>.zip`;
+- `GuitarToolkit_ML_TRAINER_v.<version>.zip`;
+- `GuitarToolkit-Setup-<version>-x64.exe`.
 
 Локальные release outputs должны игнорироваться через `.gitignore`.
 

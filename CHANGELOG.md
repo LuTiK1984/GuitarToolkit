@@ -4,6 +4,32 @@ All notable changes to GuitarToolkit are documented here.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-31
+
+### Changed
+
+- Tabs reads scores and scans library folders in the background. Press Esc to cancel an import. About now shows audio diagnostics and the latest warning or error.
+- Practice keeps the nut and fret positions fixed for the entire track. The neck shows at least 24 frets and expands to the highest played fret when needed.
+- Desktop, VST3 and ML Trainer now target .NET 10. The offline installer includes Desktop Runtime 10.0.16 x64. Unselected installed components keep their versions. Setup blocks accidental downgrades.
+- The release build verifies isolated packages and installer scenarios before replacing the previous output.
+
+### Fixed
+
+- Resizing the window during tab playback no longer reloads the MIDI sequence. A failed or superseded import leaves the current score playing.
+- A late generation result cannot overwrite edits made while it was running. Melody playback and highlighting use the same sample boundaries.
+- Switching the VST3 host sample rate keeps the metronome in time and preserves the pitch and position of notes already playing. The tuner discards frames from the previous rate.
+- Desktop can open without an audio output. It retries the Windows default output and remembers the chosen input when USB devices change order.
+- Tab count-in clicks now run on the audio clock. Loops with a fresh count-in stop before the next downbeat, and the backing track follows the tempo reported for each position. Scale highlighting follows the audio device.
+- Sketches and tab bookmarks are written when saved. Closing another Desktop or VST3 window no longer replaces the library with its older copy. Conflicting drafts are kept as separate sketches.
+- Marking a fragment as learned or deleting it after the trainer changes speed uses the current bookmark. Tempo updates run outside the playback loop.
+- The first launch backs up the 2.0 profile before moving sketches, the draft and bookmarks to a separate library. See [storage and recovery](docs/user/QUICK_START.md#storage).
+- Offline packages include the support guide and user documentation. Developer references open on GitHub.
+
+### Known issues
+
+- A generated melody can extend below the lowest string in standard tuning. Its tab view marks out-of-range notes with a dash.
+- Lengthening a note can replace the next note in the same bar. Ctrl+Z restores the edit.
+
 ## [2.0.0] - 2026-12-30
 
 ### Added

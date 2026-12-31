@@ -268,5 +268,9 @@
                 <local:AboutView x:Name="AboutTab"/>
             </TabItem>
         </TabControl>
+        <TextBlock x:Name="StorageWarning" Grid.Row="1" Visibility="Collapsed"
+                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8" Padding="12,6"
+                   Background="{DynamicResource ControlBrush}" Foreground="{DynamicResource TextBrush}"
+                   Text="Не удалось загрузить профиль. Проверьте доступ к файлам и резервные копии."/>
     </Grid>
 </UserControl>

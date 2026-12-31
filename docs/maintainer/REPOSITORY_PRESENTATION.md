@@ -7,7 +7,7 @@ This document contains ready-to-use text for the GitHub repository About section
 ## GitHub About description
 
 ```text
-Open-source Windows guitar toolkit with tuner, metronome, music theory tools, tab viewer, and VST3 plugin support.
+Loop Guitar Pro tabs on a live fretboard, train your ear and write melodies over chords. A Windows guitar toolkit and VST3 plugin with an offline tuner, metronome and local ONNX models.
 ```
 
 Alternative:
@@ -19,7 +19,7 @@ Open-source Windows guitar toolkit and VST3 plugin for practice, theory, tabs, a
 ## GitHub About website
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases
+https://github.com/LuTiK1984/GuitarToolkit/releases/latest
 ```
 
 ## Recommended topics
@@ -78,7 +78,7 @@ It includes tuner, metronome, chord library, scales and fretboard view, interval
 
 Downloads are available in GitHub Releases:
 
-https://github.com/LuTiK1984/GuitarToolkit/releases
+https://github.com/LuTiK1984/GuitarToolkit/releases/latest
 
 For installation help, see the Quick Start guide:
 
@@ -107,13 +107,13 @@ GuitarToolkit is an open-source Windows toolkit for guitar practice and DAW work
 ## GitHub About description
 
 ```text
-Open-source Windows guitar toolkit with tuner, metronome, music theory tools, tab viewer, and VST3 plugin support.
+Loop Guitar Pro tabs on a live fretboard, train your ear and write melodies over chords. A Windows guitar toolkit and VST3 plugin with an offline tuner, metronome and local ONNX models.
 ```
 
 ## Website
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases
+https://github.com/LuTiK1984/GuitarToolkit/releases/latest
 ```
 
 ## Topics

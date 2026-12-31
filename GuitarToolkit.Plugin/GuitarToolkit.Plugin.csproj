@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -43,13 +43,9 @@
           DestinationFolder="$(OutputPath)"
           SkipUnchangedFiles="true" />
 
-    <!-- runtimeconfig для WPF-плагина -->
-    <ItemGroup>
-      <RuntimeConfig Include="$(OutputPath)GuitarToolkit.PluginBridge.runtimeconfig.json" />
-    </ItemGroup>
-    <WriteLinesToFile File="$(OutputPath)GuitarToolkit.PluginBridge.runtimeconfig.json"
-                     Overwrite="true"
-                     Lines='{"runtimeOptions":{"tfm":"net8.0","frameworks":[{"name":"Microsoft.NETCore.App","version":"8.0.0"},{"name":"Microsoft.WindowsDesktop.App","version":"8.0.0"}]}}' />
+    <!-- The native host reads the runtime configuration next to the bridge. -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Bridge\GuitarToolkit.PluginBridge.runtimeconfig.json"
+          DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

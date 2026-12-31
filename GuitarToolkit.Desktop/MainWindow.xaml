@@ -91,6 +91,9 @@
 
     <Grid>
         <ContentControl x:Name="ContentArea"/>
+        <TextBlock x:Name="NoOutput" Text="Нет аудиовыхода" Visibility="Collapsed"
+                   HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0"
+                   FontSize="11" Foreground="{DynamicResource DangerBrush}" IsHitTestVisible="False"/>
         <Grid Height="68" VerticalAlignment="Top" HorizontalAlignment="Right">
             <StackPanel
                 Orientation="Horizontal"

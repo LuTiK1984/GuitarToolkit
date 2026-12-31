@@ -12,19 +12,25 @@ public sealed class TunerEngine
     private long _written;
     private int _version;
     private long _lastRead;
-    private long _start;
+    private long _start, _rateStart, _readRateStart;
+    private int _rate;
     private float _previous;
     private float _smoothed;
 
     public float Gain { get; set; } = 1;
 
     // PCM16 from Desktop, normalized doubles from the DAW. No conversion buffer.
-    public void ProcessSamples<T>(ReadOnlySpan<T> input, float scale = 1) where T : INumberBase<T>
+    public void ProcessSamples<T>(ReadOnlySpan<T> input, float scale = 1, int sampleRate = 0) where T : INumberBase<T>
     {
         if (input.IsEmpty) return;
 
         // An odd version marks a write in progress. Publish once per block.
         Interlocked.Increment(ref _version);
+        if (sampleRate != _rate)
+        {
+            _rate = sampleRate;
+            _rateStart = _written;
+        }
         long end = _written + input.Length;
         for (int i = Math.Max(0, input.Length - _ring.Length); i < input.Length; i++)
             _ring[(int)((_written + i) & (Capacity - 1))] = float.CreateTruncating(input[i]) * scale;
@@ -40,7 +46,9 @@ public sealed class TunerEngine
 
         int version = Volatile.Read(ref _version);
         long end = Volatile.Read(ref _written);
-        if ((version & 1) != 0 || end == _lastRead || end - _start < length) return false;
+        long rateStart = _rateStart;
+        if ((version & 1) != 0 || end == _lastRead || end - Math.Max(_start, rateStart) < length ||
+            (_rate > 0 && _rate != sampleRate)) return false;
 
         int offset = (int)((end - length) % _ring.Length);
         int first = Math.Min(length, _ring.Length - offset);
@@ -51,6 +59,11 @@ public sealed class TunerEngine
         // Discard a concurrent write rather than blocking the audio thread.
         Interlocked.MemoryBarrier();
         if (Volatile.Read(ref _version) != version) return false;
+        if (_readRateStart != rateStart)
+        {
+            _previous = _smoothed = 0;
+            _readRateStart = rateStart;
+        }
         _lastRead = end;
 
         double sum = 0;

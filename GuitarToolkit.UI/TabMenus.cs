@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
 using GuitarToolkit.Core.Models;
+using GuitarToolkit.Core.Services;
 
 namespace GuitarToolkit.UI;
 
@@ -15,7 +16,14 @@ public partial class TabPlayerView
     private int _libraryPage;
     private readonly List<string> _files = [];
     private string? _scanned;
-    private int _scanId;
+    private string _query = "";
+    private readonly LatestRequest<string[]> _scan = new();
+
+    private void CancelScan()
+    {
+        if (_scan.IsBusy) _scanned = null;
+        _scan.Cancel();
+    }
 
     private void Panel(string title, double width = 345)
     {
@@ -96,32 +104,39 @@ public partial class TabPlayerView
 
     private async void Scan(Button anchor)
     {
+        if (SynchronizationContext.Current == null) { await Dispatcher.InvokeAsync(() => Scan(anchor)); return; }
         string path = Settings.TabLibraryFolderPath;
-        int id = ++_scanId;
         _scanned = path;
         _files.Clear();
         OpenLibrary(anchor);
-        try
+        await _scan.RunAsync(token =>
         {
-            var files = await Task.Run(() => Directory.EnumerateFiles(path, "*", new EnumerationOptions
+            var files = new List<string>();
+            foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions
             {
                 RecurseSubdirectories = true,
                 IgnoreInaccessible = true,
                 AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System
-            }).Where(Supported).OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToList());
-            if (id != _scanId) return;
+            }))
+            {
+                token.ThrowIfCancellationRequested();
+                if (Supported(file)) files.Add(file);
+            }
+            return files.OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        }, files =>
+        {
             _files.AddRange(files);
             if (Items.IsVisible && Items.Tag as string == "library") OpenLibrary(anchor);
-        }
-        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        }, ex =>
         {
+            AppLogger.Warning("Tab library scan failed", ex);
             Notice("Не удалось прочитать папку");
-        }
+        });
     }
 
     internal override void OpenLibrary(Button anchor)
     {
-        if (_scanned != Settings.TabLibraryFolderPath && Directory.Exists(Settings.TabLibraryFolderPath))
+        if (_scanned != Settings.TabLibraryFolderPath && !string.IsNullOrEmpty(Settings.TabLibraryFolderPath))
         { Scan(anchor); return; }
         Panel("Библиотека", 390);
         Items.Tag = "library";
@@ -131,10 +146,11 @@ public partial class TabPlayerView
             var dialog = new OpenFolderDialog();
             if (dialog.ShowDialog() != true) return;
             _libraryPage = 0;
+            _query = "";
             Settings.TabLibraryFolderPath = dialog.FolderName;
             Scan(anchor);
-        }, icon: Books), Btn("Обновить", _ => { if (Directory.Exists(Settings.TabLibraryFolderPath)) Scan(anchor); })));
-        var search = Input("Поиск по названию", "");
+        }, icon: Books), Btn("Обновить", _ => { if (!string.IsNullOrEmpty(Settings.TabLibraryFolderPath)) Scan(anchor); })));
+        var search = Input("Поиск по названию", _query);
         Items.Children.Add(search);
         Hint("Поиск по названию файла");
         Items.Children.Add(Segments(["Все", "Недавние", "Избранное"], _libraryPage, k => { _libraryPage = k; OpenLibrary(anchor); }));
@@ -164,7 +180,7 @@ public partial class TabPlayerView
             if (files.Count > limit) list.Children.Add(Btn("Ещё", _ => Results(limit + 60)));
             if (files.Count == 0) list.Children.Add(Txt("Нет файлов", 14, Dim));
         }
-        search.TextChanged += (_, _) => Results();
+        search.TextChanged += (_, _) => { _query = search.Text; Results(); };
         Results();
         Item("Открыть пример · После полуночи", () => LoadTab(""));
         Dispatcher.InvokeAsync(() => search.Focus());
@@ -246,17 +262,17 @@ public partial class TabPlayerView
         Option("Отсчёт", Segments(["Нет", "1 такт", "2 такта"], Settings.TabCountIn, i =>
         {
             Settings.TabCountIn = i;
-            UpdateTransport();
+            CountSettingsChanged();
             MetronomeMenu(sender);
         }));
-        if (Settings.TabCountIn > 0) Switch("Перед каждым повтором", Settings.TabCountEach, v => Settings.TabCountEach = v);
+        if (Settings.TabCountIn > 0) Switch("Перед каждым повтором", Settings.TabCountEach, v => { Settings.TabCountEach = v; CountSettingsChanged(); });
         Hint("N   Метроном     C   Отсчёт");
     }
 
     private void Speed(int speed)
     {
-        _speed = Math.Clamp(speed, 25, 200);
-        _training.Stop();
+        CancelCount();
+        _training.SetSpeed(speed);
         ApplyMix();
         RememberTempo();
         UpdateTransport();
@@ -296,47 +312,65 @@ public partial class TabPlayerView
             int first = from() - 1, last = to() - 1;
             if (last < first) { Notice("Конец раньше начала"); return; }
             SetLoop(first, last);
-            if (!save) return;
+            if (!save) { Dismiss(); return; }
             string name = string.IsNullOrWhiteSpace(title.Text) ? RangeLabel(first, last) : title.Text.Trim();
-            Settings.TabBookmarks.Add(new(_file, name, _index, first, last, _speed, Math.Max(_speed, _training.Target)));
+            if (!Settings.Library.AddBookmark(new(_file, name, _index, first, last, _speed, Math.Max(_speed, _training.Target))))
+            {
+                Notice("Не удалось записать фрагмент. Повторите сохранение");
+                return;
+            }
+            Dismiss();
             BuildSections();
             Notice("Фрагмент сохранён");
         }
-        Item("Зациклить", () => Set(false), true);
-        Item("Сохранить фрагмент", () => Set(true));
+        Items.Children.Add(Btn("Зациклить", _ => Set(false), true));
+        Items.Children.Add(Btn("Сохранить фрагмент", _ => Set(true)));
     }
 
-    private IEnumerable<TabBookmark> Marks => Settings.TabBookmarks.Where(m => Same(m.Path, _file) && m.Track >= 0 && m.Track < _mix.Length && m.From >= 0 && m.To < Count && m.From <= m.To);
+    private IEnumerable<TabBookmark> Marks => Settings.Library.Bookmarks.Where(m => Same(m.Path, _file) && m.Track >= 0 && m.Track < _mix.Length && m.From >= 0 && m.To < Count && m.From <= m.To);
 
-    private void RememberTempo()
+    private readonly PracticeTempoWriter _tempoWrites = new();
+
+    private async void RememberTempo()
     {
-        if (_loop is not { } l) return;
-        foreach (var m in Marks.Where(m => m.Track == _index && m.From == l.A && m.To == l.B).ToArray())
-            Settings.TabBookmarks[Settings.TabBookmarks.IndexOf(m)] = m with { Speed = _speed, Target = _training.Mode == PracticeMode.Accelerate ? _training.Target : m.Target };
+        if (!await _tempoWrites.SaveAsync(Settings.Library, _training, Marks, _index))
+            Notice("Не удалось сохранить темп фрагмента");
     }
 
     private void Bookmarks(Button sender)
     {
         Panel("Мои фрагменты", 380);
+        var library = Settings.Library;
+        if (!library.Refresh()) Hint("Не удалось обновить библиотеку");
+        void Change(bool success)
+        {
+            if (!success) Notice(library.WriteFailed ? "Не удалось изменить фрагмент" : "Фрагмент уже удалён");
+            BuildSections();
+            Bookmarks(sender);
+        }
         foreach (var m in Marks)
         {
             var select = Btn(m.Name, _ =>
             {
+                if (!_tempoWrites.Flush()) { Notice("Не удалось сохранить темп фрагмента"); return; }
+                if (!library.Refresh()) { Notice("Не удалось открыть фрагмент"); return; }
+                var latest = Marks.FirstOrDefault(x => x.Id == m.Id);
+                if (latest == null) { Change(false); return; }
                 Dismiss();
                 Pause();
-                _training.Start(PracticeMode.Off, _training.Every, _training.Step, m.Target);
+                _training.SetSpeed(latest.Speed);
+                _training.Start(PracticeMode.Off, _training.Every, _training.Step, latest.Target);
                 _other = -1;
-                _speed = Math.Clamp(m.Speed, 25, 200);
-                _pending = StartOf(m.From);
-                SelectTrack(m.Track);
-                SetLoop(m.From, m.To);
+                _pending = StartOf(latest.From);
+                SelectTrack(latest.Track);
+                SetLoop(latest.From, latest.To);
                 ApplyMix();
             });
             var name = Txt(m.Name); name.TextTrimming = TextTrimming.CharacterEllipsis; name.MaxWidth = 245;
             select.Content = new StackPanel { Children = { name, Txt($"{RangeLabel(m.From, m.To)}   ·   {m.Speed}% → {m.Target}%", 12, Dim) } };
-            var done = Btn("✓", _ => { Settings.TabBookmarks[Settings.TabBookmarks.IndexOf(m)] = m with { Done = !m.Done }; BuildSections(); Bookmarks(sender); }, m.Done);
+            var done = Btn("✓", _ => Change(library.SetDone(m.Id, !m.Done)), m.Done);
             done.ToolTip = "Освоено";
-            Items.Children.Add(Split(select, Row(done, Symbol("Удалить", Close, _ => { Settings.TabBookmarks.Remove(m); BuildSections(); Bookmarks(sender); }))));
+            Items.Children.Add(Split(select, Row(done, Symbol("Удалить", Close, _ => Change(library.DeleteBookmark(m.Id))))));
         }
         if (!Marks.Any()) Hint("Выделяй сложные места и сохраняй их вместе со скоростью.");
         Item("Добавить фрагмент", () => RangeMenu(), true);
@@ -363,7 +397,7 @@ public partial class TabPlayerView
         {
             if (!alternate && target() <= begin()) { Notice("Цель должна быть выше старта"); return; }
             if (alternate) _recording = false;
-            _speed = begin();
+            _training.SetSpeed(begin());
             _training.Start(alternate ? PracticeMode.Alternate : PracticeMode.Accelerate, every(), step(), target());
             var loop = _loop ?? (_bar, _bar);
             SetLoop(loop.Item1, loop.Item2);

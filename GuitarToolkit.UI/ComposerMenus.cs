@@ -129,20 +129,33 @@ public partial class ComposerView
     {
         MenuAt(anchor, 380, true);
         Items.Children.Add(Txt("Мои эскизы", 20));
+        var library = Settings.Library;
+        if (!library.Refresh()) Items.Children.Add(Txt("Не удалось обновить библиотеку", 13, Dim));
         var name = new TextBox { Text = string.Join(" – ", Bars.Select((_, i) => BarName(i)).Take(6)), MaxLength = 60, Margin = new Thickness(5), Padding = new Thickness(6) };
         Items.Children.Add(name);
         Items.Children.Add(Btn("Сохранить аккорды и мелодию", _ =>
         {
             if (string.IsNullOrWhiteSpace(name.Text)) { name.Focus(); return; }
-            Settings.Sketches.Insert(0, new(name.Text.Trim(), Score.Copy())); Dismiss(); Notice("Эскиз сохранён");
+            if (!library.AddSketch(name.Text, Score))
+            {
+                Notice("Не удалось записать эскиз. Повторите сохранение");
+                return;
+            }
+            Dismiss();
+            Notice("Эскиз сохранён");
         }, true, Star));
-        foreach (var sketch in Settings.Sketches)
+        foreach (var sketch in library.Sketches)
         {
             var load = Btn(sketch.Name, _ => { Dismiss(); Edit(() => { Session.Score = sketch.Score.Copy(); First = Selected = Index = 0; }); });
             Items.Children.Add(Split(load, Symbol("Удалить эскиз", Bin, _ =>
             {
                 Items.Children.Clear(); Items.Children.Add(Txt("Удалить эскиз?", 19));
-                Item("Удалить", () => { Settings.Sketches.Remove(sketch); OpenLibrary(anchor); });
+                Item("Удалить", () =>
+                {
+                    if (!library.DeleteSketch(sketch.Id))
+                        Notice(library.WriteFailed ? "Не удалось удалить эскиз" : "Эскиз уже удалён");
+                    OpenLibrary(anchor);
+                });
                 Item("Отмена", () => OpenLibrary(anchor));
             })));
         }

@@ -9,7 +9,7 @@ The project maintainer tested [GuitarToolkit 2.0.0](https://github.com/LuTiK1984
 | DAW | Status | Notes |
 | --- | --- | --- |
 | [FL Studio](FL_STUDIO.md) | Tested with 2.0.0 | Rescan plugins in FL Studio after installation. |
-| [REAPER](REAPER.md) | Tested with 2.0.0 | In a separate check on REAPER 7.73 x64, the plugin loaded, its editor opened and the track input changed. |
+| [REAPER](REAPER.md) | 2.0.1 smoke test | REAPER 7.73 x64 loaded the packaged VST3 on a virtual driver. The editor stayed open when the track input changed. Live input was verified on 2.0.0. |
 | Cubase | Untested | Should be compatible with VST3, but needs manual validation. |
 | Ableton Live | Untested | Should be compatible with VST3, but needs manual validation. |
 | Other VST3 hosts | Unknown | Reports are welcome through the DAW compatibility issue template. |
@@ -45,7 +45,7 @@ Logs are written to:
 | DAW | Статус | Заметки |
 | --- | --- | --- |
 | [FL Studio](FL_STUDIO.md#ru) | Проверено в 2.0.0 | После установки обновите список плагинов в FL Studio. |
-| [REAPER](REAPER.md#ru) | Проверено в 2.0.0 | В REAPER 7.73 x64 отдельно проверили загрузку плагина, открытие редактора и смену входа дорожки. |
+| [REAPER](REAPER.md#ru) | Базовая проверка 2.0.1 | В REAPER 7.73 x64 на виртуальном драйвере плагин из пакета загрузился. Редактор остался открыт после смены входа. Живой сигнал проверяли в 2.0.0. |
 | Cubase | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Ableton Live | Не проверено | Должен быть совместим с VST3, но нужна ручная проверка. |
 | Другие VST3-хосты | Неизвестно | Отчёты приветствуются через DAW compatibility issue template. |

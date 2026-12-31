@@ -148,9 +148,7 @@ public static class ProgressionBuilder
     }
 
     private static string PresetsFilePath =>
-    System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "GuitarToolkit", "custom_presets.json");
+        System.IO.Path.Combine(Services.UserSettings.ProfileDirectory, "custom_presets.json");
 
     public static void SavePresetsToDisk()
     {

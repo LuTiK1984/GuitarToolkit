@@ -3,24 +3,27 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using GuitarToolkit.Core.Models;
 using GuitarToolkit.Core.DSP;
+using GuitarToolkit.Core.Services;
 
 namespace GuitarToolkit.UI;
 
 public partial class ComposerView
 {
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(20) };
-    private SampleSequence? sequence;
-    private int playbackId;
+    private readonly PlaybackTransport _transport = new();
+    private SampleSequence? sequence => _transport.Clip;
+    private CancellationTokenSource? _render;
     private bool playing, rendering;
 
     private void InitAudio() => timer.Tick += (_, _) => Advance();
     private void Halt()
     {
-        playbackId++;
+        _render?.Cancel();
+        _render = null;
         Stop();
         timer.Stop(); HighlightNote(null);
         if (playing) Audio.StopPlayback();
-        playing = rendering = false; sequence = null; CursorLine.Visibility = Visibility.Collapsed;
+        playing = rendering = false; _transport.Pause(); CursorLine.Visibility = Visibility.Collapsed;
     }
 
     private void PreviewChord()
@@ -36,39 +39,45 @@ public partial class ComposerView
         if (SynchronizationContext.Current == null) { await Dispatcher.InvokeAsync(Toggle); return; }
         if (playing || rendering) { Halt(); BuildTransport(); return; }
         Halt();
-        int id = playbackId, rate = Audio.SampleRate;
-        if (rate <= 0) { Notice("Аудиовыход недоступен"); return; }
+        int rate = Audio.SampleRate;
+        if (rate <= 0 || !Audio.OutputAvailable) { Notice("Аудиовыход недоступен"); return; }
         var score = Score.Copy(); var part = Page == 2 ? mix : ScorePart.Chords;
+        using var request = new CancellationTokenSource();
+        _render = request;
         rendering = true; BuildTransport();
         try
         {
-            var samples = await Task.Run(() => ComposerAudio.Render(score, part, rate));
-            if (id != playbackId || !IsVisible) return;
+            var samples = await Task.Run(() => ComposerAudio.Render(score, part, rate, request.Token), request.Token);
+            if (request.IsCancellationRequested || !IsVisible) return;
             rendering = false; playing = true;
-            sequence = new SampleSequence(samples) { Loop = Session.Loop };
-            Audio.PlaySequence(sequence); timer.Start(); BuildTransport(); Advance();
+            if (!Audio.OutputAvailable) { Halt(); BuildTransport(); Notice("Аудиовыход недоступен"); return; }
+            var clip = _transport.Start(samples, rate, Audio.OutputGeneration);
+            clip.Loop = Session.Loop;
+            Audio.PlaySequence(clip); timer.Start(); BuildTransport(); Advance();
         }
-        catch (Exception) { if (id == playbackId) { Halt(); BuildTransport(); Notice("Не удалось воспроизвести эскиз"); } }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            if (_render != request) return;
+            AppLogger.Warning("Sketch playback failed", ex);
+            Halt(); BuildTransport(); Notice("Не удалось воспроизвести эскиз");
+        }
+        finally { if (_render == request) _render = null; }
     }
 
     private void Advance()
     {
         if (!playing || sequence == null) return;
-        int frame = sequence.Position(Audio.DeviceFrame);
+        int frame = _transport.Position(Audio.OutputGeneration, Audio.DeviceFrame) ?? sequence.Length;
         if (frame >= sequence.Length) { Halt(); BuildTransport(); return; }
-        double t = (double)frame / sequence.Length * Bars.Count;
+        var (t, note) = ComposerAudio.Locate(Score, sequence.SampleRate, frame);
         if (t < First || t >= First + VisibleCount)
         {
             Index = Math.Min(Bars.Count - 1, (int)t); Selected = 0; Refresh();
         }
         CursorLine.Margin = new Thickness(TimelineX(t), 0, 0, 0);
         CursorLine.Visibility = Visibility.Visible;
-        if (Page == 2 && mix != ScorePart.Chords)
-        {
-            int bar = (int)t;
-            double tick = (t - bar) * Score.Ticks;
-            HighlightNote(Bars[bar].Notes.FirstOrDefault(n => n.Start <= tick && tick < n.Start + n.Length));
-        }
+        if (Page == 2 && mix != ScorePart.Chords) HighlightNote(note);
     }
 
     private void Mixer(Button b)
@@ -96,8 +105,8 @@ public partial class ComposerView
         }
         else
         {
-            var generate = Primary(generating ? "Отмена" : Page == 1 ? "Новая идея" : "Новая фраза", _ => Generate());
-            generate.IsEnabled = !loading;
+            var generate = Primary(Model.Generating ? "Отмена" : Page == 1 ? "Новая идея" : "Новая фраза", _ => Generate());
+            generate.IsEnabled = !Model.Loading;
             left.Children.Add(generate);
             if (Page == 2) left.Children.Add(Symbol("Параметры фразы", Sliders, Parameters));
             left.Children.Add(ModelIndicator());

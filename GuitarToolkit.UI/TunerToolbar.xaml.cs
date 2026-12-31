@@ -77,7 +77,7 @@ public partial class TunerToolbar : UserControl
         _updatingDevices = true;
         InputDeviceBox.ItemsSource = devices;
         InputDeviceBox.IsEnabled = devices.Count > 0;
-        InputDeviceBox.SelectedIndex = devices.Count == 0 ? -1 : Math.Clamp(selectedIndex, 0, devices.Count - 1);
+        InputDeviceBox.SelectedIndex = Math.Clamp(selectedIndex, -1, devices.Count - 1);
         _updatingDevices = false;
     }
 

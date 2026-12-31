@@ -16,7 +16,7 @@ This section contains documentation for GuitarToolkit users.
 
 ## Support and known issues
 
-- [Support](SUPPORT.md) - where to ask for help and what details to include.
+- [Support](../SUPPORT.md) - where to ask for help and what details to include.
 - [Known Tab Import Issues](KNOWN_TAB_IMPORT_ISSUES.md) - current alphaTab/Guitar Pro import limitations.
 
 ---
@@ -41,5 +41,5 @@ This section contains documentation for GuitarToolkit users.
 
 ## Поддержка и известные проблемы
 
-- [Support](SUPPORT.md) - куда писать за помощью и какие данные прикладывать.
+- [Support](../SUPPORT.md) - куда писать за помощью и какие данные прикладывать.
 - [Known Tab Import Issues](KNOWN_TAB_IMPORT_ISSUES.md) - текущие ограничения alphaTab/Guitar Pro import.

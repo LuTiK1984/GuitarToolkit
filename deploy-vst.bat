@@ -4,7 +4,7 @@ setlocal
 echo === GuitarToolkit VST3 Deploy ===
 echo.
 
-set "SOURCE=GuitarToolkit.Plugin\bin\x64\Debug\net8.0-windows"
+set "SOURCE=GuitarToolkit.Plugin\bin\x64\Debug\net10.0-windows"
 set "DEST=C:\Program Files\Common Files\VST3\GuitarToolkit"
 set "MISSING=0"
 

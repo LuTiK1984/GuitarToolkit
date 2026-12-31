@@ -1,71 +1,135 @@
 using System.Runtime.InteropServices;
+using NAudio.CoreAudioApi;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using GuitarToolkit.Core.Services;
 using GuitarToolkit.Core.DSP;
 using GuitarToolkit.UI;
 
 namespace GuitarToolkit.Desktop;
 
-public class AudioBridge : IAudioPlayback, IDisposable
+public sealed class AudioBridge : IAudioPlayback, IDisposable
 {
     private WaveInEvent? _waveIn;
-    private WaveOutEvent? _waveOut;
-    private MixingSampleProvider? _mixer;
-
-    private readonly SequenceProvider _sequence = new();
+    private IWavePlayer? _waveOut;
+    private OutputStream? _stream;
+    private string? _endpoint;
+    private bool _outputFailure, _inputFailure;
+    private long _lastInput;
+    private uint _lastBytes;
+    private long _playedBytes;
+    private readonly Func<IWavePlayer> _createOutput;
 
     private static readonly WaveFormat Format = WaveFormat.CreateIeeeFloatWaveFormat(44100, 1);
+    public TunerEngine Tuner { get; } = new();
+    public MetronomeEngine Metronome { get; } = new();
+    public int SampleRate => Format.SampleRate;
+    public bool OutputAvailable => _waveOut?.PlaybackState == PlaybackState.Playing;
+    public int OutputGeneration { get; private set; }
 
-    public TunerEngine Tuner { get; }
-    public MetronomeEngine Metronome { get; }
+    public AudioBridge() : this(() => new WaveOutEvent { DesiredLatency = 100 }) { }
 
-    public int SampleRate => 44100;
+    internal AudioBridge(Func<IWavePlayer> createOutput)
+    {
+        _createOutput = createOutput;
+        Metronome.Initialize(SampleRate);
+    }
 
-    public void PlaySamples(float[] samples) => PlaySequence(new SampleSequence(samples));
-    public void PlaySequence(SampleSequence sequence) => _sequence.Current = sequence;
-    public void StopPlayback() => _sequence.Current = null;
+    public void PlaySamples(float[] samples) => PlaySequence(new SampleSequence(samples, SampleRate));
+    public void PlaySequence(SampleSequence sequence)
+    {
+        if (OutputAvailable && _stream != null) _stream.Current = sequence;
+    }
+    public void StopPlayback()
+    {
+        if (_stream != null) _stream.Current = null;
+    }
 
     public long? DeviceFrame
     {
         get
         {
+            if (!OutputAvailable || _waveOut is not IWavePosition clock) return null;
             try
             {
-                if (_waveOut?.PlaybackState != PlaybackState.Playing) return null;
-                return _waveOut.GetPosition() / Format.BlockAlign;
+                // WinMM returns a 32-bit byte counter, including on x64.
+                uint bytes = unchecked((uint)clock.GetPosition());
+                _playedBytes += unchecked(bytes - _lastBytes);
+                _lastBytes = bytes;
+                return _playedBytes / Format.BlockAlign;
             }
             catch (NAudio.MmException) { return null; }
             catch (ObjectDisposedException) { return null; }
         }
     }
 
-    public static List<string> GetInputDevices()
+    public void RefreshOutput()
     {
-        var devices = new List<string>();
-        for (int i = 0; i < WaveIn.DeviceCount; i++)
+        string? endpoint = null;
+        if (WaveOut.DeviceCount > 0)
         {
-            var caps = WaveIn.GetCapabilities(i);
-            devices.Add(caps.ProductName);
+            try
+            {
+                using var devices = new MMDeviceEnumerator();
+                using var device = devices.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+                endpoint = device.ID;
+            }
+            catch (COMException) { endpoint = _endpoint ?? "default"; }
         }
-        return devices;
+        ConnectOutput(endpoint);
     }
 
-    // Stay in the mixer during silence so the first sample of every new
-    // sequence has an absolute position in the waveOut stream.
-    private sealed class SequenceProvider : ISampleProvider
+    internal void ConnectOutput(string? endpoint)
+    {
+        if (endpoint == _endpoint && OutputAvailable && _stream?.Alive == true) return;
+        CloseOutput();
+        if (endpoint == null) return;
+        try
+        {
+            _waveOut = _createOutput();
+            _stream = new OutputStream(Metronome);
+            _waveOut.Init(_stream.ToWaveProvider());
+            _waveOut.Play();
+            _endpoint = endpoint;
+            _outputFailure = false;
+        }
+        catch (Exception ex)
+        {
+            if (!_outputFailure) AppLogger.Warning("Audio output unavailable, will retry.", ex);
+            _outputFailure = true;
+            CloseOutput();
+        }
+    }
+
+    private void CloseOutput()
+    {
+        if (_waveOut == null) return;
+        var player = _waveOut;
+        _waveOut = null;
+        _endpoint = null;
+        _stream = null;
+        OutputGeneration++;
+        _lastBytes = 0;
+        _playedBytes = 0;
+        try { player.Dispose(); }
+        catch (Exception ex) { AppLogger.Warning("Audio output disconnected.", ex); }
+    }
+
+    private sealed class OutputStream(MetronomeEngine metronome) : ISampleProvider
     {
         private SampleSequence? current;
+        private long submitted;
+        private long lastRead = Environment.TickCount64;
+        public bool Alive => Environment.TickCount64 - Volatile.Read(ref lastRead) < 4000;
         public SampleSequence? Current
         {
             get => Volatile.Read(ref current);
             set => Volatile.Write(ref current, value);
         }
-        private long submitted;
         public WaveFormat WaveFormat => Format;
 
         public int Read(float[] buffer, int offset, int count)
         {
+            Volatile.Write(ref lastRead, Environment.TickCount64);
             var span = buffer.AsSpan(offset, count);
             var sequence = Current;
             int n = sequence?.Read(span, submitted) ?? 0;
@@ -73,81 +137,64 @@ public class AudioBridge : IAudioPlayback, IDisposable
             submitted += count;
             if (sequence is { Finished: true })
                 Interlocked.CompareExchange(ref current, null, sequence);
+            metronome.ProcessBlock(span);
             return count;
         }
     }
 
-    private class MetronomeProvider : ISampleProvider
+    public static string[] GetInputDevices()
     {
-        private readonly MetronomeEngine _engine;
-        public WaveFormat WaveFormat { get; }
-
-        public MetronomeProvider(MetronomeEngine engine, int sampleRate)
-        {
-            _engine = engine;
-            WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
-        }
-
-        public int Read(float[] buffer, int offset, int count)
-        {
-            Array.Clear(buffer, offset, count);
-            _engine.ProcessBlock(buffer.AsSpan(offset, count));
-            return count;
-        }
+        int count = WaveIn.DeviceCount;
+        var devices = new string[count];
+        for (int i = 0; i < count; i++)
+            devices[i] = WaveIn.GetCapabilities(i).ProductName;
+        return devices;
     }
 
-    public AudioBridge()
+    public bool EnsureInput(int index)
     {
-        Tuner = new TunerEngine();
-        Metronome = new MetronomeEngine();
-        Metronome.Initialize(SampleRate);
-
-        _mixer = new MixingSampleProvider(Format) { ReadFully = true };
-        _waveOut = new WaveOutEvent { DesiredLatency = 100 };
-        _mixer.AddMixerInput(_sequence);
-        _waveOut.Init(_mixer.ToWaveProvider());
-        _waveOut.Play();
-
-        _mixer.AddMixerInput(new MetronomeProvider(Metronome, SampleRate));
-    }
-
-    public bool StartInput(int deviceIndex)
-    {
+        if (index >= 0 && _waveIn?.DeviceNumber == index &&
+            Environment.TickCount64 - Volatile.Read(ref _lastInput) < 4000) return true;
         StopInput();
-        Tuner.Reset();
-
+        if (index < 0) return false;
         try
         {
             _waveIn = new WaveInEvent
             {
-                DeviceNumber = deviceIndex,
+                DeviceNumber = index,
                 WaveFormat = new WaveFormat(SampleRate, 1),
                 BufferMilliseconds = 25
             };
+            _lastInput = Environment.TickCount64;
             _waveIn.DataAvailable += OnDataAvailable;
             _waveIn.StartRecording();
+            _inputFailure = false;
             return true;
         }
         catch (Exception ex)
         {
-            AppLogger.Error("Audio input startup failed.", ex);
+            if (!_inputFailure) AppLogger.Warning("Audio input unavailable, will retry.", ex);
+            _inputFailure = true;
             StopInput();
             return false;
         }
     }
 
-    public void StopInput()
+    private void StopInput()
     {
         if (_waveIn == null) return;
-        _waveIn.DataAvailable -= OnDataAvailable;
-        _waveIn.StopRecording();
-        _waveIn.Dispose();
+        var input = _waveIn;
         _waveIn = null;
+        input.DataAvailable -= OnDataAvailable;
+        try { input.Dispose(); }
+        catch (Exception ex) { AppLogger.Warning("Audio input disconnected.", ex); }
+        Tuner.Reset();
     }
 
     private void OnDataAvailable(object? sender, WaveInEventArgs e)
     {
-        if (sender != _waveIn) return;
+        if (sender != _waveIn || e.BytesRecorded == 0) return;
+        Volatile.Write(ref _lastInput, Environment.TickCount64);
         var pcm = MemoryMarshal.Cast<byte, short>(e.Buffer.AsSpan(0, e.BytesRecorded));
         Tuner.ProcessSamples<short>(pcm, 1f / 32768);
     }
@@ -155,7 +202,6 @@ public class AudioBridge : IAudioPlayback, IDisposable
     public void Dispose()
     {
         StopInput();
-        _waveOut?.Stop();
-        _waveOut?.Dispose();
+        CloseOutput();
     }
 }

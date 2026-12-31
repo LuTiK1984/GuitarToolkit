@@ -6,9 +6,12 @@ namespace GuitarToolkit.Desktop;
 
 public partial class App : Application
 {
+    internal UserSettings Profile { get; private set; } = null!;
+
     protected override void OnStartup(StartupEventArgs e)
     {
-        ThemeManager.Apply(ThemeManager.Parse(UserSettings.Load().ThemeName));
+        Profile = UserSettings.Load();
+        ThemeManager.Apply(ThemeManager.Parse(Profile.ThemeName));
         base.OnStartup(e);
     }
 }

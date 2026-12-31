@@ -12,6 +12,26 @@ public partial class AboutView : UserControl
     private const string GitHubUrl = "https://github.com/LuTiK1984/GuitarToolkit";
     private const string LicenseUrl = "https://github.com/LuTiK1984/GuitarToolkit/blob/master/LICENSE";
 
+    internal IAudioPlayback? Audio { get; set; }
+
+    private void Diagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        Diagnostics.Visibility = Diagnostics.IsVisible ? Visibility.Collapsed : Visibility.Visible;
+        if (Diagnostics.IsVisible) RefreshSnapshot();
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshSnapshot();
+
+    private void RefreshSnapshot()
+    {
+        if (Audio is not { } audio) return;
+        var source = audio.IsPlugin ? "VST3 · частота хоста" : "Desktop · частота движка";
+        var status = audio.IsPlugin ? $"Ошибок обработки с запуска плагина · {audio.ProcessingErrors}"
+            : audio.OutputAvailable ? "Аудиовыход подключён" : "Аудиовыход недоступен";
+        Snapshot.Text = $"{source} {audio.SampleRate} Гц  ·  .NET {Environment.Version}\n{status}\n" +
+            $"Последнее предупреждение или ошибка · {AppLogger.LastIssue ?? "нет"}";
+    }
+
     public AboutView()
     {
         InitializeComponent();
@@ -21,6 +41,7 @@ public partial class AboutView : UserControl
             .InformationalVersion ?? "dev";
 
         VersionText.Text = $"Версия {version.Split('+')[0]}";
+        IsVisibleChanged += (_, _) => { if (IsVisible && Diagnostics.IsVisible) RefreshSnapshot(); };
         LogsButton.ToolTip = AppLogger.LogDirectory;
     }
 

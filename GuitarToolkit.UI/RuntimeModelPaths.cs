@@ -5,7 +5,7 @@ namespace GuitarToolkit.UI;
 internal static class RuntimeModelPaths
 {
     private static string UserModelDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarToolkit", "models");
+        Path.Combine(Core.Services.UserSettings.ProfileDirectory, "models");
 
     internal static string BundledModelDirectory
     {

@@ -1,21 +1,28 @@
 param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Compiler,
-    [Parameter(Mandatory)][string]$Runtime
+    [Parameter(Mandatory)][string]$Stage,
+    [string]$Runtime
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Compiler = (Resolve-Path -LiteralPath $Compiler).Path
+$runtimeVersion = '10.0.16'
+$expected = '1E4789B5CAE57483BF4F2F1E8FE7580E0FEC466FB440EEFD39230765B2EED77F32BCBE661CA3BC68450446FFB082798C3E628A0388F53096A738A464BF13D58D'
+if (!$Runtime) {
+    $file = "windowsdesktop-runtime-$runtimeVersion-win-x64.exe"
+    $Runtime = Join-Path $Stage $file
+    Invoke-WebRequest "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/$runtimeVersion/$file" -UseBasicParsing -OutFile $Runtime
+}
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
-$expected = 'E5D9049668425FDF88029005B33B563CD4793D5AFC6841C9B9E1622119A06466536A60CB09708E0B6D58457C1C0C49AC415DECBA47EC7A06EBDF828AFF903F62'
 if ((Get-FileHash -LiteralPath $Runtime -Algorithm SHA512).Hash -ne $expected) {
-    throw 'Expected Microsoft Windows Desktop Runtime 8.0.34 win-x64.'
+    throw "Expected Microsoft Windows Desktop Runtime $runtimeVersion win-x64."
 }
 $signature = Get-AuthenticodeSignature -LiteralPath $Runtime
 if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation,') {
     throw 'Cannot verify the Microsoft signature.'
 }
-$bin = "$root\artifacts\package"
+$bin = "$Stage\package"
 foreach ($path in @('desktop\GuitarToolkit.Desktop.exe','vst3\GuitarToolkit.Plugin.dll')) {
     $product = (Get-Item "$bin\$path").VersionInfo.ProductVersion.Split('+')[0]
     if ($product -ne $Version) { throw "Version mismatch for $path ($product)" }
@@ -50,5 +57,17 @@ foreach ($name in @('side','badge')) {
     $file = [IO.File]::Create("$bin\$name.png")
     try { $encoder.Save($file) } finally { $file.Dispose() }
 }
-& $Compiler '/Qp' "/DProductVersion=$Version" "/DRuntimeFile=$Runtime" "$PSScriptRoot\GuitarToolkit.iss"
+$options = @("/DProductVersion=$Version", "/DRuntimeFile=$Runtime", "/DRuntimePatch=$(([version]$runtimeVersion).Build)", "/DPackage=$bin")
+& $Compiler /Q @options "/DOutput=$Stage\release" "$PSScriptRoot\GuitarToolkit.iss"
 if ($LASTEXITCODE) { throw "ISCC failed ($LASTEXITCODE)" }
+$setup = Get-Item -LiteralPath "$Stage\release\GuitarToolkit-Setup-$Version-x64.exe"
+$info = $setup.VersionInfo
+if ("$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart)" -ne $Version -or $info.FilePrivatePart -ne 0) {
+    throw "Setup version mismatch: $($info.FileVersion)"
+}
+
+# Same payload, no elevated writes or system runtime installation during tests.
+$test = New-Item -ItemType Directory -Path "$Stage\test"
+& $Compiler /Q @options "/DOutput=$test" "/DTestRoot=$test" "$PSScriptRoot\GuitarToolkit.iss"
+if ($LASTEXITCODE) { throw "Test setup compilation failed ($LASTEXITCODE)" }
+& "$PSScriptRoot\Test-Installer.ps1" -Setup "$test\GuitarToolkit-InstallerTest.exe" -Package $bin

@@ -1,5 +1,4 @@
-﻿#define Package "..\..\artifacts\package"
-#ifdef TestRoot
+﻿#ifdef TestRoot
   #define VstPath TestRoot + "\VST3\GuitarToolkit"
 #else
   #define VstPath "{commoncf64}\VST3\GuitarToolkit"
@@ -36,8 +35,12 @@ WizardImageFile={#Package}\side.png
 WizardSmallImageFile={#Package}\badge.png
 Compression=lzma2/fast
 SolidCompression=yes
-OutputDir=..\..\artifacts\release
+OutputDir={#Output}
+#ifdef TestRoot
+OutputBaseFilename=GuitarToolkit-InstallerTest
+#else
 OutputBaseFilename=GuitarToolkit-Setup-{#ProductVersion}-x64
+#endif
 VersionInfoVersion={#ProductVersion}
 VersionInfoDescription=GuitarToolkit Desktop + VST3
 CloseApplications=yes
@@ -61,12 +64,16 @@ ru.Desktop=GuitarToolkit Desktop — для занятий без DAW
 en.Desktop=GuitarToolkit Desktop — standalone app
 ru.VST=GuitarToolkit VST3 — для работы в DAW
 en.VST=GuitarToolkit VST3 — plugin for a DAW
-ru.Hint=Выберите программу для самостоятельных занятий, плагин VST3 или оба компонента.%n%nПеред установкой плагина закройте DAW.%n%nПри необходимости мастер установит .NET 8 Desktop Runtime x64. Подключение к интернету не требуется.
-en.Hint=Choose the standalone app, the VST3 plugin or both.%n%nClose your DAW before installing VST3.%n%nSetup includes .NET 8 Desktop Runtime x64 and installs it if needed. No internet connection is required.
+ru.Hint=Выберите программу для самостоятельных занятий, плагин VST3 или оба компонента.%n%nЗакройте программу и DAW. Чтобы обновить оба компонента, оставьте обе галочки.%n%nПри необходимости мастер установит .NET 10 Desktop Runtime x64. Подключение к интернету не требуется.
+en.Hint=Choose the standalone app, the VST3 plugin or both.%n%nClose GuitarToolkit and your DAW. Keep both components selected to update both.%n%nSetup includes .NET 10 Desktop Runtime x64 and installs it if needed. No internet connection is required.
+ru.Keep=Останется без обновления
+en.Keep=Will stay at its current version
+ru.Newer=Уже установлена более новая версия GuitarToolkit. Выберите установщик той же или более новой версии.
+en.Newer=A newer GuitarToolkit version is installed. Use a matching or newer installer.
 ru.RunApp=Запустить GuitarToolkit
 en.RunApp=Launch GuitarToolkit
-ru.RuntimeError=Не удалось установить .NET 8 Desktop Runtime x64. Код %1. Установите среду с сайта Microsoft и повторите попытку.
-en.RuntimeError=Could not install .NET 8 Desktop Runtime x64 (code %1). Install the runtime from Microsoft and try again.
+ru.RuntimeError=Не удалось установить .NET 10 Desktop Runtime x64. Код %1. Установите среду с сайта Microsoft и повторите попытку.
+en.RuntimeError=Could not install .NET 10 Desktop Runtime x64 (code %1). Install the runtime from Microsoft and try again.
 ru.SelectOne=Выберите хотя бы один компонент.
 en.SelectOne=Select at least one component.
 ru.Rescan=При следующем запуске DAW обновите список плагинов. VST3 установлен в папку
@@ -103,6 +110,24 @@ Filename: "{app}\GuitarToolkit.Desktop.exe"; Description: "{cm:RunApp}"; Compone
 #endif
 
 [Code]
+function DesktopDll: String;
+begin
+  Result := ExpandConstant('{app}\GuitarToolkit.Desktop.dll');
+end;
+
+function PluginDll: String;
+begin
+  Result := ExpandConstant('{#VstPath}\GuitarToolkit.Plugin.dll');
+end;
+
+function IsNewer(Path: String): Boolean;
+var
+  Installed, Incoming: Int64;
+begin
+  Result := GetPackedVersion(Path, Installed) and StrToVersion('{#ProductVersion}.0', Incoming)
+    and (ComparePackedVersion(Installed, Incoming) > 0);
+end;
+
 procedure InitializeWizard;
 begin
   WizardForm.WelcomeLabel2.Caption := CustomMessage('Hint');
@@ -123,6 +148,10 @@ begin
   Result := MemoComponentsInfo + NewLine + NewLine + MemoDirInfo;
   if WizardIsComponentSelected('vst3') then
     Result := Result + NewLine + NewLine + CustomMessage('VstDir') + NewLine + Space + ExpandConstant('{#VstPath}');
+  if not WizardIsComponentSelected('vst3') and FileExists(PluginDll) then
+    Result := Result + NewLine + NewLine + CustomMessage('Keep') + ' — VST3';
+  if not WizardIsComponentSelected('desktop') and FileExists(DesktopDll) then
+    Result := Result + NewLine + NewLine + CustomMessage('Keep') + ' — Desktop';
   if MemoTasksInfo <> '' then Result := Result + NewLine + NewLine + MemoTasksInfo;
 end;
 
@@ -138,11 +167,12 @@ var
   Info: TFindRec;
 begin
   Result := False;
-  Dir := ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App\');
-  if FindFirst(Dir + '8.0.*', Info) then try
+  Dir := ExpandConstant('{commonpf64}\dotnet\shared\');
+  if FindFirst(Dir + 'Microsoft.WindowsDesktop.App\10.0.*', Info) then try
     repeat
-      if (StrToIntDef(Copy(Info.Name, 5, Length(Info.Name)), -1) >= 34) and
-         FileExists(Dir + Info.Name + '\PresentationFramework.dll') then begin
+      if (StrToIntDef(Copy(Info.Name, 6, Length(Info.Name)), -1) >= {#RuntimePatch}) and
+         FileExists(Dir + 'Microsoft.WindowsDesktop.App\' + Info.Name + '\PresentationFramework.dll') and
+         FileExists(Dir + 'Microsoft.NETCore.App\' + Info.Name + '\coreclr.dll') then begin
         Result := True;
         Exit;
       end;
@@ -157,6 +187,14 @@ var
   Code: Integer;
 begin
   Result := '';
+  if not WizardIsComponentSelected('desktop or vst3') then begin
+    Result := CustomMessage('SelectOne');
+    Exit;
+  end;
+  if IsNewer(DesktopDll) or IsNewer(PluginDll) then begin
+    Result := CustomMessage('Newer');
+    Exit;
+  end;
   if RuntimePresent then Exit;
 #ifdef TestRoot
   Result := 'Missing runtime in test environment';
@@ -167,9 +205,10 @@ begin
     Result := SysErrorMessage(Code)
   else if (Code <> 0) and (Code <> 3010) then
     Result := FmtMessage(CustomMessage('RuntimeError'), [IntToStr(Code)])
-  else if not RuntimePresent then begin
+  else begin
     NeedsRestart := Code = 3010;
-    Result := FmtMessage(CustomMessage('RuntimeError'), [IntToStr(Code)]);
+    if not RuntimePresent then
+      Result := FmtMessage(CustomMessage('RuntimeError'), [IntToStr(Code)]);
   end;
 #endif
 end;

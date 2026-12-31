@@ -19,12 +19,16 @@ public partial class TabPlayerView
     private readonly MediaPlayer _media = new();
     private string? _backing;
     private bool _recording, _mediaReady, _mediaPlaying;
-    private double _previousTick;
+    private readonly PlaybackTransport _transport = new();
+    private int _revision;
+    private long _lastProgress;
+    private int _lastFrame;
     private double _tempo;
-    private readonly DispatcherTimer _countTimer = new();
+    private readonly DispatcherTimer _countTimer = new() { Interval = TimeSpan.FromMilliseconds(12) };
     private int _beats;
     private bool Running => AlphaTab.Api?.PlayerState == PlayerState.Playing;
-    private bool Counting => _countTimer.IsEnabled;
+    private bool Counting => _transport.Clip != null;
+    private bool CountEach => _loop != null && Settings.TabCountEach && Settings.TabCountIn > 0;
     private bool Recording => _recording && _mediaReady;
     private double StartOf(int i) => AlphaTab.Api!.TickCache?.GetMasterBarStart(_score!.MasterBars[i]) ?? _score!.MasterBars[i].Start;
     private double EndOf(int i)
@@ -44,6 +48,7 @@ public partial class TabPlayerView
     {
         var api = AlphaTab.Api;
         if (!IsVisible || _score == null || api?.TickCache == null || !api.IsReadyForPlayback) return;
+        if (!_pending.HasValue && _sequence.Length > 0) return;
         var sequence = api.TickCache.MasterBars.ToArray();
         if (sequence.Length == 0 || sequence[0].MasterBar != _score.MasterBars[0]) return;
         _sequence = sequence;
@@ -68,11 +73,11 @@ public partial class TabPlayerView
     {
         var api = AlphaTab.Api;
         if (_score == null || api == null) return;
-        api.PlaybackSpeed = _speed / 100d;
+        api.PlaybackSpeed = PlaybackTransport.Ratio(_speed);
         api.MetronomeVolume = Settings.TabMetronome ? .7 : 0;
         SetMasterVolumeSmoothly(_volume / 100d);
         _media.Volume = _volume / 100d;
-        _media.SpeedRatio = _speed / 100d;
+        _media.SpeedRatio = PlaybackTransport.Ratio(_speed);
         for (int i = 0; i < _mix.Length; i++)
         {
             var c = _mix[i];
@@ -89,11 +94,13 @@ public partial class TabPlayerView
     {
         if (_score == null || _sequence.Length == 0 || !IsVisible || e.CurrentTick < 0) return;
         var tick = e.CurrentTick;
-        // alphaTab also reports the internal loop rewind as a seek. User seeks reset
-        // _previousTick in Go, so only a real wrap counts towards the exercise.
-        if (_loop is { } l && Running && tick < _previousTick && _previousTick - tick > (EndOf(l.B) - StartOf(l.A)) * .45)
+        if (Counting) return;
+        bool wrapped = Running && !CountEach && _loop is { } l && _transport.Advance(tick, StartOf(l.A), EndOf(l.B));
+        if (wrapped)
+        {
             Repeat();
-        _previousTick = tick;
+            if (Counting) return;
+        }
         int i = MeasureAt(tick);
         _moving = true;
         Seek.Value = tick;
@@ -107,17 +114,17 @@ public partial class TabPlayerView
         _clock.Text = Clock(e.CurrentTime) + "  /  " + Clock(e.EndTime);
         if (e.OriginalTempo > 0) _tempo = e.OriginalTempo;
         if (e.ModifiedTempo > 0) _bpm.Text = Math.Round(e.ModifiedTempo) + " BPM";
-        if (Running && Recording) SyncRecording(e.CurrentTime * _speed / 100d);
+        if (Running && Recording) SyncRecording(e, wrapped || e.IsSeek);
     }
 
     private static string Clock(double ms) => $"{(int)(ms / 60000)}:{(int)(ms / 1000) % 60:00}";
 
     private void Repeat()
     {
-        _speed = _training.Complete(_speed);
+        _training.CompletePass();
         RememberTempo();
         ApplyMix();
-        if (Settings.TabCountEach && Settings.TabCountIn > 0 && _loop is { } l)
+        if (CountEach && _loop is { } l)
         {
             Pause();
             Go(StartOf(l.A), l.A);
@@ -137,7 +144,9 @@ public partial class TabPlayerView
     private void Go(double tick, int index)
     {
         if (_score == null || index < 0 || index >= Count || AlphaTab.Api == null) return;
-        _previousTick = tick;
+        CancelCount();
+        _revision++;
+        _transport.Seek(tick);
         _tempo = _score.MasterBars.Take(index + 1).LastOrDefault(x => x.TempoAutomations.Count > 0)?.TempoAutomations.Last().Value ?? _score.Tempo;
         _bar = index;
         AlphaTab.Api!.TickPosition = tick;
@@ -153,14 +162,15 @@ public partial class TabPlayerView
     {
         var api = AlphaTab.Api;
         if (api == null || _score == null) return;
-        api.IsLooping = _loop != null;
+        // Stop at B before a new count-in. An automatic rewind would sound
+        // the first note of A before the UI could pause the synthesizer.
+        api.IsLooping = _loop != null && !CountEach;
         api.PlaybackRange = _loop is { } l ? new PlaybackRange { StartTick = StartOf(l.A), EndTick = EndOf(l.B) } : null;
     }
 
     private void SetLoop(int a, int b)
     {
-        if (_score == null || a < 0 || a > b || b >= Count) return;
-        _loop = (a, b);
+        if (!_training.SelectLoop(a, b, Count)) return;
         ApplyRange();
         HighlightLoop();
         Go(StartOf(a), a);
@@ -168,8 +178,7 @@ public partial class TabPlayerView
 
     private void ClearLoop()
     {
-        _loop = null;
-        _training.Stop();
+        _training.ClearLoop();
         ApplyRange();
         HighlightLoop();
         ApplyMix();
@@ -231,28 +240,60 @@ public partial class TabPlayerView
     private void Begin()
     {
         if (_score == null || AlphaTab.Api?.IsReadyForPlayback != true) { Notice("Партия ещё загружается"); return; }
+        AlphaTab.Api.IsLooping = _loop != null && !CountEach;
+        if (Settings.TabCountIn <= 0) { StartNow(); return; }
+        if (!Audio.OutputAvailable) { Notice("Аудиовыход недоступен"); return; }
         var m = _score.MasterBars[_bar];
-        _beats = (int)m.TimeSignatureNumerator * Math.Clamp(Settings.TabCountIn, 0, 2);
-        if (_beats == 0) { StartNow(); return; }
-        var tempo = _score.MasterBars.Take(_bar + 1).LastOrDefault(b => b.TempoAutomations.Count > 0)?.TempoAutomations.Last().Value ?? _score.Tempo;
-        _countTimer.Interval = TimeSpan.FromSeconds(Math.Clamp(60 * 4 / m.TimeSignatureDenominator / Math.Max(1, tempo) * 100 / _speed, .04, 10));
-        _countTimer.Tick -= CountBeat;
-        _countTimer.Tick += CountBeat;
+        var clip = _transport.CountIn(Audio.SampleRate, Audio.OutputGeneration, _tempo > 0 ? _tempo : _score.Tempo,
+            _speed, (int)m.TimeSignatureNumerator, (int)m.TimeSignatureDenominator, Settings.TabCountIn, _volume);
+        _lastProgress = Environment.TickCount64;
+        _lastFrame = 0;
+        _beats = clip.Length / _transport.BeatFrames;
+        Audio.PlaySequence(clip);
         _countTimer.Start();
-        CountBeat(null, EventArgs.Empty);
+        UpdateTransport();
     }
 
-    private void CountBeat(object? sender, EventArgs e)
+    private void CancelCount()
     {
-        if (_beats == 0) { _countTimer.Stop(); StartNow(); return; }
-        if (Audio.SampleRate > 0)
+        if (!Counting) return;
+        if (_pageScale.ScaleX != 1) QueueRender(resizeOnly: true);
+        _countTimer.Stop();
+        Audio.StopPlayback();
+        _transport.Pause();
+    }
+
+    private void CountProgress(object? sender, EventArgs e)
+    {
+        if (_transport.Clip is not { } clip) return;
+        if (_transport.Position(Audio.OutputGeneration, Audio.DeviceFrame) is not int frame ||
+            (frame == _lastFrame && Environment.TickCount64 - _lastProgress > 3000))
         {
-            var click = new float[Math.Max(1, Audio.SampleRate / 30)];
-            for (int i = 0; i < click.Length; i++) click[i] = (float)(.004 * _volume * Math.Sin(2 * Math.PI * 960 * i / Audio.SampleRate) * Math.Exp(-6d * i / click.Length));
-            Audio.PlaySamples(click);
+            Pause();
+            Notice("Нет сигнала аудиовыхода");
+            return;
         }
+        if (frame == _lastFrame) return;
+        _lastFrame = frame;
+        _lastProgress = Environment.TickCount64;
+        if (frame >= clip.Length)
+        {
+            _countTimer.Stop();
+            _transport.Pause();
+            StartNow();
+            return;
+        }
+        int remaining = (clip.Length - frame + _transport.BeatFrames - 1) / _transport.BeatFrames;
+        if (_beats == remaining) return;
+        _beats = remaining;
         UpdateTransport();
-        _beats--;
+    }
+
+    private void CountSettingsChanged()
+    {
+        CancelCount();
+        if (AlphaTab.Api != null) AlphaTab.Api.IsLooping = _loop != null && !CountEach;
+        UpdateTransport();
     }
 
     private void StartNow()
@@ -263,8 +304,11 @@ public partial class TabPlayerView
 
     private void Pause()
     {
-        _countTimer.Stop();
+        _revision++;
+        CancelCount();
+        _transport.Pause();
         if (Running) AlphaTab.Api!.Pause();
+        if (_pageScale.ScaleX != 1) QueueRender(resizeOnly: true);
         _media.Pause();
         _mediaPlaying = false;
         UpdateTransport();
@@ -305,30 +349,37 @@ public partial class TabPlayerView
 
     private void CloseBacking()
     {
+        DisconnectBacking();
+        ApplyMix();
+    }
+
+    private void DisconnectBacking()
+    {
         _media.MediaOpened -= MediaReady;
         _media.MediaFailed -= MediaFailed;
         _media.Close();
         _backing = null;
         _mediaReady = _recording = _mediaPlaying = false;
-        ApplyMix();
     }
 
-    private void SyncRecording(double ms)
+    private void SyncRecording(PositionChangedEventArgs e, bool seek)
     {
-        var target = ms + Settings.TabSyncOffsetMilliseconds;
-        if (target < 0 || (_media.NaturalDuration.HasTimeSpan && target >= _media.NaturalDuration.TimeSpan.TotalMilliseconds))
+        double? duration = _media.NaturalDuration.HasTimeSpan ? _media.NaturalDuration.TimeSpan.TotalMilliseconds : null;
+        if (PlaybackTransport.RecordingPosition(e.CurrentTime, e.OriginalTempo, e.ModifiedTempo,
+            _speed, Settings.TabSyncOffsetMilliseconds, duration) is not double target)
         {
             if (_mediaPlaying) _media.Pause();
             _mediaPlaying = false;
             return;
         }
-        if (!_mediaPlaying || Math.Abs(_media.Position.TotalMilliseconds - target) > 180)
+        if (seek || !_mediaPlaying || Math.Abs(_media.Position.TotalMilliseconds - target) > 100)
             _media.Position = TimeSpan.FromMilliseconds(target);
         if (!_mediaPlaying) { _media.Play(); _mediaPlaying = true; }
     }
 
     protected override bool Shortcut(Key key)
     {
+        if (key == Key.Escape && _import.IsBusy) { CancelImport(); return true; }
         if (Count == 0) return false;
         switch (key)
         {
@@ -337,7 +388,11 @@ public partial class TabPlayerView
             case Key.Right: Jump(_bar + 1); break;
             case Key.L: ToggleLoop(); break;
             case Key.N: Settings.TabMetronome = !Settings.TabMetronome; ApplyMix(); UpdateTransport(); break;
-            case Key.C: Settings.TabCountIn = (Settings.TabCountIn + 1) % 3; Notice($"Отсчёт · {Settings.TabCountIn}"); UpdateTransport(); break;
+            case Key.C:
+                Settings.TabCountIn = (Settings.TabCountIn + 1) % 3;
+                Notice($"Отсчёт · {Settings.TabCountIn}");
+                CountSettingsChanged();
+                break;
             case Key.R: ContextMenuFor(_bar); break;
             case Key.Escape:
                 if (_down != null) { _down = null; AlphaTab.ReleaseMouseCapture(); HighlightLoop(); }

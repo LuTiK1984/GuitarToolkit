@@ -1,688 +1,121 @@
-# GuitarToolkit Roadmap
+<a id="ru"></a>
 
-[Русская версия](#ru)
+# GuitarToolkit после 2.0
 
-GuitarToolkit is a personal, idea-driven guitar toolkit for Windows, available as a standalone desktop app and a VST3 plugin. The goal is to grow it from a useful passion project into a polished, trustworthy tool for guitar practice, writing, and DAW workflows.
+[English version](#english) · [Что вошло в 2.0.0](../../CHANGELOG.md) · [Проверенные DAW](../user/SUPPORTED_DAWS.md#ru)
 
-## Product Direction
+**Первые пять пакетов вошли в [2.0.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).** Дальше оцениваем, как перенести эскиз в DAW и продолжить занятие после перезапуска. Остаются проверки на чистой Windows без .NET 10 и в FL Studio с физическим аудиоинтерфейсом.
 
-- Keep the project musician-first: fast to open, clear to use, and useful during real practice or recording sessions.
-- Treat Desktop and VST3 as first-class targets, but validate DAW behavior carefully before calling a feature stable.
-- Prefer practical workflow improvements over feature count.
-- Keep the open-source/passion-project spirit while gradually improving product polish.
+## Отправная точка
 
-## Near-Term Priorities
+- Стабильная [2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) вышла для Windows x64. Автономный установщик ставит Desktop, VST3 или оба компонента. Автор проверил плагин в FL Studio и REAPER с физическим аудиоинтерфейсом.
+- Desktop и VST3 используют общий интерфейс WPF. В программе уже есть тюнер, метроном, аккорды, гаммы, интервалы, круг квинт и табы с тренером.
+- Прогрессии, идеи и мелодии работают с одним эскизом и локальными моделями ONNX. Уже есть выбор моделей, закрепление тактов в «Идеях», отмена и повтор правок. В 2.0.0 исправлены преждевременное окончание фразы и расхождение курсора с нотами. Сохраняем эти сценарии в тестах.
 
-- Verify upgrades from the first Windows installer and preserve user settings across upgrades.
-- Keep separate FL Studio, Reaper, and DAW compatibility docs.
-- Improve diagnostics and logs discoverability.
-- Polish Tabs behavior and reduce visible re-render jitter.
-- Improve first-run clarity.
+## Очередь работ
 
-## Medium-Term Ideas
+Каждый пакет объединяет связанные изменения и их проверку. Порядок задаёт приоритет, номера версий и даты пока открыты. Риски аудита выявлены при чтении кода. Перед исправлением воспроизводим их на тестовых данных и фиксируем результат. Закрываем пакет после проверки обоих вариантов приложения там, где изменение затрагивает оба.
 
-- DAW-aware plugin behavior.
-- Better tab workflow.
-- Better progression workflow.
-- Better interval training workflow.
-- Better scale practice workflow.
-- Better chord workflow.
-- Better metronome workflow.
-- Better tuner workflow.
-- Better audio UX.
-- Project trust: license clarity, third-party notices, release packaging, signing research.
+### 1 · Сохранность эскизов и фрагментов
 
-## Long-Term Feature: ONNX-First Local Inspiration Engine
+Эскизы, фрагменты и черновик перенесены в отдельную библиотеку. При первом запуске создаётся [резервная копия профиля](../user/QUICK_START.md#storage-ru). Окна применяют отдельные изменения к свежей версии файла. При конфликте черновиков сохраняются оба варианта. Закладки определяются по постоянному идентификатору.
 
-GuitarToolkit may grow a local music generation module for guitar-focused inspiration. The direction is **ONNX-first**: start with a real local model for symbolic progression tokens, then add a separate small Transformer track for short melody/riff phrases when the dataset, validation layer, and product workflow are ready.
+**Проверено локально.** Тесты охватывают миграцию, восстановление, конфликты, повторную запись и работу с устаревшей закладкой. Отдельно проверены три процесса с общим профилем, три редактора WPF и 20 ускорений с открытым меню.
 
-This should not become a general-purpose chatbot or an LLM-driven application. The feature should stay narrow, offline-friendly, reproducible where possible, and useful for musicians during practice, writing, or DAW work.
+**Проверка в хосте.** Desktop работал одновременно с двумя экземплярами нового VST3 в REAPER 7.73 x64 на отдельном профиле. Оба редактора открылись, входы переключались. Сохранение и ускорение проверены отдельно в тестах WPF.
 
-### Product Goal
+### 2 · Поддерживаемая платформа и обновление с 2.0
 
-Build an `Inspiration Engine` that can generate and explain:
+Все проекты перешли на .NET 10 LTS. Версия берётся из `Directory.Build.props`. Пакеты собираются в отдельном каталоге. Установщик сохраняет AppId и включает проверенный Desktop Runtime 10.0.16 x64. Снятая галочка оставляет установленный компонент в прежней версии. При наличии более новой версии установщик прерывает обновление.
 
-- chord progressions;
-- simple melodic phrases;
-- guitar riff ideas;
-- scale suggestions for soloing;
-- variations of an existing progression or melody;
-- eventually MIDI output and playable guitar-oriented representations.
+**Проверено локально.** Все три варианта установки в изолированных каталогах, повторная установка, переход с файлов 2.0, смена компонентов, блокировка отката и удаление. Проверены WPF, живая загрузка VST3 в REAPER, рендер табов, обе модели ONNX и неподвижный гриф на 24 и 27 ладов.
 
-The module should feel like a native GuitarToolkit feature, not like an embedded AI chat window.
+**Дополнительные проверки.** Проверить установку без интернета на чистой Windows, ярлыки и обновление зарегистрированной 2.0 с правами администратора. Пересканировать VST3 в FL Studio. Проверить [CI и сборку релиза](../releases/RELEASE_PROCESS.md#5-build-release-packages) на GitHub.
 
-### Non-Goals
+### 3 · Звук и музыкальное время
 
-- Do not add a general LLM/chat interface as the core experience.
-- Do not require paid APIs, tokens, subscriptions, or network access for the core feature.
-- Do not generate final mixed audio as the first target.
-- Do not promise full song composition.
-- Do not let generated content bypass music-theory and guitar-playability validation.
+Desktop открывается без выхода и каждые две секунды проверяет системный выход и доступные входы. При потере устройства старый счётчик воспроизведения сбрасывается. Вход ищем по сохранённому имени WinMM, при совпадении имён учитываем индекс. Идентичные имена остаются ограничением.
 
-### Model Strategy
+VST3 отслеживает частоту хоста на границе блока. Метроном сохраняет долю периода, тюнер набирает новое окно, уже начатая фраза пересчитывается с линейной интерполяцией. Новый звук синтезируется сразу для текущей частоты. [PlaybackTransport](../../GuitarToolkit.Core/Services/PlaybackTransport.cs) связывает позицию звука, скорость, паузу, повторы и отсчёт. Щелчки идут из аудиобуфера. Запуск alphaTab после последнего интервала всё ещё проходит через WPF. Блокировка интерфейса в этот момент может задержать вступление партии. Минусовке нужен темп партитуры, сдвиг исправляет только начальную позицию.
 
-Use specialized local models for different musical jobs instead of forcing one model to do everything too early.
+<a id="audio-probe"></a>
 
-The first ONNX model should be a **GRU/LSTM next-token progression model**, not a large Transformer. Its job is narrow: predict the next roman-numeral chord token from style, mode, mood, and previous progression tokens.
+**Воспроизводимая проверка.** Из корня репозитория в отдельной PowerShell на Windows x64 выполнить
 
-Why GRU/LSTM first:
-
-- simple architecture;
-- lightweight runtime footprint;
-- fast to train;
-- easy to export to ONNX;
-- strong fit for short symbolic sequences;
-- less likely to overfit a small early dataset.
-
-A second model line should be a **small Transformer melody model**. It should not replace the progression GRU/LSTM at first; it should handle a different task: generating short melodic phrases constrained by the selected meter/bar length.
-
-Why a separate small Transformer later:
-
-- better long-context handling;
-- more modern sequence modeling;
-- more useful for note/duration patterns than the first progression model;
-- better suited for melodic phrases that need local rhythmic shape;
-- lets the progression model stay small, stable, and easy to validate.
-
-The melody Transformer should generate phrases, not complete songs.
-
-Recommended first melody task:
-
-```text
-Model: MelodyPhraseTransformer
-Task: generate a short scale-degree melody phrase inside the selected meter
-Input: key + mode + style + mood + meter + bar count + optional chord/progression context
-Output: scale-degree + duration tokens for 1-4 bars
+```powershell
+$env:DOTNET_TieredCompilation = '0'
+dotnet build tools/AudioProbe -c Release -p:Platform=x64
+$probe = 'tools/AudioProbe/bin/x64/Release/net10.0-windows/AudioProbe.dll'
+dotnet $probe
+dotnet $probe --pressure
 ```
 
-Example:
+[Стенд](../../tools/AudioProbe/Program.cs) вызывает настоящий `Process()` с тестовым хостом. Один экземпляр проходит 44,1 → 48 → 96 → 44,1 кГц. Для каждой частоты и буферов 32, 64, 128, 256 и 512 кадров замеряем по 20 000 блоков после прогрева с работающими тюнером, метрономом и зацикленным сигналом. Режим `--pressure` выделяет память в соседнем потоке. Смотрим p50, p99 и максимум времени обработки, выделения текущего потока, паузы GC всего процесса и число вызовов дольше длительности блока. Код возврата проверяет сигнал, темп, высоту и выделения. Время вызова зависит от машины. Пропуски в самой DAW и сквозную задержку нужно измерять отдельно.
 
-```text
-Input: E minor, STYLE_METAL, MOOD_DARK, 4/4, 2 bars, i - VI
-Output: 1:1/8, b3:1/8, 4:1/8, 5:1/8, b7:1/4, 5:1/4, 4:1/8, b3:1/8
-```
-
-Then C# maps the phrase to notes, guitar positions, playback, and later MIDI.
-
-Transformer risks:
-
-- more implementation complexity;
-- easier to overfit on a small dataset;
-- ONNX export and runtime behavior may need more care;
-- more testing is needed before shipping it inside Desktop and VST3.
-
-### First ONNX Prototype
-
-```text
-Model: ProgressionNextTokenModel
-Task: predict the next roman-numeral chord token
-Input: style + mode + mood + previous roman-numeral tokens
-Output: probability distribution for the next roman-numeral token
-```
-
-Example:
-
-```text
-Input: STYLE_METAL, MODE_MINOR, MOOD_DARK, i, VI
-Output: VII 0.42, III 0.25, iv 0.18, V 0.10, bII 0.05
-```
-
-C# then uses temperature/top-k sampling and validation to assemble a progression:
-
-```text
-i - VI - VII - i
-```
-
-Recommended progression model size:
-
-- vocabulary: roughly 100-300 tokens;
-- embedding: 64-128;
-- GRU/LSTM hidden size: 128-256;
-- layers: 1-2;
-- target size: below roughly 1-5 million parameters.
-
-Recommended melody Transformer size, later:
+**Результат локального сравнения.** До правки на 48 и 96 кГц вместо 120 BPM получалось 130,61 и 261,22. Сигнал 440 Гц давал 479 и 958 положительных переходов за секунду. После правки на всех шагах 120 BPM и 440 переходов. В обычном прогоне до и после по 300 000 блоков, 0 байт на потоке обработки и 0 превышений. Для 32 кадров при 96 кГц p99 вырос с 0,30 до 0,50 мкс при бюджете 333 мкс. Дополнительная работа приходится на пересчёт уже запущенной фразы. Оснований переносить DSP на другой язык по этому тесту нет.
 
-- vocabulary: roughly 300-1000 tokens;
-- embedding: 128;
-- hidden size: 256-512;
-- layers: 2;
-- target size: roughly 2-10 million parameters.
-
-Hardware note:
-
-- an RTX 3060 Ti with 8 GB VRAM is more than enough for these symbolic sequence models;
-- the project is not training 4K image models, raw-audio generators, or large language models;
-- the GPU limit only becomes serious for large Transformer experiments, huge MIDI corpora, raw audio generation, or multi-instrument composition models.
+**Проверка хоста.** В отдельной REAPER 7.73 x64 загружен VST3 из локального пакета. Вход менялся после открытия редактора. После каждой смены частоты проекта перезапускали виртуальный аудиодрайвер, оставляя тот же экземпляр плагина. Измеритель JSFX за плагином подтвердил фактическую частоту 44,1 → 48 → 96 → 44,1 кГц. При 120 BPM в установившемся режиме между щелчками прошло 22 050, 24 000, 48 000 и снова 22 050 сэмплов с разбросом порогового детектора в один сэмпл. Непрерывность при перезапуске драйвера этот сценарий не проверяет.
 
-### Recommended Product UI
-
-Prefer a structured tool tab, for example `Inspiration`, `Composer`, or `Idea Generator`.
+**Дополнительные проверки.** Проверить физический USB-интерфейс и [оба хоста](../releases/RELEASE_CHECKLIST.md) на малом буфере, включая переключение входа, частоты и воспроизведение при нагрузке на интерфейс. FL Studio пока проверена только на стабильной версии 2.0.0.
 
-Expected user inputs:
+### 4 · Логика инструментов и отзывчивость интерфейса
 
-- key/root note, for example `E`, `A`, `C#`;
-- mode/scale, for example major, natural minor, harmonic minor, dorian, phrygian, blues;
-- style, for example rock, metal, neoclassical, blues, ambient;
-- mood, for example dark, epic, sad, aggressive, calm;
-- difficulty, for example easy, medium, hard;
-- length, for example 4, 8, or 16 bars;
-- output type, for example progression, melody, riff, variation.
+В Core перешли общая сессия эскиза, управление моделями ONNX, расчёт позиции в мелодии и правила тренировки. Если во время генерации музыкант меняет эскиз, программа оставляет его правки. [Тесты без WPF](../../GuitarToolkit.Tests/SessionTests.cs) охватывают в том числе паузы, границы тактов и совпадение подсветки с аудио.
 
-Expected output:
+Табы читаются и разбираются в фоне. Отмена, смена инструмента или новый выбор исключают применение устаревшего результата. Уже начатый разбор внутри alphaTab может завершиться позже. Если импорт не удался, открытая партия продолжает играть. В разделе **О проекте → Диагностика** можно проверить состояние звука и последнее предупреждение. [Ограничения импорта](../user/KNOWN_TAB_IMPORT_ISSUES.md) сохраняются.
 
-- generated chords or notes;
-- roman numeral analysis;
-- suggested scale for soloing;
-- short musical explanation;
-- guitar-oriented hint, for example power chords, palm muting, fretboard position;
-- optional export target such as MIDI in a later milestone.
+**Изменение размера окна.** При воспроизведении масштабируется готовая страница. Перенос тактов по строкам откладывается до паузы. В локальном прогоне на MusicXML из 16 тактов при восьми изменениях размера до правки зарегистрированы 32 перехода по позиции, 3 скачка назад и 24 запуска отрисовки. После правки все три счётчика остались нулевыми. За 3 239 мс позиция проигрывателя продвинулась на 3 233 мс. Это измерение позиции alphaTab, без записи сигнала с устройства.
 
-### Architecture Direction for C#/.NET
+Для повторной проверки на Windows с доступным аудиовыходом соберите [стенд](#audio-probe) и выполните `dotnet $probe --tabs`. [Проверка](../../tools/AudioProbe/TabResizeProbe.cs) запускает встроенный пример при нулевой громкости. Допустимое расхождение с секундомером меньше 150 мс. Отдельно в WPF проверены тестовые GP3, GP4, GP5, GPX и MusicXML, повреждённый GP4, отмена, смена инструмента, петля и «Практика» на 1 200 тактах.
 
-Keep the feature split into clear layers so the app can start with ONNX while preserving testable theory, validation, and export boundaries.
+### 5 · Очистка после стабилизации
 
-Suggested projects/namespaces:
+Старые снимки доступны в [архиве 1.8.1](https://github.com/LuTiK1984/GuitarToolkit/tree/v1.8.1/docs/images). Историю 1.6.0 хранит [журнал изменений](../../CHANGELOG.md). У поддержки одна [памятка](../SUPPORT.md). В пакетах руководства пользователя открываются локально, а ссылки на материалы для разработчиков ведут в репозиторий.
 
-```text
-GuitarToolkit.Core
-|-- MusicTheory
-|   |-- Note
-|   |-- Interval
-|   |-- Scale
-|   |-- Chord
-|   |-- Key
-|   `-- RomanNumeral
-|
-|-- Generation
-|   |-- GenerationRequest
-|   |-- GeneratedProgression
-|   |-- GeneratedMelody
-|   |-- StyleProfile
-|   |-- ProgressionNextTokenModel
-|   |-- OnnxProgressionModel
-|   |-- OnnxModelMetadata
-|   |-- TemperatureSampler
-|   |-- TopKSampler
-|   |-- MelodyGenerator
-|   |-- RiffGenerator
-|   `-- GuitarPlayabilityValidator
-|
-`-- Export
-    `-- MidiExporter
-```
+При очистке удаляем только проверенные копии и результаты сборки. Сохраняем модели, обучающие данные, локальные макеты, мост VST3 и его зависимости в `GuitarToolkit.Plugin/Bridge/`. В `artifacts` находятся и воспроизводимые файлы, и инструменты для автономной установки. Перед удалением проверяем каждую папку.
 
-Keep WPF UI code outside the generation core. ONNX inference, sampling, theory mapping, and validation should be testable from `GuitarToolkit.Tests` without Desktop, VST3, or UI dependencies.
+**Проверка.** Из чистой копии восстановить зависимости, собрать и протестировать решение, собрать Setup и архивы, сверить содержимое и загрузить VST3. Проверить ссылки в исходниках и распакованных пакетах.
 
-### Suggested Implementation Path
+### 6 · От эскиза к DAW и следующему занятию
 
-#### Phase 1: ONNX Progression Next-Token Prototype
+- Первым добавить MIDI-экспорт аккордов, мелодии или двух отдельных дорожек вместе. Сохранить темп, размер, позиции, длительности и паузы. Затем оценить перетаскивание в DAW.
+- Добавить «Продолжить занятие» с файлом, партией, петлёй A–B, скоростью, целью и режимом тренера.
+- Дать сравнивать результаты генерации отдельно от истории редактирования. Изучить закрепление тактов мелодии с учётом возможностей модели. Сохранить локальную работу ONNX, проверку музыкальных ограничений и воспроизводимость по заданному seed там, где он поддерживается.
+- Предложить ненавязчивую проверку стабильных версий в настройках с переходом к описанию релиза и загрузке по выбору пользователя. Сохранить работу без сети.
 
-Start with a narrow local ML feature: a GRU/LSTM model that predicts the next roman-numeral chord token.
+**Проверка.** Импортировать MIDI в обе DAW и сравнить с эскизом, вернуться к предыдущему варианту фразы, возобновить занятие после перезапуска, проверить поведение без интернета.
 
-Required capabilities:
+## Архитектурные решения
 
-- define a compact symbolic token vocabulary;
-- encode style, mode, mood, and previous roman-numeral tokens;
-- train a GRU/LSTM model outside the app;
-- export the trained model to `.onnx`;
-- run local inference from C# behind an interface;
-- sample the next token with temperature/top-k;
-- assemble short progressions from repeated next-token predictions.
+Оставляем C# и WPF. Ядро музыкальной теории и DSP сохраняем независимым от WPF, NAudio и AudioPlugSharp. В аудиопотоке избегаем блокировок, файловых операций, журналирования и выделений памяти на каждый блок. Сохраняем кольцевой буфер тюнера и расчёт метронома по сэмплам.
 
-Acceptance criteria:
-
-- no internet, paid API, token, or subscription is required;
-- the model can generate a 4-bar progression from a seed prompt;
-- the same seed and sampling settings can reproduce testable output;
-- the app still works when the model file is absent or disabled;
-- ONNX inference never runs from the audio callback path.
-
-#### Phase 2: Theory Foundation and Validation Layer
-
-Build enough theory support to validate every model output before the UI displays it.
-
-Required capabilities:
-
-- represent notes and accidentals;
-- build common scales from interval formulas;
-- build triads and basic seventh chords from scale degrees;
-- map roman numerals to real chords in a selected key;
-- transpose generated structures between keys;
-- expose simple DTOs that the UI can display.
-
-Acceptance criteria:
-
-- tests cover major, natural minor, harmonic minor, pentatonic, and blues basics;
-- tests cover at least `E minor`, `A minor`, `C major`, and one sharp/flat key;
-- invalid model output is rejected or repaired before display;
-- no WPF/NAudio/VST dependency is introduced into the core theory layer.
-
-#### Phase 3: Style Profiles and Progression Assembly
-
-Use style profiles as guardrails around the ONNX model rather than replacing the model with hard-coded generation.
-
-Required capabilities:
-
-- generate progressions by key/mode/style/mood/difficulty from model probabilities;
-- produce roman numeral analysis;
-- produce 3-5 alternative variations;
-- explain why the progression works in short musician-friendly language;
-- avoid obviously weak outputs by style profile;
-- prefer guitar-friendly chords and voicings.
-
-Example style behavior:
-
-- minor metal: prefer `i`, `VI`, `VII`, `iv`, `V`, `bII`;
-- neoclassical: prefer harmonic minor colors, `V7 -> i`, diminished passing chords;
-- blues: prefer `I7`, `IV7`, `V7`, minor pentatonic/blues scale suggestions;
-- ambient: prefer slower movement, suspended colors, add9/add11 where supported.
-
-Acceptance criteria:
-
-- the generator returns structured objects, not UI strings only;
-- invalid combinations fail gracefully;
-- at least 20 unit tests cover common generation and validation cases;
-- model output is always post-processed through theory and playability checks.
-
-#### Phase 4: Melody Phrase Transformer
-
-Do not start the whole feature with melodies. Add a separate small Transformer only after progression generation is useful. Do not generate absolute notes first; generate scale degrees and durations, then map them to notes and guitar positions.
-
-The melody model should generate short phrases in the selected meter, for example 1, 2, or 4 bars of `4/4`, `3/4`, `6/8`, or another supported meter. It should not attempt full song composition.
-
-Recommended melody representation:
-
-```text
-1:1/8, b3:1/8, 4:1/8, 5:1/8, b7:1/4, 5:1/4
-```
-
-Then map it to the selected key, for example `E minor -> E, G, A, B, D, B`.
-
-Acceptance criteria:
-
-- easy difficulty avoids large jumps and fast dense passages;
-- generated phrases stay inside the selected scale unless the style explicitly allows color notes;
-- phrase duration fits the selected meter and bar count;
-- output can be regenerated against an existing progression context;
-- guitar validation can reject or simplify unplayable phrases;
-- output can later be converted to MIDI.
-
-#### Phase 5: Model Coordination and Comparison
-
-After both model lines exist, compare and coordinate them instead of replacing one with the other by default.
-
-Recommended constraints:
-
-- keep the token vocabulary symbolic and small;
-- keep the GRU/LSTM progression model as the first stable progression baseline;
-- use the Transformer primarily for short melody/riff phrases;
-- let melody generation optionally condition on generated or user-provided progressions;
-- keep model size small enough to ship with the app if licensing allows;
-- compare any Transformer progression experiment against the GRU/LSTM baseline before replacing it;
-- keep GRU/LSTM progression inference as a fallback if Transformer inference is unavailable.
-
-Acceptance criteria:
-
-- Transformer output passes the same theory and guitar-playability validation;
-- inference can be disabled without breaking the feature;
-- tests cover model selection, fallback behavior, and malformed model metadata;
-- documentation explains model source, license, limitations, and training data.
-
-#### Phase 6: MIDI Export and Preview-Friendly Output
-
-Add export after generated musical structures are stable.
-
-Recommended direction:
-
-- consider a .NET MIDI library such as DryWetMIDI for writing Standard MIDI Files;
-- keep MIDI export separated from generation logic;
-- export progressions as block chords first;
-- export melodies as single-note lines later;
-- keep tempo, bar length, and duration mapping explicit.
-
-Acceptance criteria:
-
-- generated MIDI opens in common DAWs;
-- tests verify that export does not crash for empty/invalid results;
-- MIDI export is optional and does not affect VST3 stability.
-
-### Training Notes
-
-- ONNX is the deployment format, not the primary training environment.
-- Train using PyTorch or another ML framework, then export to ONNX.
-- PyTorch CUDA builds for NVIDIA GPUs are appropriate for local training.
-- Do not train or run a general text LLM.
-- Prefer symbolic music tokens, not raw audio.
-- Keep the dataset license-compatible with an open-source project.
-- Keep generated outputs validated by the existing theory/playability engine.
-
-### Suggested Interfaces
-
-```csharp
-public interface IMusicGenerator<TRequest, TResult>
-{
-    TResult Generate(TRequest request);
-}
-```
-
-```csharp
-public sealed class GenerationRequest
-{
-    public string RootNote { get; init; } = "E";
-    public string Mode { get; init; } = "NaturalMinor";
-    public string Style { get; init; } = "Metal";
-    public string Mood { get; init; } = "Dark";
-    public int Bars { get; init; } = 4;
-    public int Difficulty { get; init; } = 2;
-    public double Temperature { get; init; } = 0.85;
-    public int TopK { get; init; } = 5;
-    public int? Seed { get; init; }
-}
-```
-
-```csharp
-public sealed class GeneratedProgression
-{
-    public IReadOnlyList<string> Chords { get; init; } = Array.Empty<string>();
-    public IReadOnlyList<string> RomanNumerals { get; init; } = Array.Empty<string>();
-    public string SuggestedScale { get; init; } = string.Empty;
-    public string Explanation { get; init; } = string.Empty;
-    public string GuitarHint { get; init; } = string.Empty;
-}
-```
-
-### Agent Guidance
-
-When implementing this feature:
-
-- begin with the narrow ONNX progression next-token model, not a broad AI system;
-- prefer GRU/LSTM for the first model;
-- add a separate small Transformer for short melody/riff phrases after the GRU/LSTM progression baseline is useful;
-- do not add chat UI as the main interface;
-- keep generation deterministic under a provided seed;
-- make every generated result pass through validation;
-- keep Desktop and VST3 behavior safe and non-blocking;
-- avoid expensive work on the audio callback path;
-- document new model files and their licenses;
-- add tests before UI polish;
-- prefer a working narrow feature over a broad unfinished AI system.
-
-## Bughunting Checklist
-
-- Verify Tabs after resize/maximize/restore.
-- Verify VST3 startup and editor opening in FL Studio after each release.
-- Verify VST3 deployment with the full dependency set, including `runtimes`.
-- Verify DAW behavior when assigning/changing recording input after plugin load.
-- Test tab loading with GP3, GP4, GP5/GPX, and MusicXML files.
-- Check that Desktop and VST3 do not diverge unexpectedly in shared UI behavior.
-
-## Commercial Readiness Notes
-
-Current state: strong niche open-source/passion project with product potential.
-
-Before it feels commercial-grade:
-
-- installation must be simpler and less scary;
-- VST3 stability should be verified across multiple DAWs;
-- logs/crash diagnostics should exist;
-- license and third-party notices should be clear;
-- release packages should feel intentional, not like raw build folders;
-- Windows signing/installer strategy should be researched.
+Возвращаемся к C++ или Rust при измеренном ограничении либо появлении тяжёлой обработки сигнала в реальном времени. Отдельная нативная функция сама по себе не устраняет паузы управляемого аудиовызова. Переход от рендера эскиза целиком к обработке блоками рассматриваем при росте длительности и расхода памяти. Возможность другого интерфейса, включая Android, учитываем в границах ядра. Портирование пока вне очереди.
 
 ---
 
-<a id="ru"></a>
+<a id="english"></a>
 
-# Roadmap GuitarToolkit
+# GuitarToolkit roadmap
 
-[English version](#guitartoolkit-roadmap)
+[Русская версия](#ru) · [2.0.0 changes](../../CHANGELOG.md) · [DAW verification](../user/SUPPORTED_DAWS.md)
 
-GuitarToolkit - личный, идейный гитарный набор инструментов для Windows, доступный как standalone desktop-приложение и VST3-плагин. Цель проекта - вырасти из полезного passion project в аккуратный и надёжный инструмент для практики, сочинения и работы в DAW.
+**Packages 1–5 shipped in [2.0.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).** Next up is a review of songwriting and practice workflows. The new installer still needs an offline test on clean Windows and another FL Studio check.
 
-## Направление продукта
+## Shipped in 2.0.0
 
-- Держать проект musician-first: быстро открыть, легко понять, удобно использовать во время реальной практики или записи.
-- Считать Desktop и VST3 равноправными целями, но аккуратно проверять поведение в DAW перед тем, как называть функцию стабильной.
-- Предпочитать практичные улучшения workflow простому наращиванию количества функций.
-- Сохранять open-source/passion-project характер и постепенно повышать качество продукта.
+The stable [Windows x64 release](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) includes an offline installer for Desktop, VST3 or both. The maintainer verified live input in FL Studio and REAPER. Both editions share the WPF tools for tuning, metronome practice, theory, ear training, tabs and writing.
 
-## Ближайшие приоритеты
+Progressions, Ideas and Melodies share a sketch. Local ONNX model selection, bar locks in Ideas, undo and redo already exist. Preserve the fixes for early phrase endings and audio-synced note display.
 
-- Проверить обновление с первой версии установщика Windows и сохранность настроек.
-- Поддерживать отдельные инструкции для FL Studio, Reaper и общего списка совместимости DAW.
-- Улучшить диагностику и доступность логов.
-- Полировать Tabs и уменьшать заметный re-render jitter.
-- Улучшить первый запуск.
+## Work in priority order
 
-## Среднесрочные идеи
+1. **Protect saved work.** [Migration and recovery](../user/QUICK_START.md#storage), concurrent drafts, failed writes and ID-based bookmarks have local regression coverage. Three processes and three WPF editors were exercised separately. Desktop and two VST3 editors ran together in REAPER 7.73 x64 with a temporary profile.
+2. **Update the platform and installer.** All projects target .NET 10. Verified Setup in isolated directories with all three selections, a component change over 2.0 files, downgrade rejection and uninstall. Verify actual offline runtime installation, a registered upgrade, FL Studio and GitHub CI before release.
+3. **Align audio and playback timing.** Desktop retries its output and matches the preferred input by name. VST3 follows live rate changes. Audio frames drive the tab count-in and scale cursor. The handoff to alphaTab still depends on WPF. See the [repeatable probe](#audio-probe) and [host checks](../releases/RELEASE_CHECKLIST.md).
+4. **Separate tool logic from WPF.** Core now owns the sketch session, model lifecycle, melody timing and practice rules. Tabs imports scores in the background and ignores cancelled or superseded results. About shows audio diagnostics. During playback the score scales with the window and reflows on pause. Run `dotnet $probe --tabs` after building the [probe](#audio-probe) on Windows with an audio output. Local checks covered GP3–5, GPX, MusicXML, a damaged file and a 1,200-bar score. [Import limits](../user/KNOWN_TAB_IMPORT_ISSUES.md) still apply.
+5. **Clean up after stabilization.** Old screenshots remain available in the 1.8.1 tag. The packages include offline user help and link to contributor material on GitHub. Keep models, training data, installer tools and VST3 bridge files. Verify a clean build, tests, Setup, ZIP contents, documentation links and plugin loading.
+6. **Connect writing and practice to daily use.** Start with MIDI export for chords, melody or both on separate tracks. Verify tempo, meter, note timing and rests in both hosts. Consider drag and drop. Restore the track, A–B range, speed, target and trainer mode on restart. Compare generated takes independently of undo and explore melody bar locks. Preserve offline ONNX generation and musical validation. Offer an optional stable release check with a user-initiated download. Test offline use.
 
-- DAW-aware поведение плагина.
-- Более сильные workflow для табов, прогрессий, интервалов, гамм, аккордов, метронома и тюнера.
-- Улучшение audio UX.
-- Доверие к проекту: лицензии, third-party notices, релизная упаковка, исследование signing/installer.
+## Architecture
 
-## Долгосрочная фича: ONNX-first Local Inspiration Engine
-
-В проект можно добавить локальный модуль музыкальной генерации для гитарного вдохновения. Новое направление - **ONNX-first**: начинаем с настоящей локальной модели для symbolic progression tokens, затем добавляем отдельную линию маленького Transformer для коротких мелодических фраз и риффов, когда будут готовы датасет, validation layer и продуктовый workflow.
-
-Это не должно превращаться в универсальный чат-бот или LLM-приложение. Фича должна быть узкой, по возможности офлайн, воспроизводимой и полезной музыканту во время практики, сочинения или работы в DAW.
-
-### Цель фичи
-
-Сделать `Inspiration Engine`, который умеет генерировать и объяснять:
-
-- аккордовые прогрессии;
-- простые мелодические фразы;
-- идеи гитарных риффов;
-- гаммы для соло;
-- вариации существующей прогрессии или мелодии;
-- в перспективе MIDI export и гитарно-ориентированное представление результата.
-
-Модуль должен ощущаться как родная часть GuitarToolkit, а не как встроенное окно чата.
-
-### Что не является целью
-
-- Не добавлять универсальный LLM/chat-интерфейс как основу фичи.
-- Не требовать платные API, токены, подписки или интернет для основной функции.
-- Не начинать с генерации готового сведённого аудио.
-- Не обещать полноценную композицию песни.
-- Не показывать сгенерированный результат без music-theory и guitar-playability validation.
-
-### Стратегия модели
-
-Лучше использовать специализированные локальные модели под разные музыкальные задачи, а не пытаться слишком рано заставить одну модель делать всё.
-
-Первая ONNX-модель должна быть **GRU/LSTM next-token progression model**, а не большой Transformer. Её задача узкая: предсказывать следующую roman-numeral ступень аккорда по style, mode, mood и предыдущим токенам прогрессии.
-
-Почему GRU/LSTM сначала:
-
-- простая архитектура;
-- лёгкий runtime footprint;
-- быстро обучается;
-- легко экспортируется в ONNX;
-- хорошо подходит для коротких symbolic sequences;
-- меньше риск переобучения на раннем маленьком датасете.
-
-Вторая модельная линия должна быть **маленьким Transformer для мелодий**. Сначала он не заменяет GRU/LSTM для прогрессий, а решает другую задачу: генерирует короткие мелодические фразы в выбранном размере такта.
-
-Почему отдельный Transformer позже:
-
-- лучше ловит длинный контекст;
-- современнее как sequence model;
-- лучше подходит для паттернов нот и длительностей, чем первая модель прогрессий;
-- лучше работает с локальной ритмической формой мелодической фразы;
-- позволяет оставить модель прогрессий маленькой, стабильной и легко валидируемой.
-
-Мелодический Transformer должен генерировать фразы, а не целые песни.
-
-Первая задача для мелодической модели:
-
-```text
-Model: MelodyPhraseTransformer
-Task: сгенерировать короткую scale-degree melody phrase в выбранном размере
-Input: key + mode + style + mood + meter + bar count + optional chord/progression context
-Output: scale-degree + duration tokens на 1-4 такта
-```
-
-Пример:
-
-```text
-Input: E minor, STYLE_METAL, MOOD_DARK, 4/4, 2 bars, i - VI
-Output: 1:1/8, b3:1/8, 4:1/8, 5:1/8, b7:1/4, 5:1/4, 4:1/8, b3:1/8
-```
-
-Затем C# переводит фразу в ноты, позиции на грифе, проигрывание и позже MIDI.
-
-Риски Transformer:
-
-- сложнее реализация;
-- легче переобучить на маленьком датасете;
-- ONNX export и runtime могут потребовать больше аккуратности;
-- перед поставкой в Desktop/VST3 понадобится больше тестов.
-
-### Первый ONNX-прототип
-
-```text
-Model: ProgressionNextTokenModel
-Task: предсказать следующий roman-numeral chord token
-Input: style + mode + mood + previous roman-numeral tokens
-Output: probability distribution for the next roman-numeral token
-```
-
-Пример:
-
-```text
-Input: STYLE_METAL, MODE_MINOR, MOOD_DARK, i, VI
-Output: VII 0.42, III 0.25, iv 0.18, V 0.10, bII 0.05
-```
-
-Потом C# использует temperature/top-k sampling и validation, чтобы собрать прогрессию:
-
-```text
-i - VI - VII - i
-```
-
-Размер модели для прогрессий:
-
-- словарь: примерно 100-300 tokens;
-- embedding: 64-128;
-- GRU/LSTM hidden size: 128-256;
-- layers: 1-2;
-- целевой размер: примерно меньше 1-5 млн параметров.
-
-Размер Transformer-модели для мелодий, позже:
-
-- словарь: примерно 300-1000 tokens;
-- embedding: 128;
-- hidden size: 256-512;
-- layers: 2;
-- целевой размер: примерно 2-10 млн параметров.
-
-По железу:
-
-- RTX 3060 Ti с 8 GB VRAM более чем достаточно для таких symbolic sequence models;
-- проект не обучает 4K image models, raw-audio generators или large language models;
-- ограничение GPU станет заметным только для больших Transformer-экспериментов, огромных MIDI-корпусов, raw audio generation или multi-instrument composition models.
-
-### Интерфейс продукта
-
-Лучше сделать структурированную вкладку, например `Inspiration`, `Composer` или `Idea Generator`.
-
-Ввод пользователя:
-
-- key/root note, например `E`, `A`, `C#`;
-- mode/scale: major, natural minor, harmonic minor, dorian, phrygian, blues;
-- style: rock, metal, neoclassical, blues, ambient;
-- mood: dark, epic, sad, aggressive, calm;
-- difficulty: easy, medium, hard;
-- length: 4, 8 или 16 bars;
-- output type: progression, melody, riff, variation.
-
-Вывод:
-
-- сгенерированные аккорды или ноты;
-- roman numeral analysis;
-- гамма для соло;
-- короткое музыкальное объяснение;
-- гитарная подсказка: power chords, palm muting, fretboard position;
-- позже опциональный MIDI export.
-
-### Архитектура C#/.NET
-
-Фичу нужно держать слоями: ONNX inference отдельно, теория отдельно, validation отдельно, UI отдельно.
-
-`GuitarToolkit.Core` может содержать:
-
-- `MusicTheory`: notes, intervals, scales, chords, keys, roman numerals;
-- `Generation`: request/result DTOs, ONNX progression model, samplers, style profiles, playability validator;
-- `Export`: MIDI exporter.
-
-WPF UI не должен попадать в generation core. ONNX inference, sampling, theory mapping и validation должны тестироваться из `GuitarToolkit.Tests` без Desktop, VST3 и UI-зависимостей.
-
-### Путь реализации
-
-1. **ONNX ProgressionNextTokenModel**
-   GRU/LSTM модель предсказывает следующую ступень аккорда по style/mode/mood и предыдущим roman numerals.
-
-2. **Theory foundation и validation**
-   Ноты, гаммы, аккорды, ступени, транспонирование и проверка каждого результата модели перед показом.
-
-3. **Style profiles и сборка прогрессий**
-   Style profiles работают как guardrails вокруг модели: metal, neoclassical, blues, ambient и другие стили.
-
-4. **Melody Phrase Transformer**
-   Только после полезного генератора прогрессий. Отдельный маленький Transformer генерирует короткие фразы в выбранном размере такта, например 1, 2 или 4 такта `4/4`, `3/4`, `6/8` или другого поддержанного размера. Мелодии лучше генерировать как scale degrees + durations, а затем переводить в ноты и позиции на грифе. Цель - фраза, а не целая песня.
-
-5. **Model coordination**
-   После появления обеих линий моделей: GRU/LSTM остаётся стабильным baseline/fallback для прогрессий, Transformer используется в первую очередь для коротких мелодий и риффов, а любые Transformer-эксперименты для прогрессий сравниваются с GRU/LSTM перед заменой.
-
-6. **MIDI export**
-   После стабилизации музыкальных структур. Сначала block chords для прогрессий, позже single-note lines для мелодий.
-
-### Заметки по обучению
-
-- ONNX - формат деплоя, а не основная среда обучения.
-- Обучать модель лучше вне приложения, например в Python/PyTorch, затем экспортировать в ONNX.
-- PyTorch CUDA builds подходят для локального обучения на NVIDIA GPU.
-- Не обучать и не запускать универсальную text LLM.
-- Использовать symbolic music tokens, а не raw audio.
-- Датасет должен быть совместим с open-source лицензированием.
-- Весь output модели проходит theory/playability validation.
-
-### Инструкция для агента
-
-При реализации:
-
-- начинать с узкой ONNX-модели для next-token progression, а не с широкой AI system;
-- предпочесть GRU/LSTM для первой модели;
-- добавить отдельный маленький Transformer для коротких мелодических фраз и риффов после полезного GRU/LSTM baseline для прогрессий;
-- не делать chat UI основным интерфейсом;
-- сохранять deterministic generation при переданном seed;
-- каждый generated result пропускать через validation;
-- сохранять Desktop и VST3 безопасными и non-blocking;
-- не делать тяжёлую работу на audio callback path;
-- документировать model files, dataset source, license и limitations;
-- сначала добавлять тесты, потом UI polish.
-
-## Чеклист охоты за багами
-
-- Проверять Tabs после resize/maximize/restore.
-- Проверять VST3 startup и editor opening в FL Studio после каждого релиза.
-- Проверять VST3 deployment с полным dependency set, включая `runtimes`.
-- Проверять поведение DAW при назначении/смене recording input после загрузки плагина.
-- Тестировать GP3, GP4, GP5/GPX и MusicXML.
-- Проверять, что Desktop и VST3 не расходятся неожиданно в shared UI behavior.
-
-## Коммерческая готовность
-
-Текущее состояние: сильный нишевый open-source/passion project с продуктовым потенциалом.
-
-Перед commercial-grade уровнем нужны:
-
-- более простая установка;
-- проверенная VST3-стабильность в разных DAW;
-- хорошая диагностика и crash logs;
-- понятные лицензии и third-party notices;
-- аккуратная релизная упаковка;
-- исследование Windows signing/installer.
+Keep C# and WPF. Music theory and DSP stay independent of WPF, NAudio and AudioPlugSharp. Keep the tuner ring buffer and sample-based metronome. Avoid locks, file access, logging and per-block allocations in the audio callback. Consider native DSP only for measured bottlenecks or heavy real-time processing. A native helper alone cannot remove managed callback pauses. Consider block rendering if longer sketches justify it. Keep the core reusable for other interfaces. An Android port is outside the current plan.

@@ -31,8 +31,17 @@
                     </StackPanel>
                 </Button>
                 <Button Content="Лицензия MIT" Click="License_Click" Style="{StaticResource FlatButton}" Margin="9,0"/>
+                <Button Content="Диагностика" Click="Diagnostics_Click" Style="{StaticResource FlatButton}" Margin="0,0,9,0"/>
                 <Button Content="Папка журналов" Click="Logs_Click" Style="{StaticResource FlatButton}" x:Name="LogsButton"/>
             </StackPanel>
+            <Border x:Name="Diagnostics" Visibility="Collapsed" Background="{DynamicResource ControlBrush}"
+                    CornerRadius="12" Margin="40,0,40,18" Padding="18,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Обновить" Click="Refresh_Click"
+                            VerticalAlignment="Center" Style="{StaticResource FlatButton}"/>
+                    <TextBlock x:Name="Snapshot" FontSize="14" LineHeight="22" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
             <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelBorderBrush}" Padding="0,22,0,0">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="LuTiK1984     ·     Desktop и VST3" FontSize="14" TextAlignment="Center"/>

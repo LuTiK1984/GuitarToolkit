@@ -9,7 +9,6 @@ This section contains documentation for preparing and publishing GuitarToolkit r
 - [Release Checklist](RELEASE_CHECKLIST.md) - short checklist before publishing a release.
 - [Release Process](RELEASE_PROCESS.md) - full release workflow and GitHub Release template.
 - [Release Page Guide](RELEASE_PAGE_GUIDE.md) - how to keep GitHub Releases clean and useful as the download page.
-- [Draft Release Notes v1.6.0](RELEASE_NOTES_v1.6.0_DRAFT.md) - draft release notes for the repository-polish release.
 
 ## Root-level release files
 
@@ -30,7 +29,6 @@ This section contains documentation for preparing and publishing GuitarToolkit r
 - [Release Checklist](RELEASE_CHECKLIST.md) - короткий чеклист перед публикацией релиза.
 - [Release Process](RELEASE_PROCESS.md) - полный release workflow и GitHub Release template.
 - [Release Page Guide](RELEASE_PAGE_GUIDE.md) - как держать GitHub Releases чистыми и полезными как страницу скачивания.
-- [Draft Release Notes v1.6.0](RELEASE_NOTES_v1.6.0_DRAFT.md) - черновик release notes для repository-polish release.
 
 ## Релизные файлы в корне
 
