@@ -77,7 +77,7 @@ public partial class JamView
         fresh.Tempo = Locked(4) ? chart.Tempo : fresh.Tempo + random.Next(-8, 9);
         if (Locked(8))
         {
-            fresh.Bars = [.. chart.Bars]; fresh.Key = chart.Key; fresh.Scale = chart.Scale;
+            fresh.Bars = [.. chart.Bars]; fresh.Key = chart.Key; fresh.Scale = chart.Scale; fresh.SourceMode = chart.SourceMode;
             fresh.Sections = new(chart.Sections); fresh.Last = chart.Bars.Length - 1; fresh.Meter = chart.Meter;
         }
         fresh.Role = chart.Role; fresh.Parts = [.. chart.Parts];
@@ -91,8 +91,8 @@ public partial class JamView
     internal override void OpenLibrary(Button anchor) => LibraryMenu(0);
     void LibraryMenu(int filter)
     {
-        Settings.Library.Refresh();
         Panel("Библиотека", 485);
+        if (!Settings.Library.RefreshJams()) Hint("Не удалось прочитать свои пресеты. Проверьте jams.json и резервную копию.");
         var search = Field(""); search.ToolTip = "Название, жанр или тональность";
         Items.Children.Add(search);
         Items.Children.Add(Segments(["Все", "Мои", "Избранное", "Лады"], filter, LibraryMenu));
@@ -120,7 +120,7 @@ public partial class JamView
                 if (user) actions.Children.Add(Symbol("Удалить", "M4 6h16M9 5V3h6v2M6 6l1 15h10l1-15M10 10v7m4-7v7", _ =>
                 {
                     Panel("Удалить пресет?"); Hint(item.Name);
-                    Item("Удалить", () => { if (!Settings.Library.DeleteJam(item.Id)) Notice("Не удалось удалить пресет"); LibraryMenu(filter); });
+                    Item("Удалить", () => { if (!Settings.Library.DeleteJam(item.Id, item.Revision)) Notice("Пресет изменился или недоступен. Проверь список."); LibraryMenu(filter); });
                     Item("Отмена", () => LibraryMenu(filter));
                 }));
                 list.Children.Add(Split(open, actions));
@@ -133,25 +133,41 @@ public partial class JamView
     {
         Panel("Сохранить пресет", 390);
         var name = Field(chart.Name); name.MaxLength = 70; Items.Children.Add(name);
-        Hint("Сохраняются аккорды, микшер, лады и повтор. Для внешних файлов сохраняется ссылка на компьютере.");
-        void Save(Guid id)
+        Hint("Сохраняются аккорды, микшер, повтор и выбранный режим ладов. Для внешних файлов сохраняется путь на компьютере.");
+        void Save(Guid id, Guid revision)
         {
-            var copy = chart.Copy() with { Id = id, Name = name.Text.Trim() };
+            var copy = chart.Copy() with { Id = id, Name = name.Text.Trim(), Revision = revision, Learn = Opt.Learn };
             Dismiss();
             if (Settings.Library.StoreJam(copy))
-            { chart.Id = copy.Id; chart.Name = copy.Name; Toolbar(); Notice("Пресет сохранён"); }
-            else Notice("Не удалось сохранить пресет");
+            {
+                chart.Id = copy.Id;
+                chart.Revision = copy.Revision;
+                chart.Name = copy.Name;
+                chart.Learn = copy.Learn;
+                Toolbar();
+                Notice(copy.Id == id ? "Пресет сохранён" : "Сохранён второй вариант «" + copy.Name + "»");
+            }
+            else Notice("Не удалось сохранить пресет. Проверь библиотеку или выбери другое имя.");
         }
         Items.Children.Add(Btn("Сохранить", _ =>
         {
             if (string.IsNullOrWhiteSpace(name.Text)) { name.Focus(); return; }
-            Settings.Library.Refresh();
+            if (!Settings.Library.RefreshJams()) { Notice("Библиотека недоступна"); return; }
+            if (chart.Revision != Guid.Empty && name.Text.Trim() == chart.Name &&
+                !Settings.Library.Jams.Any(x => x.Id == chart.Id && x.Revision == chart.Revision))
+            {
+                Panel("Пресет изменён или удалён");
+                Hint("Чтобы сохранить обе версии, создай отдельную копию.");
+                Item("Сохранить копию", () => Save(Guid.NewGuid(), Guid.Empty));
+                Item("Отмена", SaveMenu);
+                return;
+            }
             if (Settings.Library.Jams.FirstOrDefault(x => x.Name == name.Text.Trim()) is { } old)
             {
                 Panel("Заменить пресет?"); Hint(old.Name);
-                Item("Заменить", () => Save(old.Id)); Item("Отмена", SaveMenu);
+                Item("Заменить", () => Save(old.Id, old.Revision)); Item("Отмена", SaveMenu);
             }
-            else Save(Guid.NewGuid());
+            else Save(Guid.NewGuid(), Guid.Empty);
         }, true));
         name.SelectAll();
     }
@@ -234,7 +250,7 @@ public partial class JamView
     void Tempo(int n)
     {
         chart.Tempo = Math.Clamp(n, 30, 260);
-        if (stream != null) stream.Tempo = chart.Tempo;
+        if ((stream ?? paused) is { } player) player.Tempo = chart.Tempo;
         Footer();
     }
     void TempoMenu()
@@ -270,14 +286,14 @@ public partial class JamView
         if (band) Items.Children.Add(Picker("Моя партия   ·   " + JamChart.Roles[chart.Role], _ =>
         {
             Panel("Моя партия");
-            for (int j = 0; j < 5; j++) { int k = j; Item(JamChart.Roles[k], () => { chart.SetRole(k); stream?.SetMix(chart.Parts); Mixer(); }, chart.Role == k); }
+            for (int j = 0; j < 5; j++) { int k = j; Item(JamChart.Roles[k], () => { chart.SetRole(k); (stream ?? paused)?.SetMix(chart.Parts); Mixer(); }, chart.Role == k); }
         }));
         for (int j = 0; j < chart.Parts.Length; j++)
         {
             int i = j; var part = chart.Parts[i];
             void Set(JamPart v, bool rebuild = true)
             {
-                chart.Parts[i] = v; stream?.SetMix(chart.Parts);
+                chart.Parts[i] = v; (stream ?? paused)?.SetMix(chart.Parts);
                 if (rebuild) { chart.Role = 4; Mixer(); }
             }
             SliderRow(part.Name, part.Volume, n => Set(chart.Parts[i] with { Volume = n }, false), extra: Row(

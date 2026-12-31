@@ -2,7 +2,6 @@ using System.IO;
 using System.Windows.Controls;
 using GuitarToolkit.Core.DSP;
 using GuitarToolkit.Core.Jam;
-using GuitarToolkit.Core.Models;
 using Microsoft.Win32;
 using NAudio.Wave;
 
@@ -25,17 +24,15 @@ public partial class JamView
     {
         var score = Host.CurrentSketch;
         if (score.Bars.Count == 0) { Notice("В эскизе пока нет аккордов"); return; }
-        string bars = string.Join(' ', score.Bars.Select(b => ComposerScore.Name(score.Resolve(b.Roman))));
-        string key = score.Tonic + (score.ModelMode is "Major" or "Mixolydian" ? "" : "m");
-        int[] genres = [1, 3, 6, 7, 0];
-        SelectChart(JamChart.Make("Моя прогрессия", key, genres[score.Style], score.Tempo, bars, ComposerScore.Meters[score.Meter]));
+        SelectChart(JamChart.FromSketch(score));
     }
 
     void SelectChart(JamChart item, JamMedia? imported = null)
     {
         loading?.Cancel();
         if (!item.Valid()) { Notice("Не удалось открыть пресет"); return; }
-        if (chart.Source == JamSource.Band) lastBand = chart;
+        if (chart.Source == JamSource.Band) lastBand = chart with { Learn = Opt.Learn };
+        if (item.Learn is bool learn) Opt.Learn = learn;
         Pause(); chart = item; media = imported; undo.Clear(); Go(chart.Start, false);
     }
 

@@ -45,6 +45,7 @@ Expected:
 
 - Launch `Guitar-Toolkit.exe`.
 - Run `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. In the DAW, check the new name, an existing project, the Jam mixer, a loop and silence after leaving Jam.
+- Check solo pause/resume and the last-to-first resolution on repeat. In a disposable profile, import 2.1.0 presets, save a sketch with 2.0.1 and reopen the new build. Check simultaneous edits in two sessions.
 - Confirm the application icon appears in the window and taskbar.
 - Start without an output. Reconnect the default output and check playback. Disconnect the selected USB input and reconnect it at a different index. Verify that an unrelated microphone is never selected automatically.
 - Check tuner input.
@@ -138,6 +139,7 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Rele
 
 - Запустить `Guitar-Toolkit.exe`.
 - Выполнить `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. В DAW проверить новое имя, старый проект, микшер джема, петлю и тишину после ухода с вкладки.
+- Проверить паузу на сольном круге и подсветку перехода с последнего такта на первый. На тестовом профиле перенести пресеты из 2.1.0, сохранить эскиз из 2.0.1 и заново открыть новую версию. Проверить правку пресета в двух окнах.
 - Проверить иконку приложения в окне и на taskbar.
 - Запустить без выхода. Вернуть системный выход и проверить звук. Отключить выбранный USB-вход, вернуть его с другим индексом. Проверить, что чужой микрофон не включился.
 - Проверить вход тюнера.

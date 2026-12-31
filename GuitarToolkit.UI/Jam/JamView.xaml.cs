@@ -22,6 +22,9 @@ public partial class JamView : TheoryView
     JamMedia? media;
     JamPreferences Opt => Settings.JamOptions;
     JamStream? stream;
+    JamStream? paused;
+    int traceBar = -1;
+    JamMove? selectedMove;
     readonly DispatcherTimer timer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(25) };
     readonly JamDial dial = new();
     readonly ScaleTransform progress = new(0, 1);
@@ -70,6 +73,7 @@ public partial class JamView : TheoryView
         if (stream == null) return;
         timer.Stop();
         Audio.StopPlayback();
+        paused = stream;
         stream = null;
         CountPanel.Visibility = Visibility.Collapsed;
         if (IsVisible) Footer();
@@ -79,8 +83,10 @@ public partial class JamView : TheoryView
         if (stream != null) { Pause(); return; }
         if (!Audio.OutputAvailable) { Notice("Аудиовыход недоступен"); return; }
         generation = Audio.OutputGeneration;
-        cycle = 0;
-        stream = new JamStream(chart, media, bar, phase, bar == chart.Start && phase == 0 ? Opt.Count : 0);
+        // Keep the original stream across a pause, including voices, count-in,
+        // tempo automation, transposition and the solo/band cycle.
+        stream = paused ?? new JamStream(chart, media, bar, phase, bar == chart.Start && phase == 0 ? Opt.Count : 0);
+        paused = null;
         Audio.PlayStream(stream);
         timer.Start();
         Footer();
@@ -101,14 +107,18 @@ public partial class JamView : TheoryView
         phase = pos.Fraction; bar = pos.Bar;
         if (cycle != pos.Cycles)
         {
-            if (chart.Coach == 4) for (int j = cycle; j < pos.Cycles && j < cycle + (pos.Cycles - cycle) % 12; j++)
-                    chart.Transpose(JamChord.Names[(JamChord.Parse(chart.Key)!.Root + 7) % 12] + (chart.Key.EndsWith('m') ? "m" : ""));
+            if (chart.Coach == 4)
+            {
+                ClearNote();
+                int shift = (pos.Cycles - cycle) % 12 * 7;
+                chart.Transpose(JamChord.Names[(JamChord.Parse(chart.Key)!.Root + shift) % 12] + (chart.Key.EndsWith('m') ? "m" : ""));
+            }
             cycle = pos.Cycles;
             chart.Tempo = stream.Tempo;
         }
         if (redraw)
         {
-            ClearNote();
+            Neck.FocusNote = -1;
             DrawStage(); DrawStrip(); DrawGuide();
             if (chart.Coach == 4 || media?.Measures != null) Toolbar();
             if (chart.Coach == 2 || media?.Measures != null) Footer();
@@ -117,6 +127,10 @@ public partial class JamView : TheoryView
     }
     void Pulse()
     {
+        if (Neck.Arrival && phase * Beats >= 1)
+        {
+            Neck.Highlight(null);
+        }
         progress.ScaleX = phase;
         dial.Update(phase);
         BeatName.Text = chart.Coach switch
@@ -130,22 +144,38 @@ public partial class JamView : TheoryView
     {
         bool play = resume ?? stream != null;
         Pause();
+        paused = null;
         bar = Math.Clamp(index, 0, chart.Bars.Length - 1);
-        if (bar < chart.Start || bar > chart.End) chart.Loop = false;
-        phase = 0; cycle = 0; ClearNote(); Refresh();
+        bool outside = bar < chart.Start || bar > chart.End;
+        if (outside) chart.Loop = false;
+        if (outside || resume == false) ClearNote();
+        Neck.FocusNote = -1;
+        phase = 0; cycle = 0; Refresh();
         if (play) Play();
     }
     void Change(Action change, bool rewind = false)
     {
         bool play = stream != null;
-        Pause(); change();
+        Pause(); paused = null; change();
         if (rewind || bar < chart.Start || bar > chart.End) { bar = chart.Start; phase = 0; }
         cycle = 0; ClearNote(); Refresh();
         if (play) Play();
     }
     void Jump(int delta) => Go(bar + delta < chart.Start ? chart.End : bar + delta > chart.End ? chart.Start : bar + delta);
-    void Note(int n) { Neck.FocusNote = Neck.FocusNote == n ? -1 : n; Neck.Trace = null; DrawGuide(); }
-    void ClearNote() { Neck.FocusNote = -1; Neck.Trace = null; }
+    void Note(int n)
+    {
+        bool reset = Neck.FocusNote == n;
+        ClearNote();
+        if (!reset) Neck.FocusNote = n;
+        DrawGuide();
+    }
+    void ClearNote()
+    {
+        traceBar = -1;
+        selectedMove = null;
+        Neck.FocusNote = -1;
+        Neck.Highlight(null);
+    }
     protected override bool Shortcut(Key key)
     {
         if (key >= Key.D1 && key <= Key.D4) { SetView(key - Key.D1); return true; }

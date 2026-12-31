@@ -12,7 +12,16 @@ public sealed class JamNeck : FrameworkElement
     internal JamScale? Scale;
     internal JamPreferences Options = new();
     internal int FocusNote = -1;
-    internal JamMove? Trace;
+    internal JamMove? Trace { get; private set; }
+    internal bool Arrival { get; private set; }
+    internal void Highlight(JamMove? move, bool arrival = false)
+    {
+        Trace = move;
+        Arrival = arrival;
+        System.Windows.Automation.AutomationProperties.SetHelpText(this, move == null ? "" :
+            arrival ? $"Цель, струна {move.String + 1}, лад {move.End}" : move.Label);
+        InvalidateVisual();
+    }
     internal event Action<int>? Pick;
     readonly List<(Point Center, double Radius, int Note)> targets = [];
     internal static Brush Amber => new SolidColorBrush(ThemeManager.CurrentTheme.IsLight ? Color.FromRgb(139, 65, 6) : Color.FromRgb(255, 206, 134));
@@ -73,7 +82,7 @@ public sealed class JamNeck : FrameworkElement
             {
                 int n = (JamTheory.Strings[i] + f) % 12;
                 int k = Array.IndexOf(Scale.Pitches, n);
-                bool hit = Trace != null && i == Trace.String && (f == Trace.Fret || f == Trace.End);
+                bool hit = Trace != null && i == Trace.String && (f == Trace.End || !Arrival && f == Trace.Fret);
                 bool active = Options.Show != 1 && Lesson.Chord?.Has(n) == true;
                 bool next = Options.NextNotes && Lesson.Next?.Has(n) == true && !active;
                 bool special = Options.Learn && Lesson.Options.Length > 0 && Options.Show != 2 && k >= 0 && Scale.Color[k];
@@ -97,7 +106,7 @@ public sealed class JamNeck : FrameworkElement
                 targets.Add((point, radius + 2, n));
             }
         }
-        if (Trace is { } move && move.Fret != move.End)
+        if (!Arrival && Trace is { } move && move.Fret != move.End)
         {
             int d = Math.Sign(move.End - move.Fret);
             double y = top + dy * move.String, a = X(move.Fret) + d * (r + 3), b = X(move.End) - d * (r + 3);

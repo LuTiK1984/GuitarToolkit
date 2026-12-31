@@ -129,6 +129,7 @@ public class UserSettings
             var preferences = store.LoadPreferences();
             settings = preferences.Deserialize<UserSettings>() ?? new UserSettings();
             settings.Library = new MusicLibrary(store, store.OpenLibrary(preferences));
+            settings.Library.OpenJams(preferences);
         }
         catch (Exception ex) when (ProfileFiles.StorageError(ex))
         {
@@ -154,6 +155,7 @@ public class UserSettings
                 if (JsonNode.DeepEquals(value, baseline[key])) continue;
                 latest[key] = key switch
                 {
+                    nameof(JamOptions) => MergeJamOptions(baseline[key], value, latest[key]),
                     nameof(FavoriteKeys) => MergeFavorites<int>(baseline[key], value, latest[key]),
                     nameof(FavoriteScales) or nameof(FavoriteTabFilePaths) =>
                         MergeFavorites<string>(baseline[key], value, latest[key], StringComparer.OrdinalIgnoreCase),
@@ -166,6 +168,20 @@ public class UserSettings
             return true;
         }
         catch (Exception ex) when (ProfileFiles.StorageError(ex)) { return false; }
+    }
+
+    private static JsonNode? MergeJamOptions(JsonNode? before, JsonNode? local, JsonNode? disk)
+    {
+        if (local is not JsonObject edited) return disk?.DeepClone();
+        var merged = disk?.DeepClone().AsObject() ?? new JsonObject();
+        foreach (var (name, value) in edited)
+        {
+            if (JsonNode.DeepEquals(value, before?[name])) continue;
+            merged[name] = name == nameof(Jam.JamPreferences.Favorites)
+                ? MergeFavorites<string>(before?[name], value, disk?[name])
+                : value?.DeepClone();
+        }
+        return merged;
     }
 
     private static JsonNode? MergeFavorites<T>(JsonNode? before, JsonNode? local, JsonNode? disk,

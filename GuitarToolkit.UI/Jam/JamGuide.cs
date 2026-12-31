@@ -30,16 +30,18 @@ public partial class JamView
         lesson = JamTheory.Analyze(chart, bar);
         bool auto = Opt.Learn && lesson.Options.Length > 0;
         var key = JamChord.Parse(chart.Key)!;
-        scale = auto ? lesson.Options.FirstOrDefault(x => x.Mode.Id == chart.Choices.GetValueOrDefault(bar)) ?? lesson.Options[0]
+        scale = auto ? lesson.Options.FirstOrDefault(x => ChoiceKey(x) == chart.Choices.GetValueOrDefault(bar)) ?? lesson.Options[0]
             : JamTheory.At(chart.Scale, key.Root, key.Tonic);
         moves = auto ? JamTheory.Moves(lesson, scale) : [];
-        Neck.Scale = scale; Neck.Lesson = lesson; Neck.InvalidateVisual();
+        bool arrival = selectedMove != null && bar == chart.Next(traceBar) && phase * Beats < 1;
+        Neck.Scale = scale; Neck.Lesson = lesson;
+        Neck.Highlight(bar == traceBar || arrival ? selectedMove : null, arrival);
         var learn = Btn("Лады", _ => { Opt.Learn = !Opt.Learn; ClearNote(); DrawGuide(); }, Opt.Learn, "M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4");
         var chooser = Picker(scale.Name, b => ModesMenu(b, false), max: ActualWidth * .21);
         var right = Row();
         if (Opt.Learn)
         {
-            var move = Neck.Trace ?? moves.FirstOrDefault();
+            var move = bar == traceBar ? selectedMove : moves.FirstOrDefault();
             right.Children.Add(Btn(auto ? (move == null ? "" : move.Label + "   ") + "Разбор" : "Нет разбора", _ => Explain(), true));
         }
         var target = Symbol("Ноты следующего аккорда пунктиром", "M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 3v4h4", _ => { Opt.NextNotes = !Opt.NextNotes; DrawGuide(); });
@@ -56,10 +58,13 @@ public partial class JamView
         Hint("Янтарное кольцо отмечает характерные ступени лада. Нажми на ноту, чтобы увидеть все её позиции. Пунктир показывает новые ноты следующего аккорда.");
     }
 
+    string ChoiceKey(JamScale choice) => chart.SourceMode == choice.Mode.Id && lesson.Chord?.Root == choice.Pitches[0]
+        ? choice.Mode.Id + "@chord" : choice.Mode.Id;
+
     void UseMode(JamScale choice, bool popup)
     {
         if (choice == lesson.Options[0]) chart.Choices.Remove(bar);
-        else chart.Choices[bar] = choice.Mode.Id;
+        else chart.Choices[bar] = ChoiceKey(choice);
         ClearNote(); DrawGuide();
         if (popup) Explain();
     }
@@ -119,7 +124,15 @@ public partial class JamView
         }
         foreach (var move in moves)
         {
-            var b = Btn(move.Label, _ => { Dismiss(); Neck.Trace = move; Neck.FocusNote = -1; DrawGuide(); Notice(move.Label + "   ·   Esc для сброса"); }, true);
+            var b = Btn(move.Label, _ =>
+            {
+                Dismiss();
+                traceBar = bar;
+                selectedMove = move;
+                Neck.FocusNote = -1;
+                DrawGuide();
+                Notice(move.Label + "   ·   Esc для сброса");
+            }, true);
             b.Content = Row(Txt(move.Label + "    ", 16, Mint), new StackPanel
             {
                 Children ={Txt(move.Reason),

@@ -4,8 +4,8 @@
 ![Guitar-Toolkit · Windows x64 · Desktop + VST3](docs/images/v2/cover.svg)
 
 <p align="center">
-  <strong><a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit-Setup-2.1.0-x64.exe">Скачать 2.1.0 для Windows x64</a></strong>　·　
-  <a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.0">Что нового</a>　·　
+  <strong><a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe">Скачать 2.1.1 для Windows x64</a></strong>　·　
+  <a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.1">Что нового</a>　·　
   <a href="docs/user/QUICK_START.md#ru">Быстрый старт</a>　·　
   <a href="#english">English</a>
 </p>
@@ -16,12 +16,14 @@
 
 **В 2.1 появился «Джем».** Выберите тональность, жанр и темп. Аккомпанемент сыграет гармонию, а на грифе будет видно, к какой ноте можно прийти со сменой аккорда.
 
+**В 2.1.1** можно поставить тренер на паузу посреди сольного круга и продолжить с того же места. «Джем» запоминает выбранный лад из «Прогрессий» и показывает ноту разрешения на первой доле следующего аккорда.
+
 Для первой пробы откройте «После заката» и выберите восьмой такт. На E7 сыграйте соль-диез и дождитесь Am7, чтобы сдвинуть палец на один лад вверх, к ля. Нажмите **H**, чтобы посмотреть другие варианты перехода.
 
 <details>
 <summary><strong>Установка и обновление</strong> · Windows 10 и 11, x64</summary>
 
-Закройте Guitar-Toolkit и DAW. [Скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit-Setup-2.1.0-x64.exe) и выберите **Только программа**, **Только плагин VST3** или **Программа и плагин VST3**. Если используете оба компонента, обновите их вместе. После установки обновите список плагинов в DAW.
+Закройте Guitar-Toolkit и DAW. [Скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe) и выберите **Только программа**, **Только плагин VST3** или **Программа и плагин VST3**. Если используете оба компонента, обновите их вместе. После установки обновите список плагинов в DAW.
 
 Установщик включает .NET 10 Desktop Runtime x64 и работает без интернета. При первом запуске после 2.0.0 программа сохранит резервную копию профиля и перенесёт эскизы и фрагменты в отдельную библиотеку. [Где хранятся данные](docs/user/QUICK_START.md#storage-ru)
 
@@ -34,11 +36,11 @@
 
 | Пакет | Как запустить |
 | --- | --- |
-| [Desktop](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit_DESKTOP_v.2.1.0.zip) | Распакуйте архив в отдельную папку и запустите `Guitar-Toolkit.exe`. |
-| [VST3](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit_VST3_v.2.1.0.zip) | Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
-| [ML Trainer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit_ML_TRAINER_v.2.1.0.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
+| [Desktop](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit_DESKTOP_v.2.1.1.zip) | Распакуйте архив в отдельную папку и запустите `Guitar-Toolkit.exe`. |
+| [VST3](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit_VST3_v.2.1.1.zip) | Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
+| [ML Trainer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit_ML_TRAINER_v.2.1.1.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
 
-[Контрольные суммы SHA-256](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/SHA256SUMS.txt)
+[Контрольные суммы SHA-256](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/SHA256SUMS.txt)
 
 </details>
 
@@ -84,7 +86,9 @@
 
 **New in 2.1 · Jam.** Open «Джем», choose a backing band and mute the part you want to play. Select a bar and press **H** to explore scales, characteristic notes and ways to land on the next chord.
 
-[Download the Windows installer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit-Setup-2.1.0-x64.exe) · [Latest stable release](https://github.com/SaLiePi/Guitar-Toolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
+**2.1.1** keeps the coach on the same lap after a pause, carries your scale over from Progressions and highlights the landing note on the first beat of the next chord.
+
+[Download the Windows installer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe) · [Latest stable release](https://github.com/SaLiePi/Guitar-Toolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
 
 On Windows 10 or 11 x64, choose Desktop, VST3 or both in the offline installer. Close your DAW before installing VST3 and rescan afterwards. Setup includes .NET 10 Desktop Runtime x64. Keep both components selected to update both. [Upgrading from 2.0.0](docs/user/QUICK_START.md#storage)
 

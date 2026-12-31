@@ -4,6 +4,15 @@ All notable changes to Guitar-Toolkit are documented here.
 
 ## [Unreleased]
 
+## [2.1.1] - 2027-01-01
+
+### Fixed
+
+- Jam resumes on the same coach lap after a pause, including silent practice rounds and tempo changes.
+- All 11 Progressions scales carry over to Jam. Saved presets remember the learning view. A selected resolution lights up on the next downbeat, including across a loop boundary.
+- Desktop and VST3 merge independent Jam settings and favorites. Concurrent edits preserve a second take and stale deletes are rejected.
+- Jam presets now live in `jams.json` with a backup. Existing 2.1.0 presets are imported once so an older client saving sketches cannot erase them after migration.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added

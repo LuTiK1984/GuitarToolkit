@@ -5,7 +5,7 @@ using GuitarToolkit.Core.Jam;
 
 namespace GuitarToolkit.Core.Services;
 
-public sealed class MusicLibrary
+public sealed partial class MusicLibrary
 {
     internal sealed class Data
     {
@@ -13,6 +13,7 @@ public sealed class MusicLibrary
         public required List<SavedSketch> Sketches { get; init; }
         public required List<TabBookmark> Bookmarks { get; init; }
         public ComposerScore? Draft { get; set; }
+        // Only 2.1.0 stored presets in library.json.
         public List<JamChart> Jams { get; set; } = [];
 
         internal static Data Import(JsonObject old)
@@ -68,7 +69,7 @@ public sealed class MusicLibrary
         if (raw["Version"]?.Deserialize<int>() is int version && version != 1)
             throw new InvalidDataException("Unsupported library version.");
         if (raw["Sketches"] is not JsonArray sketches || raw["Bookmarks"] is not JsonArray marks ||
-            sketches.Concat(marks).Any(item => item is not JsonObject record || record["Id"] == null))
+            sketches.Concat(marks).Concat(raw["Jams"] as JsonArray ?? []).Any(item => item is not JsonObject record || record["Id"] == null))
             throw new JsonException();
         var current = raw.Deserialize<Data>() ?? throw new JsonException();
         current.Validate();
@@ -96,16 +97,12 @@ public sealed class MusicLibrary
         }
     }
 
-    public bool Refresh() => Apply(null);
-    public IReadOnlyList<JamChart> Jams => data.Jams;
-    public bool StoreJam(JamChart chart) => Apply(current =>
+    public bool Refresh()
     {
-        if (!chart.Valid()) return false;
-        current.Jams.RemoveAll(x => x.Id == chart.Id);
-        current.Jams.Insert(0, chart.Copy());
-        return true;
-    });
-    public bool DeleteJam(Guid id) => Apply(current => current.Jams.RemoveAll(x => x.Id == id) != 0);
+        bool ok = Apply(null);
+        RefreshJams();
+        return ok;
+    }
 
     public bool AddSketch(string name, ComposerScore score) => Apply(current =>
     {

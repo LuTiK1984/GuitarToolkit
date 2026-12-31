@@ -6,21 +6,21 @@ This guide helps you install and launch Guitar-Toolkit quickly. Guitar-Toolkit i
 
 ## 1. Choose the package
 
-For Windows 10 or 11 x64, [download Setup](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit-Setup-2.1.0-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch Guitar-Toolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
+For Windows 10 or 11 x64, [download Setup](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch Guitar-Toolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
 
 To update both Desktop and VST3, leave both selected. Setup keeps the current version of any installed component you deselect.
 
-For manual installation of 2.1.0, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.0).
+For manual installation of 2.1.1, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.1).
 
 | Package | Use for |
 | --- | --- |
-| `Guitar-Toolkit_DESKTOP_v.2.1.0.zip` | Standalone Windows desktop app |
-| `Guitar-Toolkit_VST3_v.2.1.0.zip` | VST3 plugin for DAW hosts |
-| `Guitar-Toolkit_ML_TRAINER_v.2.1.0.zip` | Optional training tools. Desktop and VST3 already include the models. |
+| `Guitar-Toolkit_DESKTOP_v.2.1.1.zip` | Standalone Windows desktop app |
+| `Guitar-Toolkit_VST3_v.2.1.1.zip` | VST3 plugin for DAW hosts |
+| `Guitar-Toolkit_ML_TRAINER_v.2.1.1.zip` | Optional training tools. Desktop and VST3 already include the models. |
 
 ## 2. Desktop app
 
-1. Download `Guitar-Toolkit_DESKTOP_v.2.1.0.zip`.
+1. Download `Guitar-Toolkit_DESKTOP_v.2.1.1.zip`.
 2. Extract the ZIP file to a folder you control, for example `C:\Apps\GuitarToolkit\`.
 3. Run `Guitar-Toolkit.exe` from that folder.
 4. On **Тюнер**, open **Вход** at the top right and select your recording device. In VST3, choose the track input in your DAW.
@@ -33,6 +33,10 @@ Desktop checks for audio devices every two seconds. If **Нет аудиовых
 Use the instrument menu next to the Guitar-Toolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
 
 ### Jam (2.1)
+
+**Updating to 2.1.1** · Close Desktop and your DAWs, back up `%APPDATA%\GuitarToolkit` and update both components together. The first successful import copies 2.1.0 presets into `jams.json` and keeps the original library as `library.json.v2.1.0.bak` if it contained presets. Later changes in 2.1.0 do not sync. Keep `jams.json` and `jams.json.bak` with your profile.
+
+The coach resumes on the same lap after a pause. Select a transition to see the landing note on the next downbeat on each pass. Press **Esc** to clear the selection.
 
 Open **Джем** and choose a preset or **Удиви меня**. Use **Микшер** to leave space for your instrument. Press **Space** to play, **←** and **→** to move between bars, **1–4** to switch views and **H** to explore the current chord. Amber marks characteristic scale degrees. Toggle **Пейзаж по жанру** under **Оформление** to hide the landscape.
 
@@ -78,7 +82,7 @@ Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for 
 
 ## 3. VST3 plugin
 
-1. Download `Guitar-Toolkit_VST3_v.2.1.0.zip`.
+1. Download `Guitar-Toolkit_VST3_v.2.1.1.zip`.
 2. Close your DAW.
 3. Create the following folder and extract the entire ZIP into it. Keep the DLLs, `models` and `runtimes` alongside the plugin.
 
@@ -151,21 +155,21 @@ When asking about VST3, include:
 
 ## 1. Выберите пакет
 
-Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.0/Guitar-Toolkit-Setup-2.1.0-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить Guitar-Toolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
+Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить Guitar-Toolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
 
 Чтобы обновить программу и плагин, оставьте обе галочки. Если снять галочку с уже установленного компонента, он останется в прежней версии.
 
-Для ZIP версии 2.1.0 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.0).
+Для ZIP версии 2.1.1 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.1).
 
 | Пакет | Для чего |
 | --- | --- |
-| `Guitar-Toolkit_DESKTOP_v.2.1.0.zip` | Отдельная программа для Windows |
-| `Guitar-Toolkit_VST3_v.2.1.0.zip` | VST3-плагин для DAW |
-| `Guitar-Toolkit_ML_TRAINER_v.2.1.0.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
+| `Guitar-Toolkit_DESKTOP_v.2.1.1.zip` | Отдельная программа для Windows |
+| `Guitar-Toolkit_VST3_v.2.1.1.zip` | VST3-плагин для DAW |
+| `Guitar-Toolkit_ML_TRAINER_v.2.1.1.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
 
 ## 2. Desktop-приложение
 
-1. Скачайте `Guitar-Toolkit_DESKTOP_v.2.1.0.zip`.
+1. Скачайте `Guitar-Toolkit_DESKTOP_v.2.1.1.zip`.
 2. Распакуйте ZIP в удобную папку, например `C:\Apps\GuitarToolkit\`.
 3. Запустите `Guitar-Toolkit.exe` из распакованной папки.
 4. На экране «Тюнер» нажмите «Вход» справа вверху и выберите устройство записи. В VST3 выберите вход дорожки в DAW.
@@ -178,6 +182,10 @@ Desktop проверяет устройства каждые две секунд
 Чтобы сменить инструмент, нажмите на его название рядом с логотипом Guitar-Toolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
 
 ### Джем (2.1)
+
+**Переход на 2.1.1** · Закройте программу и все DAW, сделайте копию папки `%APPDATA%\GuitarToolkit` и обновите оба компонента вместе. При первом успешном переносе программа скопирует пресеты из 2.1.0 в `jams.json`. Если в библиотеке были пресеты, её исходная копия останется в `library.json.v2.1.0.bak`. Дальнейшие изменения в 2.1.0 не синхронизируются. При переносе профиля сохраните и `jams.json`, и `jams.json.bak`.
+
+После паузы тренер продолжит тот же круг. Выберите переход, чтобы на каждом повторе видеть ноту разрешения на первой доле следующего такта. Нажмите **Esc**, чтобы снять выделение.
 
 Выберите пресет или нажмите **Удиви меня**. В **Микшере** отключите партию, которую хотите сыграть. **Пробел** запускает и останавливает воспроизведение, **←** и **→** переключают такты, **1–4** меняют вид. В меню **Оформление** можно отключить **Пейзаж по жанру**.
 
@@ -227,7 +235,7 @@ Desktop проверяет устройства каждые две секунд
 
 ## 3. VST3-плагин
 
-1. Скачайте `Guitar-Toolkit_VST3_v.2.1.0.zip`.
+1. Скачайте `Guitar-Toolkit_VST3_v.2.1.1.zip`.
 2. Закройте DAW.
 3. Создайте папку по указанному ниже пути и распакуйте в неё весь архив. Сохраните расположение DLL и папок `models` и `runtimes`.
 

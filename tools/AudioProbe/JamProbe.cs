@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -89,6 +90,61 @@ internal static class JamProbe
         Console.WriteLine($"jam energy={energy:F2}, {bar}");
         if (!(energy>1) || !bar.StartsWith("Такт 2 ") || plugin.ProcessingErrors!=0)
             throw new InvalidOperationException("Jam transport failed.");
+
+        void MenuClick(string name)
+        {
+            Pump(75);
+            var popup = PresentationSource.CurrentSources.OfType<PresentationSource>()
+                .Select(p => p.RootVisual).First(p => p != null && p is not Window);
+            Click(popup, name);
+        }
+
+        double Render(int blocks)
+        {
+            double peak = 0;
+            for (int i = 0; i < blocks; i++)
+            {
+                input.GetAudioBuffer(0).Clear();
+                plugin.Process();
+                foreach (double x in output.GetAudioBuffer(0)) peak = Math.Max(peak, Math.Abs(x));
+            }
+            Pump(80);
+            return peak;
+        }
+
+        Click(view, "В начало");
+        Click(view, "Такт 8");
+        Click(view, "G♯ → A   Разбор");
+        MenuClick("G♯ → A");
+        var neck = (DependencyObject)view.FindName("Neck");
+        string Trace() => AutomationProperties.GetHelpText(neck);
+        Click(view, "Играть");
+        // 4/4 at 92 BPM, 48 kHz, 512 samples per block.
+        for (int pass = 0; pass < 3; pass++)
+        {
+            if (Trace() != "G♯ → A") throw new InvalidOperationException("Move lost on E7");
+            Render(246);
+            if (!Trace().StartsWith("Цель")) throw new InvalidOperationException("Missing Am7 destination");
+            Render(68);
+            if (Trace() != "") throw new InvalidOperationException("Target still visible past beat one");
+            Render(1643);
+        }
+        Console.WriteLine("E7 -> Am7: three loops, arrival on beat one");
+        Click(view, "В начало");
+        Click(view, "Секции");
+        Click(view, "Куплет");
+        Click(view, "Тренер");
+        MenuClick("Четыре такта с группой, четыре соло");
+        MenuClick("Готово");
+        Click(view, "Играть");
+        if (Render(985) < .01 || Render(4) != 0) throw new InvalidOperationException("Missing solo");
+        Click(view, "Пауза");
+        Click(view, "Играть");
+        if (Render(960) != 0 || Render(20) < .01) throw new InvalidOperationException("Solo changed on pause");
+        Click(view, "В начало");
+        Click(view, "Играть");
+        if (Render(8) < .01 || plugin.ProcessingErrors != 0) throw new InvalidOperationException("Restart failed");
+        Console.WriteLine("Four bars solo: silent across pause, band returns on time");
         tabs.SelectedIndex = 0;
         Pump(80);
         plugin.Process();

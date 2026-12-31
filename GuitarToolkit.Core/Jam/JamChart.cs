@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.Core.Jam;
 
@@ -8,6 +9,9 @@ public enum JamSource { Band, Tab, Audio }
 public sealed record JamChart
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Revision { get; set; }
+    public bool? Learn { get; set; }
+    public string? SourceMode { get; set; }
     public string Name { get; set; } = "Джем";
     public string Key { get; set; } = "Am";
     public int Genre { get; set; }
@@ -89,7 +93,12 @@ public sealed record JamChart
             }
             Bars[i] = c.Move(delta);
         }
-        if (old.Minor != target.Minor) Scale = target.Minor ? "pent" : "pentM";
+        if (old.Minor != target.Minor)
+        {
+            SourceMode = null;
+            Choices.Clear();
+            Scale = target.Minor ? "pent" : "pentM";
+        }
         Shift = (Shift + delta + 18) % 12 - 6;
         Key = key;
     }
@@ -98,6 +107,19 @@ public sealed record JamChart
     public static readonly string[] Meters = ["4/4", "3/4", "6/8", "12/8", "5/4", "7/8"];
     public static readonly string[] Roles = ["Соло-гитара", "Ритм-гитара", "Бас-гитара", "Клавиши", "Свой микс"];
     public static readonly int[][] Dynamics = [[66, 64, 40, 52], [72, 75, 43, 40], [88, 86, 53, 35], [96, 91, 64, 20], [56, 65, 57, 79], [75, 55, 72, 78], [64, 72, 42, 37], [17, 31, 26, 81], [34, 42, 27, 64], [49, 59, 68, 85]];
+
+    public static JamChart FromSketch(ComposerScore score)
+    {
+        int[] genres = [1, 3, 6, 7, 0];
+        var bars = string.Join(' ', score.Bars.Select(b => ComposerScore.Name(score.Resolve(b.Roman))));
+        // ModelMode folds several distinct scales into one generation category.
+        // Match the exact intervals of the player's choice instead.
+        var intervals = ProgressionBuilder.AllModes[score.Mode].Scale;
+        var mode = JamTheory.Modes.First(m => JamTheory.At(m.Id, 0).Pitches.SequenceEqual(intervals));
+        string key = score.Tonic.Replace('#', '♯') + (intervals.Contains(4) ? "" : "m");
+        return Make("Моя прогрессия", key, genres[score.Style], score.Tempo, bars, ComposerScore.Meters[score.Meter])
+            with { Scale = mode.Id, SourceMode = mode.Id };
+    }
 
     public static JamChart Make(string name, string key, int genre, int tempo, string bars, string meter = "4/4", bool study = false)
     {

@@ -10,6 +10,7 @@ internal sealed class ProfileFiles(string folder)
 {
     internal string Settings => Path.Combine(folder, "settings.json");
     internal string Library => Path.Combine(folder, "library.json");
+    internal string Jams => Path.Combine(folder, "jams.json");
 
     internal FileStream Enter()
     {
@@ -56,7 +57,7 @@ internal sealed class ProfileFiles(string folder)
         catch (Exception ex) when (StorageError(ex)) { Trace.TraceWarning("Profile backup failed: {0}", ex.Message); }
     }
 
-    private static void Replace(string path, byte[] bytes)
+    internal static void Replace(string path, byte[] bytes)
     {
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
