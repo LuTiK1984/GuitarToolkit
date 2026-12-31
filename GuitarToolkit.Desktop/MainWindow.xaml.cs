@@ -155,7 +155,7 @@ public partial class MainWindow : Window
     {
         if (_toolkitView?.SaveSettings() == false &&
             MessageBox.Show(this, "Не удалось записать все изменения. Закрыть программу без повторной попытки?",
-                "GuitarToolkit", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                "Guitar-Toolkit", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             e.Cancel = true;
             return;

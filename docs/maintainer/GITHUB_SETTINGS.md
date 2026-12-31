@@ -15,7 +15,7 @@ Open-source Windows guitar toolkit with tuner, metronome, music theory tools, ta
 Recommended website:
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases
+https://github.com/SaLiePi/Guitar-Toolkit/releases
 ```
 
 Recommended topics:
@@ -99,7 +99,7 @@ dynamic / submit-nuget
 
 This is not defined in `.github/workflows/ci.yml`. It is created by GitHub's Automatic Dependency Submission feature for the Dependency Graph.
 
-For this project, it may fail because GuitarToolkit targets Windows/WPF and the automatic NuGet dependency submission job can run on a non-Windows environment.
+For this project, it may fail because Guitar-Toolkit targets Windows/WPF and the automatic NuGet dependency submission job can run on a non-Windows environment.
 
 If the project does not need automatic NuGet dependency submission, disable it in the GitHub UI:
 
@@ -132,7 +132,7 @@ Example:
 dynamic / submit-nuget
 ```
 
-If this appears and the repository is not publishing NuGet packages, it is probably not needed for GuitarToolkit.
+If this appears and the repository is not publishing NuGet packages, it is probably not needed for Guitar-Toolkit.
 
 ## How to investigate an unknown check
 
@@ -200,7 +200,7 @@ Open-source Windows guitar toolkit with tuner, metronome, music theory tools, ta
 Рекомендуемый website:
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases
+https://github.com/SaLiePi/Guitar-Toolkit/releases
 ```
 
 Рекомендуемые topics:
@@ -284,7 +284,7 @@ dynamic / submit-nuget
 
 Этот workflow не задан в `.github/workflows/ci.yml`. Его создаёт функция GitHub Automatic Dependency Submission для Dependency Graph.
 
-В этом проекте он может падать, потому что GuitarToolkit таргетит Windows/WPF, а automatic NuGet dependency submission может запускаться в non-Windows environment.
+В этом проекте он может падать, потому что Guitar-Toolkit таргетит Windows/WPF, а automatic NuGet dependency submission может запускаться в non-Windows environment.
 
 Если проекту не нужна automatic NuGet dependency submission, отключите её в GitHub UI:
 
@@ -317,7 +317,7 @@ Repository -> Settings -> Code security and analysis
 dynamic / submit-nuget
 ```
 
-Если такой check появляется, а проект не публикует NuGet packages, скорее всего он не нужен GuitarToolkit.
+Если такой check появляется, а проект не публикует NuGet packages, скорее всего он не нужен Guitar-Toolkit.
 
 ## Как проверить неизвестный check
 

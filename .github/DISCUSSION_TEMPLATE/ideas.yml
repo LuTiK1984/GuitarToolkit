@@ -12,7 +12,7 @@ body:
     id: use_case
     attributes:
       label: Use case / Сценарий
-      description: What should GuitarToolkit help you do? / С чем должен помочь GuitarToolkit?
+      description: What should Guitar-Toolkit help you do? / С чем должен помочь Guitar-Toolkit?
       placeholder: |
         Example: I want to practice chord changes with a metronome and saved presets.
         Пример: хочу тренировать смену аккордов под метроном с сохранёнными пресетами.

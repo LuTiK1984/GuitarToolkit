@@ -15,7 +15,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
     public TunerEngine Tuner { get; private set; } = null!;
     public MetronomeEngine Metronome { get; private set; } = null!;
 
-    private SampleSequence? _sequence;
+    private IPlaybackStream? _sequence;
 
     private volatile int _rate = 44100;
     public int SampleRate => _rate;
@@ -32,14 +32,15 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
         sequence.BindRate(SampleRate);
         Volatile.Write(ref _sequence, sequence);
     }
+    public void PlayStream(IPlaybackStream stream) => Volatile.Write(ref _sequence, stream);
     public void StopPlayback() => Volatile.Write(ref _sequence, null);
 
     public GuitarToolkitPlugin()
     {
-        Company = "Samizdat";
-        Website = "";
+        Company = "SaLiePi";
+        Website = "https://github.com/SaLiePi/Guitar-Toolkit";
         Contact = "";
-        PluginName = "GuitarToolkit";
+        PluginName = "Guitar-Toolkit";
         PluginCategory = "Fx";
         PluginVersion = typeof(GuitarToolkitPlugin).Assembly.GetName().Version!.ToString(3);
         PluginID = 0x47546B7401000001;
@@ -93,7 +94,7 @@ public class GuitarToolkitPlugin : AudioPluginWPF, IAudioPlayback
                 var metro = scratch[..count];
                 metro.Clear();
                 Metronome.ProcessBlock(metro, rate);
-                int n = sequence?.ReadAtRate(scratch.Slice(512, count), rate) ?? 0;
+                int n = sequence?.Render(scratch.Slice(512, count), rate, 0) ?? 0;
                 for (int j = 0; j < count; j++)
                 {
                     double value = (p + j < input.Length ? input[p + j] : 0) + metro[j] + (j < n ? scratch[512 + j] : 0);

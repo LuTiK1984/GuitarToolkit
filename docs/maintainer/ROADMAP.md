@@ -1,14 +1,14 @@
 <a id="ru"></a>
 
-# GuitarToolkit после 2.0
+# Guitar-Toolkit после 2.0
 
 [English version](#english) · [Что вошло в 2.0.0](../../CHANGELOG.md) · [Проверенные DAW](../user/SUPPORTED_DAWS.md#ru)
 
-**Первые пять пакетов вошли в [2.0.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).** Дальше оцениваем, как перенести эскиз в DAW и продолжить занятие после перезапуска. Остаются проверки на чистой Windows без .NET 10 и в FL Studio с физическим аудиоинтерфейсом.
+**Первые пять пакетов вошли в [2.0.1](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1).** Дальше оцениваем, как перенести эскиз в DAW и продолжить занятие после перезапуска. Остаются проверки на чистой Windows без .NET 10 и в FL Studio с физическим аудиоинтерфейсом.
 
 ## Отправная точка
 
-- Стабильная [2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) вышла для Windows x64. Автономный установщик ставит Desktop, VST3 или оба компонента. Автор проверил плагин в FL Studio и REAPER с физическим аудиоинтерфейсом.
+- Стабильная [2.0.0](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.0) вышла для Windows x64. Автономный установщик ставит Desktop, VST3 или оба компонента. Автор проверил плагин в FL Studio и REAPER с физическим аудиоинтерфейсом.
 - Desktop и VST3 используют общий интерфейс WPF. В программе уже есть тюнер, метроном, аккорды, гаммы, интервалы, круг квинт и табы с тренером.
 - Прогрессии, идеи и мелодии работают с одним эскизом и локальными моделями ONNX. Уже есть выбор моделей, закрепление тактов в «Идеях», отмена и повтор правок. В 2.0.0 исправлены преждевременное окончание фразы и расхождение курсора с нотами. Сохраняем эти сценарии в тестах.
 
@@ -70,7 +70,7 @@ dotnet $probe --pressure
 
 ### 5 · Очистка после стабилизации
 
-Старые снимки доступны в [архиве 1.8.1](https://github.com/LuTiK1984/GuitarToolkit/tree/v1.8.1/docs/images). Историю 1.6.0 хранит [журнал изменений](../../CHANGELOG.md). У поддержки одна [памятка](../SUPPORT.md). В пакетах руководства пользователя открываются локально, а ссылки на материалы для разработчиков ведут в репозиторий.
+Старые снимки доступны в [архиве 1.8.1](https://github.com/SaLiePi/Guitar-Toolkit/tree/v1.8.1/docs/images). Историю 1.6.0 хранит [журнал изменений](../../CHANGELOG.md). У поддержки одна [памятка](../SUPPORT.md). В пакетах руководства пользователя открываются локально, а ссылки на материалы для разработчиков ведут в репозиторий.
 
 При очистке удаляем только проверенные копии и результаты сборки. Сохраняем модели, обучающие данные, локальные макеты, мост VST3 и его зависимости в `GuitarToolkit.Plugin/Bridge/`. В `artifacts` находятся и воспроизводимые файлы, и инструменты для автономной установки. Перед удалением проверяем каждую папку.
 
@@ -95,15 +95,15 @@ dotnet $probe --pressure
 
 <a id="english"></a>
 
-# GuitarToolkit roadmap
+# Guitar-Toolkit roadmap
 
 [Русская версия](#ru) · [2.0.0 changes](../../CHANGELOG.md) · [DAW verification](../user/SUPPORTED_DAWS.md)
 
-**Packages 1–5 shipped in [2.0.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).** Next up is a review of songwriting and practice workflows. The new installer still needs an offline test on clean Windows and another FL Studio check.
+**Packages 1–5 shipped in [2.0.1](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1).** Next up is a review of songwriting and practice workflows. The new installer still needs an offline test on clean Windows and another FL Studio check.
 
 ## Shipped in 2.0.0
 
-The stable [Windows x64 release](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) includes an offline installer for Desktop, VST3 or both. The maintainer verified live input in FL Studio and REAPER. Both editions share the WPF tools for tuning, metronome practice, theory, ear training, tabs and writing.
+The stable [Windows x64 release](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.0) includes an offline installer for Desktop, VST3 or both. The maintainer verified live input in FL Studio and REAPER. Both editions share the WPF tools for tuning, metronome practice, theory, ear training, tabs and writing.
 
 Progressions, Ideas and Melodies share a sketch. Local ONNX model selection, bar locks in Ideas, undo and redo already exist. Preserve the fixes for early phrase endings and audio-synced note display.
 

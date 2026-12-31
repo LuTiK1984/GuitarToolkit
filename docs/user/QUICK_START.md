@@ -1,28 +1,28 @@
-# GuitarToolkit Quick Start
+# Guitar-Toolkit Quick Start
 
 [Русская версия](#ru)
 
-This guide helps you install and launch GuitarToolkit quickly. GuitarToolkit is available as a standalone Windows desktop app and as a VST3 plugin for DAW hosts.
+This guide helps you install and launch Guitar-Toolkit quickly. Guitar-Toolkit is available as a standalone Windows desktop app and as a VST3 plugin for DAW hosts.
 
 ## 1. Choose the package
 
-For Windows 10 or 11 x64, [download Setup](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch GuitarToolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
+For Windows 10 or 11 x64, [download Setup](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch Guitar-Toolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
 
 To update both Desktop and VST3, leave both selected. Setup keeps the current version of any installed component you deselect.
 
-For manual installation of 2.0.1, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).
+The package names below apply from 2.1. In 2.0.1 the prefix is `GuitarToolkit_`. For manual installation of 2.0.1, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1).
 
 | Package | Use for |
 | --- | --- |
-| `GuitarToolkit_DESKTOP_v.<version>.zip` | Standalone Windows desktop app |
-| `GuitarToolkit_VST3_v.<version>.zip` | VST3 plugin for DAW hosts |
-| `GuitarToolkit_ML_TRAINER_v.<version>.zip` | Optional training tools. Desktop and VST3 already include the models. |
+| `Guitar-Toolkit_DESKTOP_v.<version>.zip` | Standalone Windows desktop app |
+| `Guitar-Toolkit_VST3_v.<version>.zip` | VST3 plugin for DAW hosts |
+| `Guitar-Toolkit_ML_TRAINER_v.<version>.zip` | Optional training tools. Desktop and VST3 already include the models. |
 
 ## 2. Desktop app
 
-1. Download `GuitarToolkit_DESKTOP_v.<version>.zip`.
+1. Download `Guitar-Toolkit_DESKTOP_v.<version>.zip`.
 2. Extract the ZIP file to a folder you control, for example `C:\Apps\GuitarToolkit\`.
-3. Run `GuitarToolkit.Desktop.exe` from that folder.
+3. Run `Guitar-Toolkit.exe` (`GuitarToolkit.Desktop.exe` in 2.0.1) from that folder.
 4. On **Тюнер**, open **Вход** at the top right and select your recording device. In VST3, choose the track input in your DAW.
 5. Choose a tuning and play one open string at a time. Mute the others. Tighten the string if the needle points left of the highlighted zone and loosen it if the needle points right.
 
@@ -30,7 +30,13 @@ For manual installation of 2.0.1, install [.NET 10 Desktop Runtime x64](https://
 
 Desktop checks for audio devices every two seconds. If **Нет аудиовыхода** appears, connect or select a Windows default output. Start the interrupted phrase again. **Нет входа** means the selected input is missing. Reconnect it or choose another input. Devices with identical Windows names may need manual selection.
 
-Use the instrument menu next to the GuitarToolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
+Use the instrument menu next to the Guitar-Toolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
+
+### Jam (2.1)
+
+Open **Джем** and choose a preset or **Удиви меня**. Use **Микшер** to leave space for your instrument. Press **Space** to play, **←** and **→** to move between bars, **1–4** to switch views and **H** to explore the current chord. Amber marks characteristic scale degrees. Toggle **Пейзаж по жанру** under **Оформление** to hide the landscape.
+
+For a score, Jam plays a simplified arrangement and reads the first chord symbol per bar. For a recording, set the original tempo and meter and enter the chords manually. Speed changes also change pitch. Keep the original file in place when saving a preset.
 
 ### Metronome
 
@@ -56,7 +62,7 @@ In **Круг квинт**, choose a major key on the outer ring or a minor key 
 
 These pages share one sketch. In **Прогрессии**, pick a bar and a chord, or drag a chord onto a bar. In **Идеи**, the center row is your progression. Select a chord above for a close substitution or below for more contrast. Lock a bar to keep it during generation. In **Мелодии**, drag a note vertically to change its pitch, or edit it with the keyboard. Use **P** to play, **Ctrl+Z** to undo and the star to save the complete sketch.
 
-The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted GuitarToolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token that fits the bar without extra melody weighting. **Без модели** uses the demo generator.
+The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted Guitar-Toolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token that fits the bar without extra melody weighting. **Без модели** uses the demo generator.
 
 ### Tabs and practice
 
@@ -72,7 +78,7 @@ Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for 
 
 ## 3. VST3 plugin
 
-1. Download `GuitarToolkit_VST3_v.<version>.zip`.
+1. Download `Guitar-Toolkit_VST3_v.<version>.zip`.
 2. Close your DAW.
 3. Create the following folder and extract the entire ZIP into it. Keep the DLLs, `models` and `runtimes` alongside the plugin.
 
@@ -84,7 +90,7 @@ Do not copy only `GuitarToolkit.PluginBridge.vst3`. The plugin needs its DLL dep
 
 4. Open your DAW.
 5. Rescan VST3 plugins.
-6. Add GuitarToolkit to a track.
+6. Add Guitar-Toolkit to a track.
 7. Open the plugin editor.
 8. Assign an input device or track input if your DAW requires it.
 9. Test the tuner input, metronome playback, chord/scale playback, and Tabs page.
@@ -101,7 +107,7 @@ The app tries the matching `.bak` file if a file is missing or damaged. A damage
 
 ### Startup and plugin checks
 
-If GuitarToolkit does not start or the VST3 plugin does not load:
+If Guitar-Toolkit does not start or the VST3 plugin does not load:
 
 - make sure you downloaded the latest release;
 - make sure the full VST3 folder was copied;
@@ -126,7 +132,7 @@ For reproducible bugs, use GitHub Issues -> Bug report.
 
 When asking about VST3, include:
 
-- GuitarToolkit version;
+- Guitar-Toolkit version;
 - DAW name and version;
 - Windows version;
 - audio interface or input device;
@@ -137,31 +143,31 @@ When asking about VST3, include:
 
 <a id="ru"></a>
 
-# Быстрый старт GuitarToolkit
+# Быстрый старт Guitar-Toolkit
 
 [English version](#guitartoolkit-quick-start)
 
-Это руководство помогает быстро установить и запустить GuitarToolkit. Проект доступен как standalone desktop-приложение для Windows и как VST3-плагин для DAW.
+Это руководство помогает быстро установить и запустить Guitar-Toolkit. Проект доступен как standalone desktop-приложение для Windows и как VST3-плагин для DAW.
 
 ## 1. Выберите пакет
 
-Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить GuitarToolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
+Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить Guitar-Toolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
 
 Чтобы обновить программу и плагин, оставьте обе галочки. Если снять галочку с уже установленного компонента, он останется в прежней версии.
 
-Для ZIP версии 2.0.1 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1).
+Имена архивов ниже относятся к версии 2.1. В 2.0.1 имена начинаются с `GuitarToolkit_`. Для ZIP версии 2.0.1 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1).
 
 | Пакет | Для чего |
 | --- | --- |
-| `GuitarToolkit_DESKTOP_v.<version>.zip` | Отдельная программа для Windows |
-| `GuitarToolkit_VST3_v.<version>.zip` | VST3-плагин для DAW |
-| `GuitarToolkit_ML_TRAINER_v.<version>.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
+| `Guitar-Toolkit_DESKTOP_v.<version>.zip` | Отдельная программа для Windows |
+| `Guitar-Toolkit_VST3_v.<version>.zip` | VST3-плагин для DAW |
+| `Guitar-Toolkit_ML_TRAINER_v.<version>.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
 
 ## 2. Desktop-приложение
 
-1. Скачайте `GuitarToolkit_DESKTOP_v.<version>.zip`.
+1. Скачайте `Guitar-Toolkit_DESKTOP_v.<version>.zip`.
 2. Распакуйте ZIP в удобную папку, например `C:\Apps\GuitarToolkit\`.
-3. Запустите `GuitarToolkit.Desktop.exe` из распакованной папки.
+3. Запустите `Guitar-Toolkit.exe` (в 2.0.1 файл называется `GuitarToolkit.Desktop.exe`) из распакованной папки.
 4. На экране «Тюнер» нажмите «Вход» справа вверху и выберите устройство записи. В VST3 выберите вход дорожки в DAW.
 5. Выберите строй и сыграйте одну открытую струну, заглушив остальные. Если стрелка левее выделенной зоны, подтяните струну. Если правее, ослабьте её.
 
@@ -169,7 +175,15 @@ When asking about VST3, include:
 
 Desktop проверяет устройства каждые две секунды. Если появилось «Нет аудиовыхода», подключите устройство или выберите выход по умолчанию в Windows. Прерванную фразу запустите заново. Если видите «Нет входа», верните выбранное устройство или выберите другое. При одинаковых названиях в Windows может понадобиться повторный выбор.
 
-Чтобы сменить инструмент, нажмите на его название рядом с логотипом GuitarToolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
+Чтобы сменить инструмент, нажмите на его название рядом с логотипом Guitar-Toolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
+
+### Джем (2.1)
+
+Выберите пресет или нажмите **Удиви меня**. В **Микшере** отключите партию, которую хотите сыграть. **Пробел** запускает и останавливает воспроизведение, **←** и **→** переключают такты, **1–4** меняют вид. В меню **Оформление** можно отключить **Пейзаж по жанру**.
+
+Выберите такт и нажмите **H**. В разборе можно сравнить лады и выбрать переход к следующему аккорду. Янтарным отмечены характерные ступени. Нажмите на ступень, чтобы найти её на грифе.
+
+В партитуре «Джем» читает первый подписанный аккорд каждого такта и играет упрощённые партии. Для записи укажите исходный темп, размер и впишите аккорды вручную. При смене скорости меняется и высота звука. Пресет хранит путь к файлу, поэтому оставьте его на месте.
 
 ### Метроном
 
@@ -213,7 +227,7 @@ Desktop проверяет устройства каждые две секунд
 
 ## 3. VST3-плагин
 
-1. Скачайте `GuitarToolkit_VST3_v.<version>.zip`.
+1. Скачайте `Guitar-Toolkit_VST3_v.<version>.zip`.
 2. Закройте DAW.
 3. Создайте папку по указанному ниже пути и распакуйте в неё весь архив. Сохраните расположение DLL и папок `models` и `runtimes`.
 
@@ -225,7 +239,7 @@ C:\Program Files\Common Files\VST3\GuitarToolkit\
 
 4. Откройте DAW.
 5. Пересканируйте VST3-плагины.
-6. Добавьте GuitarToolkit на дорожку.
+6. Добавьте Guitar-Toolkit на дорожку.
 7. Откройте окно плагина.
 8. Назначьте входное устройство или вход дорожки, если этого требует DAW.
 9. Проверьте вход тюнера, звук метронома, воспроизведение аккордов/гамм и вкладку Tabs.
@@ -242,7 +256,7 @@ C:\Program Files\Common Files\VST3\GuitarToolkit\
 
 ### Запуск программы и плагина
 
-Если GuitarToolkit не запускается или VST3-плагин не загружается:
+Если Guitar-Toolkit не запускается или VST3-плагин не загружается:
 
 - убедитесь, что скачан последний релиз;
 - убедитесь, что скопирована вся папка VST3;
@@ -267,7 +281,7 @@ C:\Program Files\Common Files\VST3\GuitarToolkit\
 
 Если вопрос связан с VST3, укажите:
 
-- версию GuitarToolkit;
+- версию Guitar-Toolkit;
 - название и версию DAW;
 - версию Windows;
 - аудиоинтерфейс или входное устройство;

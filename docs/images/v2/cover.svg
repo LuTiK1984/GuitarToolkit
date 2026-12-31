@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="292" viewBox="0 0 1280 292" role="img" aria-labelledby="name desc">
-  <title id="name">GuitarToolkit</title>
+  <title id="name">Guitar-Toolkit</title>
   <desc id="desc">The notes in A minor, F, C and G traced as three guitar voices.</desc>
   <defs>
     <radialGradient id="stage" cx="73%" cy="28%" r="74%">
@@ -23,7 +23,7 @@
     <path stroke="#160f25" fill="none" stroke-width="2.65" stroke-linejoin="round" d="M9 18h2.8l3.3-7.2 3.4 15.6 4.3-18 2.4 13.4 2.5-6.1H31"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif" fill="#fcf9ff">
-    <text x="174" y="150" font-weight="700" font-size="80" letter-spacing="-3.6">GuitarToolkit</text>
+    <text x="174" y="150" font-weight="700" font-size="80" letter-spacing="-3.6">Guitar-Toolkit</text>
     <text x="181" y="205" font-size="22" font-weight="600" letter-spacing="3.3" fill="#cfaeff">WINDOWS x64  ·  DESKTOP + VST3</text>
     <g mask="url(#strings)">
       <path d="M778 0V292M920 0V292M1062 0V292M1204 0V292" stroke="#dac4ff" stroke-opacity=".13" stroke-dasharray="3 7"/>

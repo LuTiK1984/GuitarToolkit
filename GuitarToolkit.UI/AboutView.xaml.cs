@@ -9,8 +9,8 @@ namespace GuitarToolkit.UI;
 
 public partial class AboutView : UserControl
 {
-    private const string GitHubUrl = "https://github.com/LuTiK1984/GuitarToolkit";
-    private const string LicenseUrl = "https://github.com/LuTiK1984/GuitarToolkit/blob/master/LICENSE";
+    private const string GitHubUrl = "https://github.com/SaLiePi/Guitar-Toolkit";
+    private const string LicenseUrl = "https://github.com/SaLiePi/Guitar-Toolkit/blob/master/LICENSE";
 
     internal IAudioPlayback? Audio { get; set; }
 
@@ -56,7 +56,7 @@ public partial class AboutView : UserControl
             AppLogger.Warning("Failed to open GitHub page.", ex);
             MessageBox.Show(
                 GitHubUrl,
-                "GuitarToolkit GitHub",
+                "Guitar-Toolkit GitHub",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
@@ -74,7 +74,7 @@ public partial class AboutView : UserControl
             AppLogger.Warning("Failed to open log directory.", ex);
             MessageBox.Show(
                 AppLogger.LogDirectory,
-                "GuitarToolkit logs",
+                "Guitar-Toolkit logs",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
@@ -91,8 +91,8 @@ public partial class AboutView : UserControl
         {
             AppLogger.Warning("Failed to open license.", ex);
             MessageBox.Show(
-                "GuitarToolkit is released under the MIT License. The LICENSE file is included with every release package.",
-                "GuitarToolkit license",
+                "Guitar-Toolkit is released under the MIT License. The LICENSE file is included with every release package.",
+                "Guitar-Toolkit license",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }

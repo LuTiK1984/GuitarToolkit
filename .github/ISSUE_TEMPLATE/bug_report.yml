@@ -1,5 +1,5 @@
 name: Bug report / Баг-репорт
-description: Report a GuitarToolkit bug / Сообщить об ошибке GuitarToolkit
+description: Report a Guitar-Toolkit bug / Сообщить об ошибке Guitar-Toolkit
 title: "[Bug]: "
 labels:
   - bug
@@ -25,7 +25,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: GuitarToolkit version / Версия GuitarToolkit
+      label: Guitar-Toolkit version / Версия Guitar-Toolkit
       placeholder: v1.5.0
     validations:
       required: true

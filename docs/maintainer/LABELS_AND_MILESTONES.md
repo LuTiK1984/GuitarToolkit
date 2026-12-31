@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This document defines the recommended GitHub labels and milestone workflow for GuitarToolkit.
+This document defines the recommended GitHub labels and milestone workflow for Guitar-Toolkit.
 
 ## Label goals
 
@@ -141,7 +141,7 @@ Before each release:
 
 [English version](#labels-and-milestones)
 
-Этот документ задаёт рекомендуемые GitHub labels и milestone workflow для GuitarToolkit.
+Этот документ задаёт рекомендуемые GitHub labels и milestone workflow для Guitar-Toolkit.
 
 ## Цели labels
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GuitarToolkit.Core.Models;
+using GuitarToolkit.Core.Jam;
 
 namespace GuitarToolkit.Core.Services;
 
@@ -12,6 +13,7 @@ public sealed class MusicLibrary
         public required List<SavedSketch> Sketches { get; init; }
         public required List<TabBookmark> Bookmarks { get; init; }
         public ComposerScore? Draft { get; set; }
+        public List<JamChart> Jams { get; set; } = [];
 
         internal static Data Import(JsonObject old)
         {
@@ -31,6 +33,7 @@ public sealed class MusicLibrary
             if (Version != 1) throw new InvalidDataException("Unsupported library version.");
             if (Sketches == null || Bookmarks == null) throw new JsonException();
             var ids = new HashSet<Guid> { Guid.Empty };
+            if (Jams == null || Jams.Any(x => x == null || !x.Valid() || !ids.Add(x.Id))) throw new JsonException();
             foreach (var sketch in Sketches)
             {
                 if (sketch?.Score?.Bars is not { Count: > 0 } || !ids.Add(sketch.Id)) throw new JsonException();
@@ -94,6 +97,15 @@ public sealed class MusicLibrary
     }
 
     public bool Refresh() => Apply(null);
+    public IReadOnlyList<JamChart> Jams => data.Jams;
+    public bool StoreJam(JamChart chart) => Apply(current =>
+    {
+        if (!chart.Valid()) return false;
+        current.Jams.RemoveAll(x => x.Id == chart.Id);
+        current.Jams.Insert(0, chart.Copy());
+        return true;
+    });
+    public bool DeleteJam(Guid id) => Apply(current => current.Jams.RemoveAll(x => x.Id == id) != 0);
 
     public bool AddSketch(string name, ComposerScore score) => Apply(current =>
     {

@@ -19,7 +19,7 @@ body:
   - type: input
     id: guitartoolkit_version
     attributes:
-      label: GuitarToolkit version / Версия GuitarToolkit
+      label: Guitar-Toolkit version / Версия Guitar-Toolkit
       placeholder: v1.5.0
     validations:
       required: true
@@ -42,13 +42,13 @@ body:
       placeholder: |
         1. Installed/copied the plugin folder.
         2. Rescanned plugins.
-        3. Added GuitarToolkit to a track.
+        3. Added Guitar-Toolkit to a track.
         4. Assigned input.
         5. Tested tuner/metronome/tabs/etc.
 
         1. Установил/скопировал папку плагина.
         2. Пересканировал плагины.
-        3. Добавил GuitarToolkit на дорожку.
+        3. Добавил Guitar-Toolkit на дорожку.
         4. Назначил вход.
         5. Проверил тюнер/метроном/табы/etc.
     validations:

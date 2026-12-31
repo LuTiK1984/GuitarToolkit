@@ -21,9 +21,9 @@ Use GitHub Issues only for confirmed bugs or clearly scoped development tasks.
 ## Suggested pinned welcome post
 
 ```md
-# Welcome to GuitarToolkit Discussions
+# Welcome to Guitar-Toolkit Discussions
 
-GuitarToolkit is an open-source Windows guitar toolkit available as a standalone desktop app and a VST3 plugin.
+Guitar-Toolkit is an open-source Windows guitar toolkit available as a standalone desktop app and a VST3 plugin.
 
 Use Discussions for:
 
@@ -35,7 +35,7 @@ Use Discussions for:
 
 Please use GitHub Issues only for reproducible bugs or clearly scoped development tasks.
 
-If your question is related to the VST3 plugin, include your DAW name and version, Windows version, GuitarToolkit version, audio setup and tested steps.
+If your question is related to the VST3 plugin, include your DAW name and version, Windows version, Guitar-Toolkit version, audio setup and tested steps.
 ```
 
 ## Maintainer notes

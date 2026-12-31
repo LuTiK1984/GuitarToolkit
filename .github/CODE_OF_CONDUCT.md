@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-GuitarToolkit is a small music-tooling project. The goal is to keep discussion useful, respectful, and welcoming for musicians, developers, and DAW users.
+Guitar-Toolkit is a small music-tooling project. The goal is to keep discussion useful, respectful, and welcoming for musicians, developers, and DAW users.
 
 ## Expected Behavior
 
@@ -34,7 +34,7 @@ The maintainer may hide comments, lock threads, close issues, or block users whe
 
 [English version](#code-of-conduct)
 
-GuitarToolkit - небольшой проект музыкальных инструментов. Цель кодекса - сохранить обсуждения полезными, уважительными и комфортными для музыкантов, разработчиков и пользователей DAW.
+Guitar-Toolkit - небольшой проект музыкальных инструментов. Цель кодекса - сохранить обсуждения полезными, уважительными и комфортными для музыкантов, разработчиков и пользователей DAW.
 
 ## Ожидаемое поведение
 

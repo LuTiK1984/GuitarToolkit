@@ -70,7 +70,7 @@ public partial class ComposerView
         if (Model.Problem != null) Detail(Model.Problem, "WarnBrush");
         if (Score.Mode is not (0 or 1 or 2 or 4 or 6)) Detail("Модель поддерживает пять ладов. Для текущего лада контекст — " + (Score.ModelMode == "Major" ? "мажор." : "минор."));
         if (Model.Loading || Model.Generating) { Item("Закрыть", () => { }); return; }
-        Detail(Page == 1 ? "Нужна ONNX-модель следующего аккорда со словарём GuitarToolkit." : "Выберите ONNX-модель мелодии и её словарь .vocab.json.");
+        Detail(Page == 1 ? "Нужна ONNX-модель следующего аккорда со словарём Guitar-Toolkit." : "Выберите ONNX-модель мелодии и её словарь .vocab.json.");
         Detail("Открывайте файлы из доверенных источников. Программа запоминает путь к проверенной модели.");
         Item("Выбрать свою модель…", Browse, true);
         Item("Подключить встроенную", () => Connect(Builtin, Page == 2 ? FilePath.Combine(RuntimeModelPaths.BundledModelDirectory, DictFile) : null, true));
@@ -83,7 +83,7 @@ public partial class ComposerView
 
     private void Browse()
     {
-        var model = new OpenFileDialog { Title = "Модель GuitarToolkit", Filter = "ONNX (*.onnx)|*.onnx", CheckFileExists = true };
+        var model = new OpenFileDialog { Title = "Модель Guitar-Toolkit", Filter = "ONNX (*.onnx)|*.onnx", CheckFileExists = true };
         if (model.ShowDialog() != true) return;
         string? vocab = null;
         if (Page == 2)

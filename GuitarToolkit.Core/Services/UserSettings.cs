@@ -104,6 +104,7 @@ public class UserSettings
     public bool TabCountEach { get; set; }
     public bool TabMuteSelectedTrack { get; set; }
 
+    public Jam.JamPreferences JamOptions { get; set; } = new();
     private ProfileFiles? files;
     private JsonObject? baseline;
 

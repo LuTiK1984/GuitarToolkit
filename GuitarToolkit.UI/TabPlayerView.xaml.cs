@@ -201,7 +201,7 @@ public partial class TabPlayerView : TheoryView
         ImportStatus.Visibility = Visibility.Collapsed;
     }
 
-    private static Score ParseTab(string path, CancellationToken token)
+    internal static Score ParseTab(string path, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         Score score;

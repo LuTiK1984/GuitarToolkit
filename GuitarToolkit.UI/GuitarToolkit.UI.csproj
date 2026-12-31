@@ -13,6 +13,7 @@
     <ProjectReference Include="..\GuitarToolkit.Core\GuitarToolkit.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="AlphaTab.Windows" Version="1.8.2" />
   </ItemGroup>
 </Project>

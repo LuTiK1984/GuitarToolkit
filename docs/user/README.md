@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This section contains documentation for GuitarToolkit users.
+This section contains documentation for Guitar-Toolkit users.
 
 ## Install and launch
 
@@ -27,7 +27,7 @@ This section contains documentation for GuitarToolkit users.
 
 [English version](#user-documentation)
 
-Этот раздел содержит документацию для пользователей GuitarToolkit.
+Этот раздел содержит документацию для пользователей Guitar-Toolkit.
 
 ## Установка и запуск
 

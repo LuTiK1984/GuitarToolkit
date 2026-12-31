@@ -2,9 +2,9 @@
 
 [Русская версия](#ru)
 
-This document describes the first ONNX-ready skeleton for the GuitarToolkit Inspiration Engine.
+This document describes the first ONNX-ready skeleton for the Guitar-Toolkit Inspiration Engine.
 
-The goal is intentionally narrow: the model suggests symbolic musical material, and GuitarToolkit turns that material into playable or visible app data using the existing music-theory and synthesis code.
+The goal is intentionally narrow: the model suggests symbolic musical material, and Guitar-Toolkit turns that material into playable or visible app data using the existing music-theory and synthesis code.
 
 The first target model is:
 
@@ -25,7 +25,7 @@ Important types:
 - `ProgressionModelInput` - normalized symbolic input sent to the model adapter.
 - `ProgressionModelOutput` - model probabilities for the next token.
 - `GeneratedProgression` - validated result returned to the UI.
-- `ProgressionInspirationService` - orchestration layer that samples tokens and maps them to GuitarToolkit chords.
+- `ProgressionInspirationService` - orchestration layer that samples tokens and maps them to Guitar-Toolkit chords.
 - `OnnxProgressionModel` - ONNX Runtime adapter for an installed local model file.
 - `DemoProgressionNextTokenModel` - deterministic fallback used while no trained model is installed.
 
@@ -41,7 +41,7 @@ Then the app maps those tokens through:
 ProgressionBuilder -> ChordLibrary -> ChordPlayer -> IAudioPlayback
 ```
 
-That means the model can stay small, symbolic, and safe. GuitarToolkit remains responsible for rendering chords, playback, tabs, fretboard views, and later note-generation tools.
+That means the model can stay small, symbolic, and safe. Guitar-Toolkit remains responsible for rendering chords, playback, tabs, fretboard views, and later note-generation tools.
 
 ## Runtime model files
 
@@ -143,7 +143,7 @@ The model must not directly produce sound, file paths, commands, or UI markup. I
 
 The app must reject or remap unknown tokens before they reach playback. The current skeleton maps unsupported roman numerals to a safe diatonic fallback.
 
-For melody generation, use the same rule: model returns symbolic notes, octaves, durations, and phrase tokens, and GuitarToolkit plays or displays them through internal engines.
+For melody generation, use the same rule: model returns symbolic notes, octaves, durations, and phrase tokens, and Guitar-Toolkit plays or displays them through internal engines.
 
 ---
 
@@ -153,9 +153,9 @@ For melody generation, use the same rule: model returns symbolic notes, octaves,
 
 [English version](#inspiration-engine-model)
 
-Этот документ описывает первый ONNX-ready скелет для Inspiration Engine в GuitarToolkit.
+Этот документ описывает первый ONNX-ready скелет для Inspiration Engine в Guitar-Toolkit.
 
-Цель специально узкая: модель предлагает символический музыкальный материал, а GuitarToolkit превращает его в звучание и отображение уже существующими средствами программы.
+Цель специально узкая: модель предлагает символический музыкальный материал, а Guitar-Toolkit превращает его в звучание и отображение уже существующими средствами программы.
 
 Первая целевая модель:
 
@@ -176,7 +176,7 @@ ProgressionNextTokenModel.onnx
 - `ProgressionModelInput` - нормализованный символический вход для адаптера модели.
 - `ProgressionModelOutput` - вероятности следующего токена.
 - `GeneratedProgression` - проверенный результат для UI.
-- `ProgressionInspirationService` - слой, который сэмплирует токены и мапит их на аккорды GuitarToolkit.
+- `ProgressionInspirationService` - слой, который сэмплирует токены и мапит их на аккорды Guitar-Toolkit.
 - `OnnxProgressionModel` - ONNX Runtime адаптер для установленной или bundled-модели прогрессий.
 - `DemoProgressionNextTokenModel` - fallback, если ONNX-модель недоступна или не загрузилась.
 
@@ -192,7 +192,7 @@ i, VI, VII, iv, V
 ProgressionBuilder -> ChordLibrary -> ChordPlayer -> IAudioPlayback
 ```
 
-То есть модель остается маленькой, символической и безопасной. GuitarToolkit отвечает за аккорды, проигрывание, табы, гриф и будущие инструменты генерации нот.
+То есть модель остается маленькой, символической и безопасной. Guitar-Toolkit отвечает за аккорды, проигрывание, табы, гриф и будущие инструменты генерации нот.
 
 ## Где лежат runtime-модели
 
@@ -285,4 +285,4 @@ Temperature и top-k лучше применять на стороне C#.
 
 Приложение должно отклонять или безопасно мапить неизвестные токены до проигрывания. Текущий скелет мапит неподдержанные римские ступени на безопасный диатонический fallback.
 
-Для генерации мелодий правило такое же: модель возвращает символические ноты, октавы, длительности и фразовые токены, а GuitarToolkit проигрывает и отображает их внутренними движками.
+Для генерации мелодий правило такое же: модель возвращает символические ноты, октавы, длительности и фразовые токены, а Guitar-Toolkit проигрывает и отображает их внутренними движками.

@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This guide describes how to keep the GitHub Releases page clean and useful for GuitarToolkit users.
+This guide describes how to keep the GitHub Releases page clean and useful for Guitar-Toolkit users.
 
 For many users, the Releases page is the real download page. It should be simple, clear, and trustworthy.
 
@@ -11,8 +11,8 @@ For many users, the Releases page is the real download page. It should be simple
 Every public release should include:
 
 ```text
-GuitarToolkit_DESKTOP_v.<version>.zip
-GuitarToolkit_VST3_v.<version>.zip
+Guitar-Toolkit_DESKTOP_v.<version>.zip
+Guitar-Toolkit_VST3_v.<version>.zip
 ```
 
 Do not rely only on GitHub's automatic source archives.
@@ -33,13 +33,13 @@ Avoid vague names such as `release.zip`, `plugin.zip`, `build.zip`, `final.zip`,
 Recommended format:
 
 ```text
-GuitarToolkit v1.6.0
+Guitar-Toolkit v1.6.0
 ```
 
 For pre-releases:
 
 ```text
-GuitarToolkit v1.6.0-beta.1
+Guitar-Toolkit v1.6.0-beta.1
 ```
 
 ## Release description structure
@@ -47,7 +47,7 @@ GuitarToolkit v1.6.0-beta.1
 Recommended structure:
 
 ```md
-# GuitarToolkit v<version>
+# Guitar-Toolkit v<version>
 
 ## Highlights
 
@@ -55,8 +55,8 @@ Recommended structure:
 
 ## Downloads
 
-- `GuitarToolkit_DESKTOP_v.<version>.zip` - standalone Windows desktop app.
-- `GuitarToolkit_VST3_v.<version>.zip` - VST3 plugin package for DAW hosts.
+- `Guitar-Toolkit_DESKTOP_v.<version>.zip` - standalone Windows desktop app.
+- `Guitar-Toolkit_VST3_v.<version>.zip` - VST3 plugin package for DAW hosts.
 
 ## Installation notes
 
@@ -81,9 +81,9 @@ Do not copy only the `.vst3` file. The plugin needs its DLL dependencies and the
 
 ## Links
 
-- Quick Start: https://github.com/LuTiK1984/GuitarToolkit/blob/master/docs/user/QUICK_START.md
-- Discussions: https://github.com/LuTiK1984/GuitarToolkit/discussions
-- Supported DAWs: https://github.com/LuTiK1984/GuitarToolkit/blob/master/docs/user/SUPPORTED_DAWS.md
+- Quick Start: https://github.com/SaLiePi/Guitar-Toolkit/blob/master/docs/user/QUICK_START.md
+- Discussions: https://github.com/SaLiePi/Guitar-Toolkit/discussions
+- Supported DAWs: https://github.com/SaLiePi/Guitar-Toolkit/blob/master/docs/user/SUPPORTED_DAWS.md
 ```
 
 ## Latest release checklist
@@ -116,7 +116,7 @@ Do not delete old releases without a reason. Instead:
 
 [English version](#github-releases-page-guide)
 
-Этот документ описывает, как держать страницу GitHub Releases чистой и полезной для пользователей GuitarToolkit.
+Этот документ описывает, как держать страницу GitHub Releases чистой и полезной для пользователей Guitar-Toolkit.
 
 Для многих пользователей Releases — фактическая страница загрузки. Она должна быть простой, понятной и вызывающей доверие.
 
@@ -125,8 +125,8 @@ Do not delete old releases without a reason. Instead:
 Каждый публичный релиз должен включать:
 
 ```text
-GuitarToolkit_DESKTOP_v.<version>.zip
-GuitarToolkit_VST3_v.<version>.zip
+Guitar-Toolkit_DESKTOP_v.<version>.zip
+Guitar-Toolkit_VST3_v.<version>.zip
 ```
 
 Не полагайтесь только на source archives, которые GitHub создаёт автоматически.
@@ -143,7 +143,7 @@ GuitarToolkit_VST3_v.1.6.0.zip
 ## Название релиза
 
 ```text
-GuitarToolkit v1.6.0
+Guitar-Toolkit v1.6.0
 ```
 
 ## Описание релиза
@@ -153,7 +153,7 @@ GuitarToolkit v1.6.0
 Главное предупреждение для VST3:
 
 ```text
-Copy the whole GuitarToolkit plugin folder. Do not copy only the .vst3 file.
+Copy the whole Guitar-Toolkit plugin folder. Do not copy only the .vst3 file.
 ```
 
 ## Чеклист latest release

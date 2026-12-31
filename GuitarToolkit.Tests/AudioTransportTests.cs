@@ -44,6 +44,16 @@ public class AudioTransportTests
     }
 
     [Fact]
+    public void StreamKeepsFractionWhenHostReturnsToSourceRate()
+    {
+        IPlaybackStream stream = new SampleSequence([0, 1, 0, -1], 48000);
+        float[] sample = new float[1];
+        stream.Render(sample, 96000, 0);
+        stream.Render(sample, 48000, 1);
+        Assert.Equal(.5f, sample[0], 5);
+    }
+
+    [Fact]
     public void InterpolationUsesNextLoopAndFinishesWhenLoopIsReleased()
     {
         var sequence = new SampleSequence([0, 1, 0, -1], 48000) { Loop = true };

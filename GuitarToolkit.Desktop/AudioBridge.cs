@@ -35,7 +35,8 @@ public sealed class AudioBridge : IAudioPlayback, IDisposable
     }
 
     public void PlaySamples(float[] samples) => PlaySequence(new SampleSequence(samples, SampleRate));
-    public void PlaySequence(SampleSequence sequence)
+    public void PlaySequence(SampleSequence sequence) => PlayStream(sequence);
+    public void PlayStream(IPlaybackStream sequence)
     {
         if (OutputAvailable && _stream != null) _stream.Current = sequence;
     }
@@ -116,11 +117,11 @@ public sealed class AudioBridge : IAudioPlayback, IDisposable
 
     private sealed class OutputStream(MetronomeEngine metronome) : ISampleProvider
     {
-        private SampleSequence? current;
+        private IPlaybackStream? current;
         private long submitted;
         private long lastRead = Environment.TickCount64;
         public bool Alive => Environment.TickCount64 - Volatile.Read(ref lastRead) < 4000;
-        public SampleSequence? Current
+        public IPlaybackStream? Current
         {
             get => Volatile.Read(ref current);
             set => Volatile.Write(ref current, value);
@@ -132,7 +133,7 @@ public sealed class AudioBridge : IAudioPlayback, IDisposable
             Volatile.Write(ref lastRead, Environment.TickCount64);
             var span = buffer.AsSpan(offset, count);
             var sequence = Current;
-            int n = sequence?.Read(span, submitted) ?? 0;
+            int n = sequence?.Render(span, WaveFormat.SampleRate, frame: submitted) ?? 0;
             span[n..].Clear();
             submitted += count;
             if (sequence is { Finished: true })

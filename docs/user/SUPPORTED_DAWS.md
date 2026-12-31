@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-The project maintainer tested [GuitarToolkit 2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) in FL Studio and REAPER on Windows, including live input from a physical audio interface.
+The project maintainer tested [Guitar-Toolkit 2.0.0](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.0) in FL Studio and REAPER on Windows, including live input from a physical audio interface.
 
 ## Current Status
 
@@ -19,7 +19,7 @@ The project maintainer tested [GuitarToolkit 2.0.0](https://github.com/LuTiK1984
 1. Close the DAW before replacing plugin files.
 2. Install the full `GuitarToolkit` VST3 folder, not only the bridge `.vst3`.
 3. Re-scan plugins.
-4. Add GuitarToolkit to an audio track.
+4. Add Guitar-Toolkit to an audio track.
 5. Assign or change the recording input after the plugin is loaded.
 6. Check tuner input, metronome output, and chord/scale playback.
 7. Open the Tabs page and verify editor stability if the DAW can host the UI.
@@ -38,7 +38,7 @@ Logs are written to:
 
 [English version](#supported-daws)
 
-Автор проекта проверил [GuitarToolkit 2.0.0](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.0) в FL Studio и REAPER под Windows, в том числе с инструментом, подключённым к аудиоинтерфейсу.
+Автор проекта проверил [Guitar-Toolkit 2.0.0](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.0) в FL Studio и REAPER под Windows, в том числе с инструментом, подключённым к аудиоинтерфейсу.
 
 ## Текущий статус
 
@@ -55,7 +55,7 @@ Logs are written to:
 1. Закрыть DAW перед заменой файлов плагина.
 2. Установить полный каталог VST3 `GuitarToolkit`, а не только bridge `.vst3`.
 3. Пересканировать плагины.
-4. Добавить GuitarToolkit на audio track.
+4. Добавить Guitar-Toolkit на audio track.
 5. Назначить или изменить вход записи после загрузки плагина.
 6. Проверить вход тюнера, звук метронома и воспроизведение аккордов/гамм.
 7. Открыть вкладку Tabs и проверить стабильность editor, если DAW корректно хостит UI.

@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This document describes the recommended branch workflow and GitHub branch protection settings for GuitarToolkit.
+This document describes the recommended branch workflow and GitHub branch protection settings for Guitar-Toolkit.
 
 ## Goals
 
@@ -176,7 +176,7 @@ Do not merge if:
 
 [English version](#branching-and-protection)
 
-Этот документ описывает рекомендуемый workflow веток и настройки GitHub Branch Protection для GuitarToolkit.
+Этот документ описывает рекомендуемый workflow веток и настройки GitHub Branch Protection для Guitar-Toolkit.
 
 ## Цели
 

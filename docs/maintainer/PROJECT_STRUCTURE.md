@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This document defines the intended repository layout for GuitarToolkit.
+This document defines the intended repository layout for Guitar-Toolkit.
 
 ## Root directory
 
@@ -151,7 +151,7 @@ When cleaning the repository:
 
 [English version](#project-structure)
 
-Этот документ описывает целевую структуру репозитория GuitarToolkit.
+Этот документ описывает целевую структуру репозитория Guitar-Toolkit.
 
 ## Корень репозитория
 

@@ -20,7 +20,7 @@ function Invoke-TestSetup([string]$Mode, [switch]$Reject) {
         '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES','/LANG=en',"/TYPE=$Mode","/LOG=""$log"""
     )
     if ($Reject) {
-        if ($process.ExitCode -eq 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'A newer GuitarToolkit version' -Quiet)) {
+        if ($process.ExitCode -eq 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'A newer Guitar-Toolkit version' -Quiet)) {
             throw 'The installer did not reject a newer component.'
         }
     } elseif ($process.ExitCode -ne 0) {

@@ -53,6 +53,8 @@ public partial class ToolkitHostView : UserControl
             ActiveHarmony?.SetFocus(HarmonyFocus.IsChecked == true);
         };
         SettingsTab.Initialize(_settings);
+        JamTab.Initialize(this, audioHost, _settings);
+        JamTab.IsVisibleChanged += HarmonyVisibility;
         AboutTab.Audio = audioHost;
         SettingsTab.ThemeChanged += SettingsTab_ThemeChanged;
 
@@ -106,18 +108,28 @@ public partial class ToolkitHostView : UserControl
         ShowComposer(0);
     }
 
+    internal Core.Models.ComposerScore CurrentSketch => ProgressionTab.Session.Score;
+
+    internal void OpenJam(string? file = null, int skip = 0)
+    {
+        ToolkitTabs.SelectedItem = JamPage;
+        if (file == null) JamTab.FromSketch();
+        else JamTab.LoadFile(file, Core.Jam.JamSource.Tab, skip);
+    }
+
     internal void ShowComposer(int page) => ToolkitTabs.SelectedIndex = 5 + page;
 
     private void HarmonyVisibility(object sender, DependencyPropertyChangedEventArgs e)
     {
-        HarmonyTools.Visibility = ChordTab.IsVisible || FretboardTab.IsVisible || CircleTab.IsVisible || IntervalTab.IsVisible || ActiveTheory is ComposerView or TabPlayerView ? Visibility.Visible : Visibility.Collapsed;
+        HarmonyTools.Visibility = ChordTab.IsVisible || FretboardTab.IsVisible || CircleTab.IsVisible || IntervalTab.IsVisible || ActiveTheory is ComposerView or TabPlayerView or JamView ? Visibility.Visible : Visibility.Collapsed;
         if (!(bool)e.NewValue) return;
-        bool tabs = sender is TabPlayerView;
+        bool tabs = sender is TabPlayerView or JamView;
         bool composer = sender is ComposerView || tabs;
         Library.Visibility = tabs ? Visibility.Collapsed : Visibility.Visible;
         ComposerTools.Visibility = composer ? Visibility.Visible : Visibility.Collapsed;
         OtherButton.Visibility = composer ? Visibility.Collapsed : Visibility.Visible;
         HarmonyFocus.IsChecked = false;
+        if (sender is JamView jam) { jam.Header(ComposerTools); return; }
         if (sender is TabPlayerView sheet) { sheet.Header(ComposerTools); return; }
         if (sender is ComposerView studio) { studio.Header(ComposerTools); return; }
         var other = Partner(sender);
@@ -201,7 +213,7 @@ public partial class ToolkitHostView : UserControl
         if (ActiveTheory?.HandleShortcut(e) == true || ActiveHarmony?.HandleShortcut(e) == true) return;
         if (e.Key == Key.Space && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.ButtonBase or ComboBox))
         {
-            if (ActiveTheory is TabPlayerView) return;
+            if (ActiveTheory is TabPlayerView or JamView) return;
             if (!e.IsRepeat) MetronomeTab.ToggleStartStop();
             e.Handled = true;
         }

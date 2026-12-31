@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-Use this checklist before publishing a GuitarToolkit release. For the full step-by-step flow, see [Release Process](RELEASE_PROCESS.md).
+Use this checklist before publishing a Guitar-Toolkit release. For the full step-by-step flow, see [Release Process](RELEASE_PROCESS.md).
 
 ## 1. Version
 
@@ -43,7 +43,8 @@ Expected:
 
 ## 3. Manual Desktop Check
 
-- Launch `GuitarToolkit.Desktop.exe`.
+- Launch `Guitar-Toolkit.exe`.
+- Run `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. In the DAW, check the new name, an existing project, the Jam mixer, a loop and silence after leaving Jam.
 - Confirm the application icon appears in the window and taskbar.
 - Start without an output. Reconnect the default output and check playback. Disconnect the selected USB input and reconnect it at a different index. Verify that an unrelated microphone is never selected automatically.
 - Check tuner input.
@@ -59,7 +60,7 @@ Expected:
 - Close the DAW.
 - Deploy the plugin or copy release files to the VST3 folder.
 - Open the DAW and rescan plugins.
-- Add GuitarToolkit to an audio track.
+- Add Guitar-Toolkit to an audio track.
 - Assign or change the recording input after the plugin is loaded.
 - Run the [audio probe](../maintainer/ROADMAP.md#audio-probe) and compare the results with the last build.
 - On Windows with an audio output, run `dotnet $probe --tabs` after building the probe above. Expect zero seeks, rewinds, stops and renders during resize. Repeat in Practice with a loop, pause and check the cursor after reflow.
@@ -74,9 +75,9 @@ For a stable release, also test the [offline installer](RELEASE_PROCESS.md#5-bui
 
 - Create a draft release.
 - Upload:
-  - `GuitarToolkit_VST3_v.<version>.zip`
-  - `GuitarToolkit_DESKTOP_v.<version>.zip`
-  - `GuitarToolkit_ML_TRAINER_v.<version>.zip`
+  - `Guitar-Toolkit_VST3_v.<version>.zip`
+  - `Guitar-Toolkit_DESKTOP_v.<version>.zip`
+  - `Guitar-Toolkit_ML_TRAINER_v.<version>.zip`
   - `SHA256SUMS.txt`
   - per-asset `.sha256` files
 - Paste release notes from `CHANGELOG.md` or the template in `docs/releases/RELEASE_PROCESS.md`.
@@ -99,7 +100,7 @@ For a stable release, also test the [offline installer](RELEASE_PROCESS.md#5-bui
 
 [English version](#release-checklist)
 
-Используйте этот чеклист перед публикацией релиза GuitarToolkit. Полный пошаговый процесс описан в [Release Process](RELEASE_PROCESS.md).
+Используйте этот чеклист перед публикацией релиза Guitar-Toolkit. Полный пошаговый процесс описан в [Release Process](RELEASE_PROCESS.md).
 
 ## 1. Версия
 
@@ -135,7 +136,8 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Rele
 
 ## 3. Ручная проверка Desktop
 
-- Запустить `GuitarToolkit.Desktop.exe`.
+- Запустить `Guitar-Toolkit.exe`.
+- Выполнить `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. В DAW проверить новое имя, старый проект, микшер джема, петлю и тишину после ухода с вкладки.
 - Проверить иконку приложения в окне и на taskbar.
 - Запустить без выхода. Вернуть системный выход и проверить звук. Отключить выбранный USB-вход, вернуть его с другим индексом. Проверить, что чужой микрофон не включился.
 - Проверить вход тюнера.
@@ -150,7 +152,7 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Rele
 - Закрыть DAW.
 - Задеплоить плагин или скопировать релизные файлы в VST3-каталог.
 - Открыть DAW и пересканировать плагины.
-- Добавить GuitarToolkit на audio track.
+- Добавить Guitar-Toolkit на audio track.
 - Назначить или изменить вход записи после загрузки плагина.
 - Сравнить результаты [аудиотеста](../maintainer/ROADMAP.md#audio-probe) с предыдущей сборкой.
 - На Windows с аудиовыходом после сборки стенда выполнить `dotnet $probe --tabs`. При изменении размера окна ожидаем нули в seeks, rewinds, stops и renders. Повторить в «Практике» с петлёй. На паузе проверить курсор после переразметки.
@@ -165,8 +167,8 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Rele
 
 - Создать draft release.
 - Загрузить:
-  - `GuitarToolkit_VST3_v.<version>.zip`;
-  - `GuitarToolkit_DESKTOP_v.<version>.zip`.
+  - `Guitar-Toolkit_VST3_v.<version>.zip`;
+  - `Guitar-Toolkit_DESKTOP_v.<version>.zip`.
 - Вставить release notes из `CHANGELOG.md` или шаблон из `docs/releases/RELEASE_PROCESS.md`.
 - Проверить имена assets и описание.
 - Опубликовать release.

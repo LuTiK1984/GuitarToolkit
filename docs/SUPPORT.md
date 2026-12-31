@@ -11,7 +11,7 @@ Use this page to choose the right place for your question, report, or idea.
 | Installation help, setup questions, build questions, or general usage help | GitHub Discussions -> Q&A |
 | VST3 behavior in FL Studio, Reaper, Cubase, Ableton Live, or another DAW | GitHub Discussions -> DAW Compatibility |
 | Feature ideas, workflow improvements, or module suggestions | GitHub Discussions -> Ideas |
-| Screenshots, demos, setups, or examples of using GuitarToolkit | GitHub Discussions -> Show and Tell |
+| Screenshots, demos, setups, or examples of using Guitar-Toolkit | GitHub Discussions -> Show and Tell |
 | Reproducible bugs with clear steps | GitHub Issues -> Bug report |
 | Security-sensitive reports | Follow `SECURITY.md` |
 
@@ -29,7 +29,7 @@ Please check:
 
 When asking about VST3 or DAW behavior, include:
 
-- GuitarToolkit version;
+- Guitar-Toolkit version;
 - DAW name and version;
 - Windows version;
 - audio interface or input device;
@@ -40,7 +40,7 @@ When asking about VST3 or DAW behavior, include:
 
 ## Scope
 
-GuitarToolkit is a small open-source project. Support is best-effort and focused on clear, reproducible reports and practical musician workflows.
+Guitar-Toolkit is a small open-source project. Support is best-effort and focused on clear, reproducible reports and practical musician workflows.
 
 ---
 
@@ -59,7 +59,7 @@ GuitarToolkit is a small open-source project. Support is best-effort and focused
 | Помощь с установкой, настройкой, сборкой или использованием | GitHub Discussions -> Q&A |
 | Поведение VST3 в FL Studio, Reaper, Cubase, Ableton Live или другой DAW | GitHub Discussions -> DAW Compatibility |
 | Идеи функций, улучшения workflow или предложения модулей | GitHub Discussions -> Ideas |
-| Скриншоты, демо, сетапы или примеры использования GuitarToolkit | GitHub Discussions -> Show and Tell |
+| Скриншоты, демо, сетапы или примеры использования Guitar-Toolkit | GitHub Discussions -> Show and Tell |
 | Воспроизводимые баги с понятными шагами | GitHub Issues -> Bug report |
 | Чувствительные отчёты по безопасности | Следуйте `SECURITY.md` |
 
@@ -77,7 +77,7 @@ GuitarToolkit is a small open-source project. Support is best-effort and focused
 
 Если вопрос связан с VST3 или DAW, укажите:
 
-- версию GuitarToolkit;
+- версию Guitar-Toolkit;
 - название и версию DAW;
 - версию Windows;
 - аудиоинтерфейс или входное устройство;
@@ -88,4 +88,4 @@ GuitarToolkit is a small open-source project. Support is best-effort and focused
 
 ## Границы поддержки
 
-GuitarToolkit — небольшой open-source проект. Поддержка оказывается по возможности и ориентирована на понятные воспроизводимые отчёты и практичные сценарии для музыкантов.
+Guitar-Toolkit — небольшой open-source проект. Поддержка оказывается по возможности и ориентирована на понятные воспроизводимые отчёты и практичные сценарии для музыкантов.

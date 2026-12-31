@@ -1,8 +1,14 @@
 namespace GuitarToolkit.Core.DSP;
 
+public interface IPlaybackStream
+{
+    bool Finished { get; }
+    int Render(Span<float> output, int rate, long frame);
+}
+
 // One producer (the audio callback), one observer (the editor). The sequence
 // is replaced as a unit when the user stops playback or chooses another note.
-public sealed class SampleSequence(float[] samples, int sampleRate)
+public sealed class SampleSequence(float[] samples, int sampleRate) : IPlaybackStream
 {
     public SampleSequence(float[] samples) : this(samples, 0) { }
 
@@ -27,11 +33,13 @@ public sealed class SampleSequence(float[] samples, int sampleRate)
 
     // Host progress is always measured in source frames. Carry the remainder
     // through block boundaries so changing buffer size never changes pitch.
-    public int ReadAtRate(Span<float> output, int rate)
+    public int ReadAtRate(Span<float> output, int rate) => Render(output, rate, 0);
+
+    public int Render(Span<float> output, int rate, long frame)
     {
         if (Finished || rate <= 0) return 0;
         BindRate(rate);
-        if (SampleRate == rate && fraction == 0) return Read(output);
+        if (SampleRate == rate && fraction == 0) return Read(output, frame);
         if (previousRate != rate)
         {
             if (previousRate > 0) fraction = (int)((long)fraction * rate / previousRate);
@@ -39,7 +47,7 @@ public sealed class SampleSequence(float[] samples, int sampleRate)
         }
         int written = 0;
         long total = rendered;
-        if (start < 0) Volatile.Write(ref start, 0);
+        if (start < 0) Volatile.Write(ref start, frame);
         float unit = 1f / rate;
         while (written < output.Length && !Finished)
         {

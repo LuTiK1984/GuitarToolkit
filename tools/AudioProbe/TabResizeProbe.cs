@@ -84,7 +84,7 @@ internal static class TabResizeProbe
         return ok ? 0 : 1;
     }
 
-    private static void Pump(int milliseconds)
+    internal static void Pump(int milliseconds)
     {
         var clock = Stopwatch.StartNew();
         while (clock.ElapsedMilliseconds < milliseconds)
@@ -94,7 +94,7 @@ internal static class TabResizeProbe
         }
     }
 
-    private static void Click(DependencyObject root, string name)
+    internal static void Click(DependencyObject root, string name)
     {
         static IEnumerable<Button> Buttons(DependencyObject element)
         {

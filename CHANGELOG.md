@@ -1,8 +1,13 @@
 # Changelog
 
-All notable changes to GuitarToolkit are documented here.
+All notable changes to Guitar-Toolkit are documented here.
 
 ## [Unreleased]
+
+- Added Jam with ten backing styles, editable chord sections, loops, a mixer, a practice coach and saved presets. Start from a progression, a local score or an audio file.
+- Added chord-by-chord mode suggestions, characteristic scale degrees and playable resolutions on the fretboard.
+- Shared the instrument bank across Jam, chord and note playback. Added a WPF and audio smoke check for Jam.
+- Updated the product name to Guitar-Toolkit and moved links to [SaLiePi/Guitar-Toolkit](https://github.com/SaLiePi/Guitar-Toolkit). The packaged desktop launcher is now `Guitar-Toolkit.exe`. Existing profiles and plug-in IDs stay in place.
 
 ## [2.0.1] - 2026-12-31
 
@@ -47,7 +52,7 @@ The beta entry below describes the rest of the changes since 1.8.1.
 
 ## [2.0.0-beta.1] - 2026-12-30
 
-First public beta of GuitarToolkit 2.0 for Windows x64. The preceding stable release was [1.8.1](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v1.8.1).
+First public beta of Guitar-Toolkit 2.0 for Windows x64. The preceding stable release was [1.8.1](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v1.8.1).
 
 ### Practice
 
@@ -372,7 +377,7 @@ First public beta of GuitarToolkit 2.0 for Windows x64. The preceding stable rel
 
 ### Added
 
-- Initial GuitarToolkit release.
+- Initial Guitar-Toolkit release.
 - VST3 plugin via AudioPlugSharp.
 - Standalone WPF desktop application via NAudio.
 - Shared WPF UI library.

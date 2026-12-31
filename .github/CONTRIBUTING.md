@@ -1,8 +1,8 @@
-# Contributing to GuitarToolkit
+# Contributing to Guitar-Toolkit
 
 [Русская версия](#ru)
 
-Thanks for helping improve GuitarToolkit. This project is a Windows guitar toolkit shipped as both a standalone WPF app and a VST3 plugin, so stability, focused changes, and clear reproduction steps matter a lot.
+Thanks for helping improve Guitar-Toolkit. This project is a Windows guitar toolkit shipped as both a standalone WPF app and a VST3 plugin, so stability, focused changes, and clear reproduction steps matter a lot.
 
 ## Project Layout
 
@@ -44,7 +44,7 @@ For VST-related changes, build and test as `x64`.
 
 ## Dependency Updates
 
-Dependency updates are reviewed with extra care because GuitarToolkit includes audio, UI, and VST3 behavior that CI cannot fully verify.
+Dependency updates are reviewed with extra care because Guitar-Toolkit includes audio, UI, and VST3 behavior that CI cannot fully verify.
 
 Use the [dependency update policy](../docs/maintainer/DEPENDENCY_POLICY.md) when reviewing Dependabot PRs or manually updating NuGet/GitHub Actions dependencies.
 
@@ -66,7 +66,7 @@ DAW hosts can be sensitive to plugin metadata, port layout, editor startup, and 
 
 Manual VST smoke test:
 
-1. Add GuitarToolkit to a track.
+1. Add Guitar-Toolkit to a track.
 2. Assign or change the recording input after the plugin is loaded.
 3. Check tuner input, metronome output, and chord/scale playback.
 4. Re-scan or restart the DAW after running `deploy-vst.bat`.
@@ -81,11 +81,11 @@ For Guitar Pro or MusicXML import issues, mention the file format and whether th
 
 <a id="ru"></a>
 
-# Участие в разработке GuitarToolkit
+# Участие в разработке Guitar-Toolkit
 
 [English version](#contributing-to-guitartoolkit)
 
-Спасибо за помощь проекту. GuitarToolkit - это Windows-инструмент для гитаристов, который выходит и как standalone WPF-приложение, и как VST3-плагин. Поэтому особенно важны стабильность, узкие по смыслу изменения и понятные шаги воспроизведения.
+Спасибо за помощь проекту. Guitar-Toolkit - это Windows-инструмент для гитаристов, который выходит и как standalone WPF-приложение, и как VST3-плагин. Поэтому особенно важны стабильность, узкие по смыслу изменения и понятные шаги воспроизведения.
 
 ## Структура проекта
 
@@ -127,7 +127,7 @@ dotnet test GuitarToolkit.sln --no-restore --configuration Debug
 
 ## Обновления зависимостей
 
-Обновления зависимостей проверяются особенно аккуратно, потому что GuitarToolkit содержит audio, UI и VST3-поведение, которое CI не может полностью проверить.
+Обновления зависимостей проверяются особенно аккуратно, потому что Guitar-Toolkit содержит audio, UI и VST3-поведение, которое CI не может полностью проверить.
 
 Используйте [политику обновления зависимостей](../docs/maintainer/DEPENDENCY_POLICY.md) при проверке Dependabot PR или ручном обновлении NuGet/GitHub Actions dependencies.
 
@@ -149,7 +149,7 @@ DAW-хосты чувствительны к метаданным плагина
 
 Минимальная ручная проверка VST:
 
-1. Добавить GuitarToolkit на дорожку.
+1. Добавить Guitar-Toolkit на дорожку.
 2. Назначить или изменить вход записи после загрузки плагина.
 3. Проверить вход тюнера, звук метронома и воспроизведение аккордов/гамм.
 4. После `deploy-vst.bat` пересканировать плагины или перезапустить DAW.

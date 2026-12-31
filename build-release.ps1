@@ -30,9 +30,9 @@ $desktopOut = "$build\bin\GuitarToolkit.Desktop\$Configuration"
 $pluginOut = "$build\bin\GuitarToolkit.Plugin\$Configuration"
 $trainerOut = "$build\bin\GuitarToolkit.MLTrainer\$Configuration"
 
-$desktopZip = Join-Path $releaseDir "GuitarToolkit_DESKTOP_v.$Version.zip"
-$pluginZip = Join-Path $releaseDir "GuitarToolkit_VST3_v.$Version.zip"
-$trainerZip = Join-Path $releaseDir "GuitarToolkit_ML_TRAINER_v.$Version.zip"
+$desktopZip = Join-Path $releaseDir "Guitar-Toolkit_DESKTOP_v.$Version.zip"
+$pluginZip = Join-Path $releaseDir "Guitar-Toolkit_VST3_v.$Version.zip"
+$trainerZip = Join-Path $releaseDir "Guitar-Toolkit_ML_TRAINER_v.$Version.zip"
 
 $releaseDocs = @(
     "README.md",
@@ -45,6 +45,7 @@ $releaseDocs = @(
     "docs\user\README.md",
     "docs\images\v2\cover.svg",
     "docs\images\v2\practice.png",
+    "docs\images\v2\jam.png",
     "docs\images\v2\circle.png",
     "docs\images\v2\tuner.png",
     "docs\images\v2\voices.png",
@@ -195,7 +196,7 @@ function Copy-ReleaseDocs {
     }
 
     # Keep user help offline. Point source-only references in the two indexes at GitHub.
-    $repo = 'https://github.com/LuTiK1984/GuitarToolkit/blob/master/'
+    $repo = 'https://github.com/SaLiePi/Guitar-Toolkit/blob/master/'
     foreach ($index in 'README.md', 'docs\README.md') {
         $file = Join-Path $Destination $index
         $text = [IO.File]::ReadAllText($file)
@@ -207,7 +208,7 @@ function Copy-ReleaseDocs {
 }
 
 function Build-Packages {
-    Write-Host "== GuitarToolkit release build v$Version =="
+    Write-Host "== Guitar-Toolkit release build v$Version =="
     Write-Host "Configuration: $Configuration"
     Write-Host
 
@@ -266,6 +267,7 @@ function Build-Packages {
     }
     Write-Host "Creating desktop archive..."
     Copy-WindowsPayload -Source $desktopOut -Destination $desktopPackage
+    Rename-Item -LiteralPath (Join-Path $desktopPackage "GuitarToolkit.Desktop.exe") -NewName "Guitar-Toolkit.exe"
     Copy-ReleaseDocs -Destination $desktopPackage
     Sign-ReleaseDirectory -Path $desktopPackage
     Compress-Archive -Path (Join-Path $desktopPackage "*") -DestinationPath $desktopZip -Force
@@ -309,7 +311,7 @@ function Build-Packages {
     $packages = @(Get-Item $desktopZip, $pluginZip, $trainerZip)
     if ($InnoCompiler) {
         & "$root\tools\installer\Build-Installer.ps1" -Compiler $InnoCompiler -Runtime $DesktopRuntime -Version $Version -Stage $stage
-        $setup = Join-Path $releaseDir "GuitarToolkit-Setup-$Version-x64.exe"
+        $setup = Join-Path $releaseDir "Guitar-Toolkit-Setup-$Version-x64.exe"
         if ($CertificateThumbprint) { Sign-ReleaseFile -Path $setup -SignTool (Find-SignTool) }
         $packages += Get-Item -LiteralPath $setup
     }

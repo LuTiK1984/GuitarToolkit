@@ -5,12 +5,12 @@
 #endif
 
 [Setup]
-AppName=GuitarToolkit
+AppName=Guitar-Toolkit
 AppVersion={#ProductVersion}
-AppPublisher=LuTiK1984
-AppPublisherURL=https://github.com/LuTiK1984/GuitarToolkit
-AppSupportURL=https://github.com/LuTiK1984/GuitarToolkit/issues
-AppUpdatesURL=https://github.com/LuTiK1984/GuitarToolkit/releases
+AppPublisher=SaLiePi
+AppPublisherURL=https://github.com/SaLiePi/Guitar-Toolkit
+AppSupportURL=https://github.com/SaLiePi/Guitar-Toolkit/issues
+AppUpdatesURL=https://github.com/SaLiePi/Guitar-Toolkit/releases
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -39,10 +39,10 @@ OutputDir={#Output}
 #ifdef TestRoot
 OutputBaseFilename=GuitarToolkit-InstallerTest
 #else
-OutputBaseFilename=GuitarToolkit-Setup-{#ProductVersion}-x64
+OutputBaseFilename=Guitar-Toolkit-Setup-{#ProductVersion}-x64
 #endif
 VersionInfoVersion={#ProductVersion}
-VersionInfoDescription=GuitarToolkit Desktop + VST3
+VersionInfoDescription=Guitar-Toolkit Desktop + VST3
 CloseApplications=yes
 RestartApplications=no
 ShowLanguageDialog=auto
@@ -60,18 +60,18 @@ ru.Plugin=Только плагин VST3
 en.Plugin=VST3 only
 ru.Custom=Выборочная установка
 en.Custom=Custom installation
-ru.Desktop=GuitarToolkit Desktop — для занятий без DAW
-en.Desktop=GuitarToolkit Desktop — standalone app
-ru.VST=GuitarToolkit VST3 — для работы в DAW
-en.VST=GuitarToolkit VST3 — plugin for a DAW
+ru.Desktop=Guitar-Toolkit Desktop — для занятий без DAW
+en.Desktop=Guitar-Toolkit Desktop — standalone app
+ru.VST=Guitar-Toolkit VST3 — для работы в DAW
+en.VST=Guitar-Toolkit VST3 — plugin for a DAW
 ru.Hint=Выберите программу для самостоятельных занятий, плагин VST3 или оба компонента.%n%nЗакройте программу и DAW. Чтобы обновить оба компонента, оставьте обе галочки.%n%nПри необходимости мастер установит .NET 10 Desktop Runtime x64. Подключение к интернету не требуется.
-en.Hint=Choose the standalone app, the VST3 plugin or both.%n%nClose GuitarToolkit and your DAW. Keep both components selected to update both.%n%nSetup includes .NET 10 Desktop Runtime x64 and installs it if needed. No internet connection is required.
+en.Hint=Choose the standalone app, the VST3 plugin or both.%n%nClose Guitar-Toolkit and your DAW. Keep both components selected to update both.%n%nSetup includes .NET 10 Desktop Runtime x64 and installs it if needed. No internet connection is required.
 ru.Keep=Останется без обновления
 en.Keep=Will stay at its current version
-ru.Newer=Уже установлена более новая версия GuitarToolkit. Выберите установщик той же или более новой версии.
-en.Newer=A newer GuitarToolkit version is installed. Use a matching or newer installer.
-ru.RunApp=Запустить GuitarToolkit
-en.RunApp=Launch GuitarToolkit
+ru.Newer=Уже установлена более новая версия Guitar-Toolkit. Выберите установщик той же или более новой версии.
+en.Newer=A newer Guitar-Toolkit version is installed. Use a matching or newer installer.
+ru.RunApp=Запустить Guitar-Toolkit
+en.RunApp=Launch Guitar-Toolkit
 ru.RuntimeError=Не удалось установить .NET 10 Desktop Runtime x64. Код %1. Установите среду с сайта Microsoft и повторите попытку.
 en.RuntimeError=Could not install .NET 10 Desktop Runtime x64 (code %1). Install the runtime from Microsoft and try again.
 ru.SelectOne=Выберите хотя бы один компонент.
@@ -101,12 +101,16 @@ Source: "{#Package}\desktop\*"; DestDir: "{app}"; Components: desktop; Flags: ig
 Source: "{#Package}\vst3\*"; DestDir: "{#VstPath}"; Components: vst3; Flags: ignoreversion recursesubdirs
 
 #ifndef TestRoot
+[InstallDelete]
+Type: files; Name: "{app}\GuitarToolkit.Desktop.exe"; Components: desktop
+Type: files; Name: "{autoprograms}\GuitarToolkit.lnk"; Components: desktop
+Type: files; Name: "{autodesktop}\GuitarToolkit.lnk"; Components: desktop
 [Icons]
-Name: "{autoprograms}\GuitarToolkit"; Filename: "{app}\GuitarToolkit.Desktop.exe"; Components: desktop
-Name: "{autodesktop}\GuitarToolkit"; Filename: "{app}\GuitarToolkit.Desktop.exe"; Components: desktop; Tasks: desktopicon
+Name: "{autoprograms}\Guitar-Toolkit"; Filename: "{app}\Guitar-Toolkit.exe"; Components: desktop
+Name: "{autodesktop}\Guitar-Toolkit"; Filename: "{app}\Guitar-Toolkit.exe"; Components: desktop; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\GuitarToolkit.Desktop.exe"; Description: "{cm:RunApp}"; Components: desktop; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\Guitar-Toolkit.exe"; Description: "{cm:RunApp}"; Components: desktop; Flags: nowait postinstall skipifsilent runasoriginaluser
 #endif
 
 [Code]

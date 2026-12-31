@@ -1,8 +1,8 @@
-# GuitarToolkit Documentation
+# Guitar-Toolkit Documentation
 
 [Русская версия](#ru)
 
-This directory contains extended documentation for GuitarToolkit. The main project overview remains in the root `README.md`; this page is the full documentation index.
+This directory contains extended documentation for Guitar-Toolkit. The main project overview remains in the root `README.md`; this page is the full documentation index.
 
 ## User documentation
 
@@ -45,8 +45,8 @@ This directory contains extended documentation for GuitarToolkit. The main proje
 
 | Directory | Purpose |
 | --- | --- |
-| [GuitarToolkit 2.0](images/v2/) | Interface and project cover. |
-| [1.8.1 archive](https://github.com/LuTiK1984/GuitarToolkit/tree/v1.8.1/docs/images) | Earlier screenshots. |
+| [Guitar-Toolkit 2.0](images/v2/) | Interface and project cover. |
+| [1.8.1 archive](https://github.com/SaLiePi/Guitar-Toolkit/tree/v1.8.1/docs/images) | Earlier screenshots. |
 
 ## Project files and community guidelines
 
@@ -65,11 +65,11 @@ This directory contains extended documentation for GuitarToolkit. The main proje
 
 <a id="ru"></a>
 
-# Документация GuitarToolkit
+# Документация Guitar-Toolkit
 
 [English version](#guitartoolkit-documentation)
 
-В этой папке находится расширенная документация GuitarToolkit. Основной обзор проекта остаётся в корневом `README.md`; эта страница служит полным индексом документации.
+В этой папке находится расширенная документация Guitar-Toolkit. Основной обзор проекта остаётся в корневом `README.md`; эта страница служит полным индексом документации.
 
 ## Пользовательская документация
 
@@ -112,8 +112,8 @@ This directory contains extended documentation for GuitarToolkit. The main proje
 
 | Папка | Назначение |
 | --- | --- |
-| [GuitarToolkit 2.0](images/v2/) | Интерфейс GuitarToolkit и обложка проекта. |
-| [Архив 1.8.1](https://github.com/LuTiK1984/GuitarToolkit/tree/v1.8.1/docs/images) | Интерфейс предыдущей версии. |
+| [Guitar-Toolkit 2.0](images/v2/) | Интерфейс Guitar-Toolkit и обложка проекта. |
+| [Архив 1.8.1](https://github.com/SaLiePi/Guitar-Toolkit/tree/v1.8.1/docs/images) | Интерфейс предыдущей версии. |
 
 ## Файлы проекта и правила участия
 

@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-GuitarToolkit is a local Windows desktop/VST3 tool. It does not provide a network service and does not intentionally process secrets, but security and crash reports are still welcome.
+Guitar-Toolkit is a local Windows desktop/VST3 tool. It does not provide a network service and does not intentionally process secrets, but security and crash reports are still welcome.
 
 ## Supported Versions
 
@@ -19,7 +19,7 @@ If the report contains sensitive details, use GitHub private vulnerability repor
 
 Please include:
 
-- GuitarToolkit version.
+- Guitar-Toolkit version.
 - Desktop or VST3 target.
 - Windows version.
 - Steps to reproduce.
@@ -35,7 +35,7 @@ The maintainer will review the report, ask for details if needed, and publish a 
 
 [English version](#security-policy)
 
-GuitarToolkit - локальный Windows-инструмент в формате desktop-приложения и VST3-плагина. Проект не предоставляет сетевой сервис и не должен обрабатывать секреты, но сообщения о проблемах безопасности и падениях всё равно важны.
+Guitar-Toolkit - локальный Windows-инструмент в формате desktop-приложения и VST3-плагина. Проект не предоставляет сетевой сервис и не должен обрабатывать секреты, но сообщения о проблемах безопасности и падениях всё равно важны.
 
 ## Поддерживаемые версии
 
@@ -52,7 +52,7 @@ GuitarToolkit - локальный Windows-инструмент в формат�
 
 Укажите:
 
-- Версию GuitarToolkit.
+- Версию Guitar-Toolkit.
 - Цель: Desktop или VST3.
 - Версию Windows.
 - Шаги воспроизведения.

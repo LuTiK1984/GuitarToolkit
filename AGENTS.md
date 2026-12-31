@@ -1,8 +1,8 @@
-# GuitarToolkit Agent Guide
+# Guitar-Toolkit Agent Guide
 
 This file is for AI/coding agents and contributors who need a quick map of the repository, project boundaries, and verification rules.
 
-GuitarToolkit is a Windows guitar toolkit shipped as both:
+Guitar-Toolkit is a Windows guitar toolkit shipped as both:
 
 - a standalone WPF desktop app;
 - a VST3 plugin for DAW hosts.
@@ -165,7 +165,7 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Version ci -Config
 
 For VST changes, also test manually in a DAW:
 
-1. Add GuitarToolkit to a track.
+1. Add Guitar-Toolkit to a track.
 2. Assign or change the recording input after the plugin is loaded.
 3. Check tuner input, metronome output, and chord/scale playback.
 4. Re-scan or restart the DAW after running `deploy-vst.bat`.

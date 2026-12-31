@@ -1,25 +1,27 @@
 <a id="guitartoolkit"></a>
 <a id="guitartoolkit-ru"></a>
 
-![GuitarToolkit · Windows x64 · Desktop + VST3](docs/images/v2/cover.svg)
+![Guitar-Toolkit · Windows x64 · Desktop + VST3](docs/images/v2/cover.svg)
 
 <p align="center">
-  <strong><a href="https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe">Скачать 2.0.1 для Windows x64</a></strong>　·　
-  <a href="https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1">Что нового</a>　·　
+  <strong><a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe">Скачать 2.0.1 для Windows x64</a></strong>　·　
+  <a href="https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1">Что нового</a>　·　
   <a href="docs/user/QUICK_START.md#ru">Быстрый старт</a>　·　
   <a href="#english">English</a>
 </p>
 
-**GuitarToolkit** помогает разучить сложный пассаж и сочинить свой. Откройте партию Guitar Pro или MusicXML, зациклите пару тактов и следите за нотами на грифе. Если понравилась гармония, перенесите её из разбора табов в «Прогрессии» и подберите свою мелодию.
+**Guitar-Toolkit** помогает разучить сложный пассаж и сочинить свой. Откройте партию Guitar Pro или MusicXML, зациклите пару тактов и следите за нотами на грифе. Если понравилась гармония, перенесите её из разбора табов в «Прогрессии» и подберите свою мелодию.
 
 Программа работает отдельно и как VST3 в DAW. Интерфейс на русском языке. Обе модели ONNX работают на вашем компьютере без подключения к сети.
 
-**В версии 2.0.1** можно менять размер окна прямо во время игры. Позиция воспроизведения сохраняется, а гриф остаётся на месте и показывает минимум 24 лада. [Все изменения →](https://github.com/LuTiK1984/GuitarToolkit/releases/tag/v2.0.1)
+**В сборке из исходников есть «Джем».** Попробуйте «После заката». На восьмом такте откройте «Разбор» и посмотрите, как соль-диез на E7 тянется в ля на Am7. Зациклите переход, уберите свою партию в микшере и сыграйте его под группу. В установщике 2.0.1 этой вкладки пока нет.
+
+**В версии 2.0.1** можно менять размер окна прямо во время игры. Позиция воспроизведения сохраняется, а гриф остаётся на месте и показывает минимум 24 лада. [Все изменения →](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.0.1)
 
 <details>
 <summary><strong>Установка и обновление</strong> · Windows 10 и 11, x64</summary>
 
-Закройте GuitarToolkit и DAW. [Скачайте установщик](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe) и выберите **Только программа**, **Только плагин VST3** или **Программа и плагин VST3**. Если используете оба компонента, обновите их вместе. После установки обновите список плагинов в DAW.
+Закройте Guitar-Toolkit и DAW. [Скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe) и выберите **Только программа**, **Только плагин VST3** или **Программа и плагин VST3**. Если используете оба компонента, обновите их вместе. После установки обновите список плагинов в DAW.
 
 Установщик включает .NET 10 Desktop Runtime x64 и работает без интернета. При первом запуске после 2.0.0 программа сохранит резервную копию профиля и перенесёт эскизы и фрагменты в отдельную библиотеку. [Где хранятся данные](docs/user/QUICK_START.md#storage-ru)
 
@@ -32,13 +34,19 @@
 
 | Пакет | Как запустить |
 | --- | --- |
-| [Desktop](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit_DESKTOP_v.2.0.1.zip) | Распакуйте архив в отдельную папку и запустите `GuitarToolkit.Desktop.exe`. |
-| [VST3](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit_VST3_v.2.0.1.zip) | Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
-| [ML Trainer](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit_ML_TRAINER_v.2.0.1.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
+| [Desktop](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit_DESKTOP_v.2.0.1.zip) | Распакуйте архив в отдельную папку и запустите `GuitarToolkit.Desktop.exe`. |
+| [VST3](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit_VST3_v.2.0.1.zip) | Распакуйте весь архив в `C:\Program Files\Common Files\VST3\GuitarToolkit\` и обновите список плагинов. |
+| [ML Trainer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit_ML_TRAINER_v.2.0.1.zip) | Для обучения своих моделей понадобится Python. Готовые модели уже входят в Desktop и VST3. |
 
-[Контрольные суммы SHA-256](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/SHA256SUMS.txt)
+[Контрольные суммы SHA-256](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/SHA256SUMS.txt)
 
 </details>
+
+## Попробуйте «Джем» в сборке 2.1
+
+![Восьмой такт «После заката». Перед Am7 подсвечены F и G♯ фригийского доминантового лада от E.](docs/images/v2/jam.png)
+
+Выберите «Удиви меня» или перенесите свои аккорды из «Прогрессий». Если хочется поиграть под знакомую песню, откройте свою запись или партитуру в меню «Виртуальная группа». [Как настроить джем](docs/user/QUICK_START.md#джем-21)
 
 ## Разучите два такта
 
@@ -72,9 +80,11 @@
 
 ## English
 
-**GuitarToolkit** is a Windows app and VST3 plugin for guitar practice and songwriting. Both use the same Russian-language interface. The [English guide](docs/user/QUICK_START.md) follows the labels on screen.
+**Guitar-Toolkit** is a Windows app and VST3 plugin for guitar practice and songwriting. Both use the same Russian-language interface. The [English guide](docs/user/QUICK_START.md) follows the labels on screen.
 
-[Download the Windows installer](https://github.com/LuTiK1984/GuitarToolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe) · [Latest stable release](https://github.com/LuTiK1984/GuitarToolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
+**Jam is available in source builds.** Open «Джем», choose a backing band and mute the part you want to play. Select a bar and press **H** to explore scales, characteristic notes and ways to land on the next chord. The 2.0.1 installer predates Jam.
+
+[Download the Windows installer](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.0.1/GuitarToolkit-Setup-2.0.1-x64.exe) · [Latest stable release](https://github.com/SaLiePi/Guitar-Toolkit/releases/latest) · [Known import issues](docs/user/KNOWN_TAB_IMPORT_ISSUES.md)
 
 On Windows 10 or 11 x64, choose Desktop, VST3 or both in the offline installer. Close your DAW before installing VST3 and rescan afterwards. Setup includes .NET 10 Desktop Runtime x64. Keep both components selected to update both. [Upgrading from 2.0.0](docs/user/QUICK_START.md#storage)
 
@@ -93,13 +103,13 @@ dotnet build GuitarToolkit.sln -c Debug -p:Platform=x64 --no-restore
 dotnet test GuitarToolkit.sln -c Debug -p:Platform=x64 --no-build
 ```
 
-[CI](https://github.com/LuTiK1984/GuitarToolkit/actions/workflows/ci.yml) · [Contributing](.github/CONTRIBUTING.md) · [Release process](docs/releases/RELEASE_PROCESS.md) · [Model training](tools/ml/GuitarToolkit.MLTrainer/README.md)
+[CI](https://github.com/SaLiePi/Guitar-Toolkit/actions/workflows/ci.yml) · [Contributing](.github/CONTRIBUTING.md) · [Release process](docs/releases/RELEASE_PROCESS.md) · [Model training](tools/ml/GuitarToolkit.MLTrainer/README.md)
 
 </details>
 
 ## Обратная связь · Feedback
 
-[Помощь](docs/SUPPORT.md#ru) · [Вопросы и идеи / Discussions](https://github.com/LuTiK1984/GuitarToolkit/discussions) · [Сообщить об ошибке / Issues](https://github.com/LuTiK1984/GuitarToolkit/issues/new/choose) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
+[Помощь](docs/SUPPORT.md#ru) · [Вопросы и идеи / Discussions](https://github.com/SaLiePi/Guitar-Toolkit/discussions) · [Сообщить об ошибке / Issues](https://github.com/SaLiePi/Guitar-Toolkit/issues/new/choose) · [Security](docs/SECURITY.md) · [Changelog](CHANGELOG.md)
 
 [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

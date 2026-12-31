@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This guide describes how to maintain GuitarToolkit as an open-source project.
+This guide describes how to maintain Guitar-Toolkit as an open-source project.
 
 ## Maintainer goals
 
@@ -109,7 +109,7 @@ Avoid marking complex audio, VST3, threading, or DAW-host issues as good first i
 For every DAW compatibility report, collect:
 
 - DAW name and version;
-- GuitarToolkit version;
+- Guitar-Toolkit version;
 - Windows version;
 - audio device/interface;
 - whether the plugin loads;
@@ -160,7 +160,7 @@ Avoid promising urgent support, accepting vague bugs without reproduction steps,
 
 [English version](#maintainer-guide)
 
-Этот документ описывает, как вести GuitarToolkit как open-source проект.
+Этот документ описывает, как вести Guitar-Toolkit как open-source проект.
 
 ## Цели мейнтейнера
 
@@ -203,7 +203,7 @@ Issues — для воспроизводимых багов, scoped features, д
 
 ## DAW compatibility reports
 
-Собирайте DAW/version, GuitarToolkit version, Windows version, audio device, plugin load/editor/input/playback/Tabs status, logs/screenshots.
+Собирайте DAW/version, Guitar-Toolkit version, Windows version, audio device, plugin load/editor/input/playback/Tabs status, logs/screenshots.
 
 Подтверждённые результаты обновляют [Supported DAWs](../user/SUPPORTED_DAWS.md).
 

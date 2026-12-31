@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This page documents the recommended FL Studio setup flow for GuitarToolkit VST3.
+This page documents the recommended FL Studio setup flow for Guitar-Toolkit VST3.
 
 ## Install
 
@@ -27,11 +27,11 @@ This page documents the recommended FL Studio setup flow for GuitarToolkit VST3.
    ```
 
 4. Click `Find installed plugins`.
-5. Add GuitarToolkit to an audio track.
+5. Add Guitar-Toolkit to an audio track.
 
 ## Smoke Test
 
-1. Assign or change the recording input after GuitarToolkit is loaded.
+1. Assign or change the recording input after Guitar-Toolkit is loaded.
 2. Check tuner input.
 3. Start and stop the metronome.
 4. Play a chord and a scale.
@@ -52,7 +52,7 @@ This page documents the recommended FL Studio setup flow for GuitarToolkit VST3.
 
 [English version](#fl-studio-vst3-setup)
 
-Эта страница описывает рекомендуемый способ установки GuitarToolkit VST3 в FL Studio.
+Эта страница описывает рекомендуемый способ установки Guitar-Toolkit VST3 в FL Studio.
 
 ## Установка
 
@@ -77,11 +77,11 @@ This page documents the recommended FL Studio setup flow for GuitarToolkit VST3.
    ```
 
 4. Нажмите `Find installed plugins`.
-5. Добавьте GuitarToolkit на audio track.
+5. Добавьте Guitar-Toolkit на audio track.
 
 ## Быстрая проверка
 
-1. Назначьте или измените вход записи после загрузки GuitarToolkit.
+1. Назначьте или измените вход записи после загрузки Guitar-Toolkit.
 2. Проверьте вход тюнера.
 3. Запустите и остановите метроном.
 4. Проиграйте аккорд и гамму.

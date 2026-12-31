@@ -8,7 +8,7 @@ body:
     id: problem
     attributes:
       label: Problem or use case / Задача или сценарий
-      description: What should GuitarToolkit help with? / С чем должен помочь GuitarToolkit?
+      description: What should Guitar-Toolkit help with? / С чем должен помочь Guitar-Toolkit?
     validations:
       required: true
   - type: textarea

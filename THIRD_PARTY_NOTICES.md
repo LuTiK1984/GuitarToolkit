@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-GuitarToolkit uses several open-source libraries and runtime components. This file is a practical project notice, not a substitute for the original license texts published by each project.
+Guitar-Toolkit uses several open-source libraries and runtime components. This file is a practical project notice, not a substitute for the original license texts published by each project.
 
 ## Runtime Dependencies
 
@@ -39,7 +39,7 @@ The interface uses Manrope and Inter under the SIL Open Font License 1.1. The ar
 
 [English version](#third-party-notices)
 
-GuitarToolkit использует несколько open-source библиотек и runtime-компонентов. Этот файл является практическим уведомлением проекта и не заменяет оригинальные тексты лицензий, опубликованные каждым проектом.
+Guitar-Toolkit использует несколько open-source библиотек и runtime-компонентов. Этот файл является практическим уведомлением проекта и не заменяет оригинальные тексты лицензий, опубликованные каждым проектом.
 
 ## Runtime-зависимости
 

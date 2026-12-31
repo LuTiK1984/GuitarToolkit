@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
-    <Version>2.0.1</Version>
+    <Version>2.1.0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
-    <Authors>LuTiK1984</Authors>
-    <Product>GuitarToolkit</Product>
-    <RepositoryUrl>https://github.com/LuTiK1984/GuitarToolkit</RepositoryUrl>
+    <Authors>SaLiePi</Authors>
+    <Product>Guitar-Toolkit</Product>
+    <RepositoryUrl>https://github.com/SaLiePi/Guitar-Toolkit</RepositoryUrl>
   </PropertyGroup>
 </Project>

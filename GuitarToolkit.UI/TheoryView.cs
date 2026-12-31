@@ -283,7 +283,7 @@ public class TheoryView : UserControl, IThemeAware
             grid.Children.Add(b);
         }
         Items.Children.Add(grid);
-        if (this is TabPlayerView) return;
+        if (this is TabPlayerView or JamView) return;
         Items.Children.Add(Txt("F   Крупный режим     P   Воспроизведение", 13, Dim));
         if (this is ComposerView)
             Items.Children.Add(Txt("Ctrl+Z / Ctrl+Y   Отмена и повтор", 13, Dim));

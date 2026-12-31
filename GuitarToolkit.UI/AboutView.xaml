@@ -19,7 +19,7 @@
                                   Stroke="{DynamicResource DarkBrush}" StrokeLineJoin="Round"/>
                         </Canvas>
             </Viewbox>
-            <TextBlock Text="GuitarToolkit" FontSize="43" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+            <TextBlock Text="Guitar-Toolkit" FontSize="43" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
             <TextBlock x:Name="VersionText" FontSize="16" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
             <TextBlock Text="Настройка, практика и сочинение музыки для гитары" Foreground="{DynamicResource MutedTextBrush}"
                        FontSize="16" Margin="0,20" HorizontalAlignment="Center"/>
@@ -44,7 +44,7 @@
             </Border>
             <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelBorderBrush}" Padding="0,22,0,0">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="LuTiK1984     ·     Desktop и VST3" FontSize="14" TextAlignment="Center"/>
+                    <TextBlock Text="SaLiePi     ·     Desktop и VST3" FontSize="14" TextAlignment="Center"/>
                     <TextBlock Text="NAudio   ·   AudioPlugSharp   ·   alphaTab   ·   AlphaSkia   ·   ONNX Runtime" Margin="0,11,0,0"
                                Foreground="{DynamicResource MutedTextBrush}" TextAlignment="Center" FontSize="13"/>
                     <TextBlock Text="VST — товарный знак Steinberg Media Technologies GmbH" Margin="0,6,0,0"

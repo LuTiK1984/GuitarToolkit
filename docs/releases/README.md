@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This section contains documentation for preparing and publishing GuitarToolkit releases.
+This section contains documentation for preparing and publishing Guitar-Toolkit releases.
 
 ## Release process
 
@@ -22,7 +22,7 @@ This section contains documentation for preparing and publishing GuitarToolkit r
 
 [English version](#release-documentation)
 
-Этот раздел содержит документацию для подготовки и публикации релизов GuitarToolkit.
+Этот раздел содержит документацию для подготовки и публикации релизов Guitar-Toolkit.
 
 ## Процесс релиза
 

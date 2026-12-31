@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This page documents the recommended Reaper setup flow for GuitarToolkit VST3.
+This page documents the recommended Reaper setup flow for Guitar-Toolkit VST3.
 
 ## Install
 
@@ -26,12 +26,12 @@ This page documents the recommended Reaper setup flow for GuitarToolkit VST3.
    C:\Program Files\Common Files\VST3
    ```
 
-4. Click `Clear cache/re-scan` if GuitarToolkit does not appear.
-5. Add GuitarToolkit to a track as an FX plugin.
+4. Click `Clear cache/re-scan` if Guitar-Toolkit does not appear.
+5. Add Guitar-Toolkit to a track as an FX plugin.
 
 ## Smoke Test
 
-1. Assign or change the track input after GuitarToolkit is loaded.
+1. Assign or change the track input after Guitar-Toolkit is loaded.
 2. Arm the track if needed for input monitoring.
 3. Check tuner input.
 4. Start and stop the metronome.
@@ -53,7 +53,7 @@ This page documents the recommended Reaper setup flow for GuitarToolkit VST3.
 
 [English version](#reaper-vst3-setup)
 
-Эта страница описывает рекомендуемый способ установки GuitarToolkit VST3 в Reaper.
+Эта страница описывает рекомендуемый способ установки Guitar-Toolkit VST3 в Reaper.
 
 ## Установка
 
@@ -77,12 +77,12 @@ This page documents the recommended Reaper setup flow for GuitarToolkit VST3.
    C:\Program Files\Common Files\VST3
    ```
 
-4. Если GuitarToolkit не появляется, нажмите `Clear cache/re-scan`.
-5. Добавьте GuitarToolkit на дорожку как FX-плагин.
+4. Если Guitar-Toolkit не появляется, нажмите `Clear cache/re-scan`.
+5. Добавьте Guitar-Toolkit на дорожку как FX-плагин.
 
 ## Быстрая проверка
 
-1. Назначьте или измените вход дорожки после загрузки GuitarToolkit.
+1. Назначьте или измените вход дорожки после загрузки Guitar-Toolkit.
 2. При необходимости arm track для input monitoring.
 3. Проверьте вход тюнера.
 4. Запустите и остановите метроном.

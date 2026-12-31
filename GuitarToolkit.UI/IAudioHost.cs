@@ -12,5 +12,6 @@ public interface IAudioPlayback
     bool OutputAvailable => true;
     int OutputGeneration => 0;
     long? DeviceFrame => null;
+    void PlayStream(IPlaybackStream stream);
     void StopPlayback();
 }

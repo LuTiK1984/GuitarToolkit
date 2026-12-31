@@ -19,7 +19,7 @@ Open-source Windows guitar toolkit and VST3 plugin for practice, theory, tabs, a
 ## GitHub About website
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases/latest
+https://github.com/SaLiePi/Guitar-Toolkit/releases/latest
 ```
 
 ## Recommended topics
@@ -57,7 +57,7 @@ alphatab
 Suggested text:
 
 ```text
-GuitarToolkit
+Guitar-Toolkit
 Open-source guitar toolkit for Windows and VST3
 ```
 
@@ -70,19 +70,19 @@ Visual direction:
 ## Pinned welcome discussion
 
 ```md
-# Welcome to GuitarToolkit
+# Welcome to Guitar-Toolkit
 
-GuitarToolkit is an open-source Windows guitar toolkit for practice, writing, and DAW workflows.
+Guitar-Toolkit is an open-source Windows guitar toolkit for practice, writing, and DAW workflows.
 
 It includes tuner, metronome, chord library, scales and fretboard view, interval trainer, progression builder, circle of fifths, Guitar Pro / MusicXML tab viewer, standalone desktop app, and VST3 plugin package.
 
 Downloads are available in GitHub Releases:
 
-https://github.com/LuTiK1984/GuitarToolkit/releases/latest
+https://github.com/SaLiePi/Guitar-Toolkit/releases/latest
 
 For installation help, see the Quick Start guide:
 
-https://github.com/LuTiK1984/GuitarToolkit/blob/master/docs/user/QUICK_START.md
+https://github.com/SaLiePi/Guitar-Toolkit/blob/master/docs/user/QUICK_START.md
 
 Use Discussions for setup questions, ideas, DAW compatibility reports, and general feedback.
 Use Issues for reproducible bugs and clearly scoped development tasks.
@@ -91,7 +91,7 @@ Use Issues for reproducible bugs and clearly scoped development tasks.
 ## Short project pitch
 
 ```text
-GuitarToolkit is an open-source Windows toolkit for guitar practice and DAW work. It combines a tuner, metronome, chord and scale tools, interval training, progression building, circle of fifths, and tab viewing in one standalone app and VST3 plugin.
+Guitar-Toolkit is an open-source Windows toolkit for guitar practice and DAW work. It combines a tuner, metronome, chord and scale tools, interval training, progression building, circle of fifths, and tab viewing in one standalone app and VST3 plugin.
 ```
 
 ---
@@ -113,7 +113,7 @@ Loop Guitar Pro tabs on a live fretboard, train your ear and write melodies over
 ## Website
 
 ```text
-https://github.com/LuTiK1984/GuitarToolkit/releases/latest
+https://github.com/SaLiePi/Guitar-Toolkit/releases/latest
 ```
 
 ## Topics
@@ -139,12 +139,12 @@ audio
 ## Social preview
 
 ```text
-GuitarToolkit
+Guitar-Toolkit
 Open-source guitar toolkit for Windows and VST3
 ```
 
 ## Короткое описание
 
 ```text
-GuitarToolkit is an open-source Windows toolkit for guitar practice and DAW work. It combines a tuner, metronome, chord and scale tools, interval training, progression building, circle of fifths, and tab viewing in one standalone app and VST3 plugin.
+Guitar-Toolkit is an open-source Windows toolkit for guitar practice and DAW work. It combines a tuner, metronome, chord and scale tools, interval training, progression building, circle of fifths, and tab viewing in one standalone app and VST3 plugin.
 ```

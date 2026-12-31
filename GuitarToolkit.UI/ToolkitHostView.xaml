@@ -146,7 +146,7 @@
                                   Stroke="{DynamicResource DarkBrush}" StrokeLineJoin="Round"/>
                         </Canvas>
                     </Viewbox>
-                    <TextBlock Text="GuitarToolkit" FontWeight="Bold" FontSize="19" VerticalAlignment="Center" Margin="9,0,15,0"/>
+                    <TextBlock Text="Guitar-Toolkit" FontWeight="Bold" FontSize="19" VerticalAlignment="Center" Margin="9,0,15,0"/>
                     <Rectangle Height="21" Width="1" Fill="{DynamicResource PanelBorderBrush}" Margin="0,0,10,0"/>
                 </StackPanel>
                 <ComboBox x:Name="ToolSelector" Style="{StaticResource Picker}" VerticalAlignment="Center"
@@ -259,6 +259,10 @@
 
             <TabItem x:Name="TabPlayerTabItem"
                      Header="Табы" Tag="M4 5h16M4 10h16M4 15h16M4 20h16M8 3v4m5 6v4m3-9v4"/>
+
+            <TabItem x:Name="JamPage" Header="Джем" Tag="M3 13v-2m4 7V6m5 15V3m5 13V8m4 6v-4">
+                <local:JamView x:Name="JamTab"/>
+            </TabItem>
 
             <TabItem Header="Настройки" Tag="M4 6h8m5 0h3M4 12h3m5 0h8M4 18h9m5 0h2M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0">
                 <local:SettingsView x:Name="SettingsTab"/>

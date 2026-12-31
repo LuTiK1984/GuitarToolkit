@@ -7,6 +7,7 @@ using System.Globalization;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Environment.SetEnvironmentVariable("GUITARTOOLKIT_PROFILE_DIR", System.IO.Path.Combine(AppContext.BaseDirectory, "probe-profile"));
+if (args.Contains("--jam")) return JamProbe.Run();
 if (args.Contains("--tabs")) return TabResizeProbe.Run();
 var host = new ProbeHost();
 var plugin = new GuitarToolkitPlugin { Host = host };

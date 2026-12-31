@@ -42,7 +42,7 @@ body:
       label: Environment / Окружение
       description: Fill this if the question is technical. / Заполните, если вопрос технический.
       placeholder: |
-        GuitarToolkit version / версия GuitarToolkit:
+        Guitar-Toolkit version / версия Guitar-Toolkit:
         Windows version / версия Windows:
         Desktop or VST3 / Desktop или VST3:
         DAW and version, if applicable / DAW и версия, если актуально:

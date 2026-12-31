@@ -2,7 +2,7 @@
 
 [Русская версия](#ru)
 
-This project uses Dependabot to propose dependency and GitHub Actions updates. Every update must be reviewed before merging, because GuitarToolkit includes audio, UI, and VST3/DAW behavior that cannot be fully verified by unit tests alone.
+This project uses Dependabot to propose dependency and GitHub Actions updates. Every update must be reviewed before merging, because Guitar-Toolkit includes audio, UI, and VST3/DAW behavior that cannot be fully verified by unit tests alone.
 
 ## Update categories
 
@@ -88,7 +88,7 @@ For alphaTab/AlphaSkia or tab-rendering updates, manually check:
 
 - Deploy the plugin or use the release output.
 - Rescan plugins in a DAW.
-- Add GuitarToolkit to a track.
+- Add Guitar-Toolkit to a track.
 - Open the editor.
 - Assign/change input if required by the DAW.
 - Check tuner, metronome, chord/scale playback, and Tabs page if relevant.
@@ -111,7 +111,7 @@ Postpone or close a Dependabot PR when:
 
 [English version](#dependency-update-policy)
 
-В проекте используется Dependabot: он предлагает обновления зависимостей и GitHub Actions через pull request. Каждое обновление нужно проверять перед merge, потому что GuitarToolkit содержит аудио, UI и VST3/DAW-поведение, которое нельзя полностью проверить только unit-тестами.
+В проекте используется Dependabot: он предлагает обновления зависимостей и GitHub Actions через pull request. Каждое обновление нужно проверять перед merge, потому что Guitar-Toolkit содержит аудио, UI и VST3/DAW-поведение, которое нельзя полностью проверить только unit-тестами.
 
 ## Категории обновлений
 
@@ -197,7 +197,7 @@ Audio или VST-related обновления нельзя мержить тол
 
 - Задеплоить plugin или использовать release output.
 - Пересканировать плагины в DAW.
-- Добавить GuitarToolkit на track.
+- Добавить Guitar-Toolkit на track.
 - Открыть editor.
 - Назначить/сменить input, если DAW этого требует.
 - Проверить tuner, metronome, chord/scale playback и Tabs page, если актуально.

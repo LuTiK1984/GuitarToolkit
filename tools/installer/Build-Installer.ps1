@@ -23,7 +23,7 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
     throw 'Cannot verify the Microsoft signature.'
 }
 $bin = "$Stage\package"
-foreach ($path in @('desktop\GuitarToolkit.Desktop.exe','vst3\GuitarToolkit.Plugin.dll')) {
+foreach ($path in @('desktop\Guitar-Toolkit.exe','vst3\GuitarToolkit.Plugin.dll')) {
     $product = (Get-Item "$bin\$path").VersionInfo.ProductVersion.Split('+')[0]
     if ($product -ne $Version) { throw "Version mismatch for $path ($product)" }
 }
@@ -60,7 +60,7 @@ foreach ($name in @('side','badge')) {
 $options = @("/DProductVersion=$Version", "/DRuntimeFile=$Runtime", "/DRuntimePatch=$(([version]$runtimeVersion).Build)", "/DPackage=$bin")
 & $Compiler /Q @options "/DOutput=$Stage\release" "$PSScriptRoot\GuitarToolkit.iss"
 if ($LASTEXITCODE) { throw "ISCC failed ($LASTEXITCODE)" }
-$setup = Get-Item -LiteralPath "$Stage\release\GuitarToolkit-Setup-$Version-x64.exe"
+$setup = Get-Item -LiteralPath "$Stage\release\Guitar-Toolkit-Setup-$Version-x64.exe"
 $info = $setup.VersionInfo
 if ("$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart)" -ne $Version -or $info.FilePrivatePart -ne 0) {
     throw "Setup version mismatch: $($info.FileVersion)"

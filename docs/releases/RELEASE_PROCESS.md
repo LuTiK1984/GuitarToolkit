@@ -2,9 +2,9 @@
 
 [Русская версия](#ru)
 
-This document describes the preferred release flow for GuitarToolkit. Use it together with [Release Checklist](RELEASE_CHECKLIST.md).
+This document describes the preferred release flow for Guitar-Toolkit. Use it together with [Release Checklist](RELEASE_CHECKLIST.md).
 
-GuitarToolkit ships as both a standalone Windows desktop app and a VST3 plugin, so every release should verify build output, documentation, and basic audio/DAW behavior.
+Guitar-Toolkit ships as both a standalone Windows desktop app and a VST3 plugin, so every release should verify build output, documentation, and basic audio/DAW behavior.
 
 ## Release goals
 
@@ -76,10 +76,10 @@ The verified set replaces `artifacts/release` and `artifacts/package`. Without a
 The completed build contains the following files.
 
 ```text
-GuitarToolkit-Setup-<version>-x64.exe
-GuitarToolkit_DESKTOP_v.<version>.zip
-GuitarToolkit_VST3_v.<version>.zip
-GuitarToolkit_ML_TRAINER_v.<version>.zip
+Guitar-Toolkit-Setup-<version>-x64.exe
+Guitar-Toolkit_DESKTOP_v.<version>.zip
+Guitar-Toolkit_VST3_v.<version>.zip
+Guitar-Toolkit_ML_TRAINER_v.<version>.zip
 SHA256SUMS.txt
 ```
 
@@ -111,7 +111,7 @@ Check:
 Check in at least one DAW when possible:
 
 - DAW rescans VST3 plugins;
-- GuitarToolkit appears in plugin list;
+- Guitar-Toolkit appears in plugin list;
 - plugin loads on a track;
 - editor opens;
 - tuner input works;
@@ -129,9 +129,9 @@ v<version>
 
 Upload:
 
-- `GuitarToolkit_DESKTOP_v.<version>.zip`;
-- `GuitarToolkit_VST3_v.<version>.zip`.
-- `GuitarToolkit_ML_TRAINER_v.<version>.zip`;
+- `Guitar-Toolkit_DESKTOP_v.<version>.zip`;
+- `Guitar-Toolkit_VST3_v.<version>.zip`.
+- `Guitar-Toolkit_ML_TRAINER_v.<version>.zip`;
 - `SHA256SUMS.txt`;
 - per-asset `.sha256` files.
 
@@ -155,9 +155,9 @@ After publishing:
 
 [English version](#release-process)
 
-Этот документ описывает рекомендуемый процесс релиза GuitarToolkit. Используйте его вместе с [Release Checklist](RELEASE_CHECKLIST.md).
+Этот документ описывает рекомендуемый процесс релиза Guitar-Toolkit. Используйте его вместе с [Release Checklist](RELEASE_CHECKLIST.md).
 
-GuitarToolkit поставляется как standalone Windows desktop app и VST3 plugin, поэтому каждый релиз должен проверять сборку, документацию и базовое audio/DAW-поведение.
+Guitar-Toolkit поставляется как standalone Windows desktop app и VST3 plugin, поэтому каждый релиз должен проверять сборку, документацию и базовое audio/DAW-поведение.
 
 ## Цели релиза
 

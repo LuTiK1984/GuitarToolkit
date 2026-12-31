@@ -3,9 +3,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Share screenshots, setups, demos, workflows, songs, practice routines, or ways you use GuitarToolkit.
+        Share screenshots, setups, demos, workflows, songs, practice routines, or ways you use Guitar-Toolkit.
 
-        Делитесь скриншотами, сетапами, демо, workflow, песнями, практикой или примерами использования GuitarToolkit.
+        Делитесь скриншотами, сетапами, демо, workflow, песнями, практикой или примерами использования Guitar-Toolkit.
   - type: textarea
     id: showcase
     attributes:
@@ -20,7 +20,7 @@ body:
     attributes:
       label: Setup / Сетап
       placeholder: |
-        GuitarToolkit version / версия GuitarToolkit:
+        Guitar-Toolkit version / версия Guitar-Toolkit:
         Desktop or VST3 / Desktop или VST3:
         DAW, if used / DAW, если использовалась:
         Guitar/audio interface / гитара/аудиоинтерфейс:
