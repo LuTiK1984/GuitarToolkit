@@ -7,8 +7,8 @@ This page documents the recommended Reaper setup flow for Guitar-Toolkit VST3.
 ## Install
 
 1. Close Reaper.
-2. Extract `GuitarToolkit_VST3_v.<version>.zip`.
-3. Copy the full extracted `GuitarToolkit` plugin folder to:
+2. Extract `Guitar-Toolkit_VST3_v.2.1.0.zip`.
+3. Create this folder and copy all extracted files and subfolders into it.
 
    ```text
    C:\Program Files\Common Files\VST3\GuitarToolkit\
@@ -58,8 +58,8 @@ This page documents the recommended Reaper setup flow for Guitar-Toolkit VST3.
 ## Установка
 
 1. Закройте Reaper.
-2. Распакуйте `GuitarToolkit_VST3_v.<version>.zip`.
-3. Скопируйте весь распакованный каталог плагина `GuitarToolkit` сюда:
+2. Распакуйте `Guitar-Toolkit_VST3_v.2.1.0.zip`.
+3. Создайте папку по этому пути и скопируйте в неё всё содержимое архива.
 
    ```text
    C:\Program Files\Common Files\VST3\GuitarToolkit\

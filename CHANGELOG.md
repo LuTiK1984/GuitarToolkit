@@ -4,10 +4,22 @@ All notable changes to Guitar-Toolkit are documented here.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
 - Added Jam with ten backing styles, editable chord sections, loops, a mixer, a practice coach and saved presets. Start from a progression, a local score or an audio file.
 - Added chord-by-chord mode suggestions, characteristic scale degrees and playable resolutions on the fretboard.
+
+### Changed
+
 - Shared the instrument bank across Jam, chord and note playback. Added a WPF and audio smoke check for Jam.
 - Updated the product name to Guitar-Toolkit and moved links to [SaLiePi/Guitar-Toolkit](https://github.com/SaLiePi/Guitar-Toolkit). The packaged desktop launcher is now `Guitar-Toolkit.exe`. Existing profiles and plug-in IDs stay in place.
+
+### Known limitations
+
+- Changing playback speed also changes the pitch of imported recordings. Set the original tempo and meter and enter chords manually.
+- Jam uses a simplified score arrangement with the first named chord per bar. Use Tabs for detailed playback.
 
 ## [2.0.1] - 2026-12-31
 
