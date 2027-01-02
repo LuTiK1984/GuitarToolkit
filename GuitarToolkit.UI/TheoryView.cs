@@ -23,6 +23,8 @@ public class TheoryView : UserControl, IThemeAware
     private readonly Border _notice = new();
     private Button? _playing;
     private object? _original;
+    protected bool MenuVisible => _menu.IsOpen;
+    protected virtual void OnMenuClosed() { }
     private readonly Popup _menu = new() { StaysOpen = false, AllowsTransparency = true };
     protected readonly StackPanel Items = new();
     protected bool Zoom { get; private set; }
@@ -52,6 +54,7 @@ public class TheoryView : UserControl, IThemeAware
             }
         };
         root.Children.Add(_menu);
+        _menu.Closed += (_, _) => OnMenuClosed();
         _notice.Style = (Style)FindResource("MenuSurface");
         _notice.Visibility = Visibility.Collapsed;
         _notice.HorizontalAlignment = HorizontalAlignment.Center;
@@ -70,7 +73,7 @@ public class TheoryView : UserControl, IThemeAware
         _menu.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) { Dismiss(); e.Handled = true; }
-            if (e.Key is Key.Up or Key.Down && Keyboard.FocusedElement is UIElement item)
+            if (e.Key is Key.Up or Key.Down && Keyboard.FocusedElement is UIElement item && item is not TextBox { AcceptsReturn: true })
             {
                 item.MoveFocus(new TraversalRequest(e.Key == Key.Up ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next));
                 e.Handled = true;

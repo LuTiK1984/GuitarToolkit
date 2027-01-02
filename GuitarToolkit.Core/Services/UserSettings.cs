@@ -45,6 +45,7 @@ public class UserSettings
     public int ChordLabels { get; set; }
     public int ScaleLayout { get; set; }
     public bool ScaleDegrees { get; set; }
+    public bool PracticeDropD { get; set; }
     public int ScaleStart { get; set; } = 5;
     public HashSet<string> FavoriteScales { get; set; } = new();
 

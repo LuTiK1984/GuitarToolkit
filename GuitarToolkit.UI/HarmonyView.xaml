@@ -109,7 +109,9 @@
                 <RowDefinition/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <StackPanel x:Name="Strip" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1,0,12"/>
+            <Viewbox StretchDirection="DownOnly" Margin="0,1,0,12">
+                <StackPanel x:Name="Strip" Orientation="Horizontal" HorizontalAlignment="Center"/>
+            </Viewbox>
             <Grid Grid.Row="1" x:Name="Charts" MaxWidth="1420">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="LeftSide" Width="30*"/>
@@ -159,6 +161,10 @@
                     <TextBlock Text="Тоника" Margin="10,0,26,0" VerticalAlignment="Center"/>
                     <Ellipse Fill="{DynamicResource AccentBrush}" Width="10" Height="10"/>
                     <TextBlock Text="Ноты гаммы" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    <StackPanel x:Name="CharacterLegend" Orientation="Horizontal" Margin="26,0,0,0">
+                        <Ellipse x:Name="CharacterRing" StrokeThickness="2" Width="12" Height="12"/>
+                        <TextBlock Text="Характерные ступени" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Grid>

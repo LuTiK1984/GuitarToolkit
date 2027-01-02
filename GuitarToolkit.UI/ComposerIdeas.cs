@@ -11,8 +11,8 @@ public partial class ComposerView
     // Prefer shared tones above the current chord and a stronger contrast below it.
     private ProgressionStep Replacement(int i, bool contrast)
     {
-        var current = ComposerScore.Tones(Chord(i));
-        var options = Score.Palette.Where(c => c.Root != Chord(i).Root).ToArray();
+        var current = Pitches(i);
+        var options = Score.Palette.Where(c => ComposerScore.Pitch(c) != Score.AtTick(i)?.Root).ToArray();
         int Common(ProgressionStep c) => ComposerScore.Tones(c).Intersect(current).Count();
         return contrast ? options.MinBy(Common)! : options.MaxBy(Common)!;
     }
@@ -20,7 +20,7 @@ public partial class ComposerView
     private void PickAlternative(int i, ProgressionStep step)
     {
         if (Bars[i].Locked) return;
-        Edit(() => { Index = i; Bars[i] = Bar with { Roman = step.Degree }; Selected = 0; });
+        Edit(() => { Index = i; Bars[i] = Bar.WithDegree(step.Degree); Selected = 0; });
         PreviewChord();
     }
 
@@ -48,7 +48,7 @@ public partial class ComposerView
             if (!locked) Segment(x, mid - dy, x, mid + dy, Accent, .4);
             Place(new Ellipse { Stroke = Paint(i == Index ? Mint : Accent, .65), StrokeThickness = i == Index ? 2 : 1, IsHitTestVisible = false }, x, y, big + 13, big + 13);
             if (i < WindowBars.Last()) Place(Glyph(Arrow, size: 19, color: Mint), x + Cell / 2, mid - 14, 18, 16);
-            var active = Orb(BarName(i), Bars[i].Roman, locked ? Mint : Accent, true, () => { Select(i); PreviewChord(); });
+            var active = Orb(BarName(i), Degree(i), locked ? Mint : Accent, true, () => { Select(i); PreviewChord(); });
             active.ToolTip = "Текущий аккорд · прослушать";
             Place(active, x, y, big, big);
             foreach (bool contrast in new[] { false, true })
@@ -56,7 +56,7 @@ public partial class ComposerView
                 double yy = mid + (contrast ? dy : -dy);
                 if (locked) { Label("Закреплён", x, yy); continue; }
                 var candidate = Replacement(i, contrast);
-                var shared = ComposerScore.Tones(candidate).Intersect(ComposerScore.Tones(Chord(i))).Select(n => roots[n]).ToArray();
+                var shared = ComposerScore.Tones(candidate).Intersect(Pitches(i)).Select(n => roots[n]).ToArray();
                 string hint = shared.Length == 0 ? "Без общих нот" : "Общие   " + string.Join(" · ", shared);
                 var option = Orb(ComposerScore.Name(candidate), candidate.Degree, Accent, false, () => PickAlternative(i, candidate));
                 option.ToolTip = $"Заменить {BarName(i)} на {ComposerScore.Name(candidate)} · {hint}";

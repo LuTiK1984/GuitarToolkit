@@ -6,21 +6,21 @@ This guide helps you install and launch Guitar-Toolkit quickly. Guitar-Toolkit i
 
 ## 1. Choose the package
 
-For Windows 10 or 11 x64, [download Setup](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch Guitar-Toolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
+For Windows 10 or 11 x64, [download Setup](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.2.0/Guitar-Toolkit-Setup-2.2.0-x64.exe). Close your DAW. Select Desktop, VST3 or both. Setup includes the .NET 10 Desktop Runtime x64 and works offline. Launch Guitar-Toolkit from Start or rescan VST3 plugins in your DAW. Use Windows Settings → Apps to uninstall. Settings and saved sketches stay in your profile.
 
 To update both Desktop and VST3, leave both selected. Setup keeps the current version of any installed component you deselect.
 
-For manual installation of 2.1.1, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.1).
+For manual installation of 2.2.0, install [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and choose a ZIP from [Releases](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.2.0).
 
 | Package | Use for |
 | --- | --- |
-| `Guitar-Toolkit_DESKTOP_v.2.1.1.zip` | Standalone Windows desktop app |
-| `Guitar-Toolkit_VST3_v.2.1.1.zip` | VST3 plugin for DAW hosts |
-| `Guitar-Toolkit_ML_TRAINER_v.2.1.1.zip` | Optional training tools. Desktop and VST3 already include the models. |
+| `Guitar-Toolkit_DESKTOP_v.2.2.0.zip` | Standalone Windows desktop app |
+| `Guitar-Toolkit_VST3_v.2.2.0.zip` | VST3 plugin for DAW hosts |
+| `Guitar-Toolkit_ML_TRAINER_v.2.2.0.zip` | Optional training tools. Desktop and VST3 already include the models. |
 
 ## 2. Desktop app
 
-1. Download `Guitar-Toolkit_DESKTOP_v.2.1.1.zip`.
+1. Download `Guitar-Toolkit_DESKTOP_v.2.2.0.zip`.
 2. Extract the ZIP file to a folder you control, for example `C:\Apps\GuitarToolkit\`.
 3. Run `Guitar-Toolkit.exe` from that folder.
 4. On **Тюнер**, open **Вход** at the top right and select your recording device. In VST3, choose the track input in your DAW.
@@ -32,7 +32,16 @@ Desktop checks for audio devices every two seconds. If **Нет аудиовых
 
 Use the instrument menu next to the Guitar-Toolkit logo to switch tools. **Настройки** lets you choose a color and a light or dark appearance.
 
-### Jam (2.1)
+### Jam
+
+**Writing a backing track in 2.2** · Click the pencil (**Структура джема**) and enter chords in a section. Use **Конструктор** to pick the root on the circle, choose a chord type, set a bass note and audition the chord. **Разделить** splits the selected block. **Готово** returns to the draft. **Применить** or **Ctrl+Enter** applies the whole arrangement.
+
+- `Am F C G` gives four bars. With bar lines, `| Am | F | C G | % |` divides bar three equally and repeats it in bar four.
+- In 4/4, `| Dm:3 E7:1 | Am/C | — |` plays three beats of Dm and one of E7, then Am with C in the bass, then a bar without pitched parts. Drums keep time. Durations use whole beats. For uneven divisions, specify lengths explicitly.
+- **Повторять переход** loops the bar or pair of bars containing the change, including the last and first bars. The Tabs mixer can send the selected range and speed to Jam. Tempo is rounded to a whole BPM within 30–260.
+- **Гаммы → Разбор** shows characteristic degrees in amber and compares scales from one tonic. Drop D is shared by the Jam and Scales fretboards. The tuner can open with that tuning.
+
+**Updating to 2.2.0** · Back up `%APPDATA%\GuitarToolkit` and update Desktop and VST3 together. Your previous shared draft opens in **Прогрессии**. Older versions can drop page drafts and chord changes within a bar when saving.
 
 **Updating to 2.1.1** · Close Desktop and your DAWs, back up `%APPDATA%\GuitarToolkit` and update both components together. The first successful import copies 2.1.0 presets into `jams.json` and keeps the original library as `library.json.v2.1.0.bak` if it contained presets. Later changes in 2.1.0 do not sync. Keep `jams.json` and `jams.json.bak` with your profile.
 
@@ -64,7 +73,9 @@ In **Круг квинт**, choose a major key on the outer ring or a minor key 
 
 ### Progressions, ideas and melodies
 
-These pages share one sketch. In **Прогрессии**, pick a bar and a chord, or drag a chord onto a bar. In **Идеи**, the center row is your progression. Select a chord above for a close substitution or below for more contrast. Lock a bar to keep it during generation. In **Мелодии**, drag a note vertically to change its pitch, or edit it with the keyboard. Use **P** to play, **Ctrl+Z** to undo and the star to save the complete sketch.
+**Аккорды**, **Прогрессии**, **Идеи** and **Мелодии** each keep their own draft and undo history. Use **Ввод аккордов** (in Chords, **Прогрессия**), the pencil on the circle of fifths or **Структура джема** in Jam. **Справочник** has clickable examples. Type `| Am | Dm:3 E7:1 | % | Am/C |` in 4/4 or switch to **Конструктор**. Errors identify the bar. **Применить** updates only the current page. **Копию в…** replaces the destination draft with an independent copy. Undo there to restore it. A sketch holds up to 16 bars. Playback follows every change. The generators still use one representative degree per bar.
+
+In **Прогрессии**, pick a bar and a chord, or drag a chord onto a bar. In **Идеи**, the center row is your progression. Select a chord above for a close substitution or below for more contrast. Lock a bar to keep it during generation. In **Мелодии**, drag a note vertically to change its pitch, or edit it with the keyboard. Use **P** to play, **Ctrl+Z** to undo and the star to save the complete sketch.
 
 The indicator beside the generation button opens the model menu. A green dot means the model passed a test prediction. Use trusted Guitar-Toolkit-compatible ONNX files. Melodies also require the matching vocabulary JSON. The app remembers the paths, so keep both files in place. Select **Топ 1** for the most likely token that fits the bar without extra melody weighting. **Без модели** uses the demo generator.
 
@@ -82,7 +93,7 @@ Use **Space** for play/pause, **L** for the loop, **C** for count-in, **N** for 
 
 ## 3. VST3 plugin
 
-1. Download `Guitar-Toolkit_VST3_v.2.1.1.zip`.
+1. Download `Guitar-Toolkit_VST3_v.2.2.0.zip`.
 2. Close your DAW.
 3. Create the following folder and extract the entire ZIP into it. Keep the DLLs, `models` and `runtimes` alongside the plugin.
 
@@ -155,21 +166,21 @@ When asking about VST3, include:
 
 ## 1. Выберите пакет
 
-Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.1.1/Guitar-Toolkit-Setup-2.1.1-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить Guitar-Toolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
+Для Windows 10 или 11 x64 [скачайте установщик](https://github.com/SaLiePi/Guitar-Toolkit/releases/download/v2.2.0/Guitar-Toolkit-Setup-2.2.0-x64.exe). Закройте DAW и выберите программу, плагин VST3 или оба компонента. Мастер работает без интернета и при необходимости устанавливает .NET 10 Desktop Runtime x64. После установки запустите программу из меню «Пуск» или обновите список плагинов в DAW. Удалить Guitar-Toolkit можно в разделе «Приложения» параметров Windows. Настройки и эскизы сохранятся в вашем профиле.
 
 Чтобы обновить программу и плагин, оставьте обе галочки. Если снять галочку с уже установленного компонента, он останется в прежней версии.
 
-Для ZIP версии 2.1.1 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.1.1).
+Для ZIP версии 2.2.0 установите [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) и выберите архив на [странице релиза](https://github.com/SaLiePi/Guitar-Toolkit/releases/tag/v2.2.0).
 
 | Пакет | Для чего |
 | --- | --- |
-| `Guitar-Toolkit_DESKTOP_v.2.1.1.zip` | Отдельная программа для Windows |
-| `Guitar-Toolkit_VST3_v.2.1.1.zip` | VST3-плагин для DAW |
-| `Guitar-Toolkit_ML_TRAINER_v.2.1.1.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
+| `Guitar-Toolkit_DESKTOP_v.2.2.0.zip` | Отдельная программа для Windows |
+| `Guitar-Toolkit_VST3_v.2.2.0.zip` | VST3-плагин для DAW |
+| `Guitar-Toolkit_ML_TRAINER_v.2.2.0.zip` | Для обучения собственных моделей. В Desktop и VST3 уже есть готовые модели. |
 
 ## 2. Desktop-приложение
 
-1. Скачайте `Guitar-Toolkit_DESKTOP_v.2.1.1.zip`.
+1. Скачайте `Guitar-Toolkit_DESKTOP_v.2.2.0.zip`.
 2. Распакуйте ZIP в удобную папку, например `C:\Apps\GuitarToolkit\`.
 3. Запустите `Guitar-Toolkit.exe` из распакованной папки.
 4. На экране «Тюнер» нажмите «Вход» справа вверху и выберите устройство записи. В VST3 выберите вход дорожки в DAW.
@@ -181,7 +192,17 @@ Desktop проверяет устройства каждые две секунд
 
 Чтобы сменить инструмент, нажмите на его название рядом с логотипом Guitar-Toolkit. В пункте «Настройки» выберите цвет и светлую или тёмную тему.
 
-### Джем (2.1)
+### Джем
+
+**Своя гармония в 2.2** · Нажмите карандаш «Структура джема». У каждой части есть название, поле ввода и **Конструктор**. Выберите такт и доли, затем основной тон на круге квинт и вид аккорда. Первая вкладка показывает семь аккордов тональности вместе со ступенями. Для обращения нажмите **Бас** и выберите ноту на круге. Кнопка **Послушать** проиграет аккорд.
+
+- `Am F C G` даёт четыре такта. В записи `| Am | F | C G | % |` третий такт делят C и G, а четвёртый повторяет третий.
+- В 4/4 запись `| Dm:3 E7:1 | Am/C | — |` задаёт три доли Dm и одну E7, затем Am с басом до и такт с одними ударными. Длительности задаются целыми долями. Для 7/8 подойдёт `| Am:3 E7:4 |`.
+- В конструкторе нажмите **Разделить** и настройте длину блоков кнопками ±1 доля. **Готово** возвращает результат в черновик. **Применить** или **Ctrl+Enter** сохраняет изменения в текущем джеме. Для повторного открытия запишите свой пресет.
+- **Повторять переход** зацикливает такт или два такта со сменой аккорда, включая последний и первый. Команда **В джем без моей партии** в микшере табов переносит выделение и скорость. Темп округляется до целого BPM в пределах 30–260.
+- **Гаммы → Разбор** показывает характерные ступени янтарным цветом и позволяет сравнить лады от одной тоники. Строй Drop D общий для грифов «Гамм» и «Джема». Из этих вкладок можно открыть тюнер в выбранном строе.
+
+**Переход на 2.2.0** · Скопируйте `%APPDATA%\GuitarToolkit` в безопасное место и обновите Desktop и VST3 вместе. Прежний общий черновик откроется в «Прогрессиях». При сохранении в старой версии можно потерять отдельные черновики и смены аккордов внутри такта.
 
 **Переход на 2.1.1** · Закройте программу и все DAW, сделайте копию папки `%APPDATA%\GuitarToolkit` и обновите оба компонента вместе. При первом успешном переносе программа скопирует пресеты из 2.1.0 в `jams.json`. Если в библиотеке были пресеты, её исходная копия останется в `library.json.v2.1.0.bak`. Дальнейшие изменения в 2.1.0 не синхронизируются. При переносе профиля сохраните и `jams.json`, и `jams.json.bak`.
 
@@ -215,7 +236,15 @@ Desktop проверяет устройства каждые две секунд
 
 ### Прогрессии, идеи и мелодии
 
-Три вкладки работают с одним эскизом. В **Прогрессиях** выберите такт и аккорд или перетащите аккорд в такт. В **Идеях** по центру идёт текущая прогрессия. Сверху расположены близкие замены, снизу — контрастные. Нажмите на замену, чтобы применить её. Замок защищает такт при генерации. В **Мелодиях** меняйте высоту ноты перетаскиванием или стрелками. **P** включает воспроизведение, **Ctrl+Z** отменяет правку, звёздочка сохраняет эскиз целиком.
+<a id="chord-input-ru"></a>
+
+**Ввод аккордов** есть в «Прогрессиях», «Идеях» и «Мелодиях». В «Аккордах» нажмите **Прогрессия**, на круге квинт — карандаш рядом с каподастром, в «Джеме» — **Структура джема**.
+
+1. В размере 4/4 введите `| Am | Dm:3 E7:1 | % | Am/C |`. Второй такт делится на три доли Dm и одну E7, третий повторяет второй, а в четвёртом у Am в басу звучит до. В **Справочнике** нажмите пример для вставки. При ошибке появится номер такта.
+2. Чтобы подбирать на слух, откройте **Конструктор**. Нажмите **Готово**, чтобы вернуться к тексту. **Применить** меняет только текущую вкладку. Эскиз вмещает до 16 тактов. Воспроизведение учитывает каждую смену аккорда. Генераторы получают одну опорную ступень на такт.
+3. «Аккорды», «Прогрессии», «Идеи» и «Мелодии» сохраняют отдельные черновики. **Копию в…** заменяет черновик выбранной вкладки. Там же можно отменить замену. При копировании эскиза сохраняются ноты и замки. Из виртуальной группы можно перенести до 16 тактов гармонии в размере 4/4, 3/4 или 6/8 без деления на части.
+
+В **Прогрессиях** выберите такт и аккорд или перетащите аккорд в такт. В **Идеях** по центру идёт текущая прогрессия. Сверху расположены близкие замены, снизу — контрастные. Нажмите на замену, чтобы применить её. Замок защищает такт при генерации. В **Мелодиях** меняйте высоту ноты перетаскиванием или стрелками. **P** включает воспроизведение, **Ctrl+Z** отменяет правку, звёздочка сохраняет эскиз целиком.
 
 Индикатор рядом с кнопкой генерации открывает меню модели. Зелёная точка означает, что модель прошла пробный запуск. Используйте совместимые ONNX из доверенных источников. Для мелодий выберите также соответствующий словарь JSON. Программа запоминает пути к файлам. **Топ 1** выбирает самую вероятную ноту или паузу, которая помещается в такт. Генератор не оставляет такт целиком пустым. **Без модели** включает демонстрационный генератор.
 
@@ -235,7 +264,7 @@ Desktop проверяет устройства каждые две секунд
 
 ## 3. VST3-плагин
 
-1. Скачайте `Guitar-Toolkit_VST3_v.2.1.1.zip`.
+1. Скачайте `Guitar-Toolkit_VST3_v.2.2.0.zip`.
 2. Закройте DAW.
 3. Создайте папку по указанному ниже пути и распакуйте в неё весь архив. Сохраните расположение DLL и папок `models` и `runtimes`.
 

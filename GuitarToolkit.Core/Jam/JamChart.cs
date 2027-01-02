@@ -37,13 +37,19 @@ public sealed record JamChart
     public Dictionary<int, string> Choices { get; set; } = [];
     [JsonIgnore] public int Start => Loop ? First : 0;
     [JsonIgnore] public int End => Loop ? Last : Bars.Length - 1;
-    public int Next(int i) => i == End ? Loop ? Start : End : Math.Min(i + 1, Bars.Length - 1);
+    [JsonIgnore] public int Beats => int.Parse(Meter.Split('/')[0]);
+    [JsonIgnore] public int Length => (End - Start + Bars.Length) % Bars.Length + 1;
+    public int Offset(int i) => (i - Start + Bars.Length) % Bars.Length;
+    public bool Contains(int i) => i >= 0 && i < Bars.Length && Offset(i) < Length;
+    public int AtOffset(int n) => (Start + (n % Length + Length) % Length) % Bars.Length;
+    public int Next(int i) => i == End ? Loop ? Start : End : (i + 1) % Bars.Length;
+    public bool? DropD { get; set; }
     public string Section(int bar) => Sections.Where(k => k.Key <= bar).MaxBy(k => k.Key).Value ?? "Джем";
     public JamChart Copy() => this with { Bars = [.. Bars], Feel = [.. Feel], Parts = [.. Parts], Sections = new(Sections), Choices = new(Choices) };
-    public bool Valid() => Name is { Length: > 0 } && Id != Guid.Empty && JamChord.Parse(Key) is { Quality: "" or "m" }
+    public bool Valid() => Name is { Length: > 0 } && Id != Guid.Empty && JamChord.Parse(Key) is { Bass: null, Quality: "" or "m" }
         && Genre >= 0 && Genre < Genres.Length && Tempo is >= 30 and <= 260 && Meters.Contains(Meter)
-        && Bars is { Length: > 0 and <= 10000 } && Bars.All(b => b is { Length: > 0 and <= 30 })
-        && First >= 0 && Last >= First && Last < Bars.Length && Sections != null && Sections.ContainsKey(0)
+        && Bars is { Length: > 0 and <= 10000 } && Bars.All(b => b is { Length: > 0 and <= 1024 })
+        && First >= 0 && First < Bars.Length && Last >= 0 && Last < Bars.Length && Sections != null && Sections.ContainsKey(0)
         && Sections.All(x => x.Key >= 0 && x.Key < Bars.Length && !string.IsNullOrWhiteSpace(x.Value))
         && Shift is >= -6 and <= 6 && (Source != JamSource.Audio || OriginalTempo is >= 30 and <= 260)
         && Choices != null && Feel is { Length: 4 } && Feel.All(v => v is >= 0 and <= 100)
@@ -66,7 +72,15 @@ public sealed record JamChart
         int delta = target.Root - old.Root;
         for (int i = 0; i < Bars.Length; i++)
         {
-            if (JamChord.Parse(Bars[i]) is not { } c) continue;
+            Bars[i] = string.Join(" ", Bars[i].Split(' ').Select(token =>
+            {
+                var fields = token.Split(':', 2);
+                return ShiftChord(fields[0]) + (fields.Length == 1 ? "" : ":" + fields[1]);
+            }));
+        }
+        string ShiftChord(string name)
+        {
+            if (JamChord.Parse(name) is not { } c) return name;
             if (Source == JamSource.Band && target.Minor != old.Minor)
             {
                 var before = JamTheory.At(old.Minor ? "aeo" : "ion", old.Root);
@@ -87,11 +101,11 @@ public sealed record JamChart
                             _ => seventh ? "maj7" : ""
                         };
                     }
-                    Bars[i] = after.Labels[ix] + q;
-                    continue;
+                    int low = c.Bass == null ? -1 : Array.IndexOf(before.Pitches, c.BassRoot);
+                    return after.Labels[ix] + q + (low >= 0 ? "/" + after.Labels[low] : c.ShiftBass(delta));
                 }
             }
-            Bars[i] = c.Move(delta);
+            return c.Move(delta);
         }
         if (old.Minor != target.Minor)
         {
@@ -111,14 +125,14 @@ public sealed record JamChart
     public static JamChart FromSketch(ComposerScore score)
     {
         int[] genres = [1, 3, 6, 7, 0];
-        var bars = string.Join(' ', score.Bars.Select(b => ComposerScore.Name(score.Resolve(b.Roman))));
+        var bars = Enumerable.Range(0, score.Bars.Count).Select(score.Symbols).ToArray();
         // ModelMode folds several distinct scales into one generation category.
         // Match the exact intervals of the player's choice instead.
         var intervals = ProgressionBuilder.AllModes[score.Mode].Scale;
         var mode = JamTheory.Modes.First(m => JamTheory.At(m.Id, 0).Pitches.SequenceEqual(intervals));
         string key = score.Tonic.Replace('#', '♯') + (intervals.Contains(4) ? "" : "m");
-        return Make("Моя прогрессия", key, genres[score.Style], score.Tempo, bars, ComposerScore.Meters[score.Meter])
-            with { Scale = mode.Id, SourceMode = mode.Id };
+        return Make("Моя прогрессия", key, genres[score.Style], score.Tempo, key, ComposerScore.Meters[score.Meter])
+            with { Scale = mode.Id, SourceMode = mode.Id, Bars = bars, Last = bars.Length - 1 };
     }
 
     public static JamChart Make(string name, string key, int genre, int tempo, string bars, string meter = "4/4", bool study = false)

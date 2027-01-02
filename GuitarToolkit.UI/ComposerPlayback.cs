@@ -28,7 +28,9 @@ public partial class ComposerView
 
     private void PreviewChord()
     {
-        Halt(); Sound(rate => ChordPlayer.Synthesize(ComposerScore.Shape(Chord(Index)).Chord, rate, .9f));
+        Halt();
+        var preview = Score with { Bars = [Bar] };
+        Sound(rate => ComposerAudio.Render(preview, ScorePart.Chords, rate));
     }
     private void PreviewNote(int midi)
     {
@@ -121,7 +123,14 @@ public partial class ComposerView
         var center = Row(Symbol("В начало", "M5 5v14m14 0L8 12l11-7z", _ => { Halt(); Select(0); }), play, repeat);
         var right = Row();
         if (Page != 0) right.Children.Add(Symbol("Сохранить", Star, OpenLibrary));
-        if (Page != 2) right.Children.Add(Btn(Page == 0 ? "К мелодии" : "В прогрессии", _ => Host.ShowComposer(Page == 0 ? 2 : 0), true, Arrow));
+        if (Page != 2) right.Children.Add(Btn(Page == 0 ? "К мелодии" : "В прогрессии", b =>
+        {
+            int target = Page == 0 ? 2 : 0;
+            MenuAt(b, 335);
+            Item("Открыть свой черновик", () => Host.ShowComposer(target));
+            Item("Заменить его копией этого эскиза", () => Host.Transfer(Score, (Core.Services.SketchPage)target));
+            Items.Children.Add(Txt("   Вернуть прежний эскиз можно через Ctrl+Z", 13, Dim));
+        }, true, Arrow));
         else right.Children.Add(Pick(new[] { "Вместе", "Мелодия", "Аккорды" }[(int)mix], Mixer));
         right.Children.Add(Symbol("Громкость", Sliders, Mixer));
         Layout(Transport, left, center, right);

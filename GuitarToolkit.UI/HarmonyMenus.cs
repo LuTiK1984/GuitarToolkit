@@ -116,6 +116,48 @@ public partial class HarmonyView
         ShowMenu();
     }
 
+    private void ScaleGuide(Button target)
+    {
+        BeginMenu(target, 400);
+        void Line(string message, bool amber = false)
+        {
+            var t = Text(message, 14);
+            t.Margin = new Thickness(8, 6, 8, 6);
+            t.TextWrapping = TextWrapping.Wrap;
+            if (amber) t.Foreground = JamNeck.Amber;
+            MenuBody.Children.Add(t);
+        }
+        if (_guide is { } guide)
+        {
+            Line(guide.Name + "    ·    " + guide.Mode.Formula);
+            Line("Характерные ступени    " + string.Join("    ", Enumerable.Range(0, guide.Pitches.Length)
+                .Where(i => guide.Color[i]).Select(i => guide.Degrees[i] + "  " + guide.Labels[i])), true);
+            Line(guide.Mode.Tip);
+            Line("Сравнить от той же тоники");
+            foreach (var alt in ScaleLibrary.All.Where(x => x != Scale && x.Intervals.Length == _intervals.Length)
+                .OrderBy(x => x.Intervals.Except(_intervals).Count()).Take(4))
+            {
+                string Notes(IEnumerable<int> intervals) =>
+                    string.Join(" ", intervals.Select(i => Harmony.Spell(_root, i, Harmony.Degree(i, scale: alt), _settings.PreferFlats)));
+                var before = string.Join(" ", _intervals.Except(alt.Intervals).Select(i => _board.Notes[(_root + i) % 12]));
+                var diff = before + " → " + Notes(alt.Intervals.Except(_intervals));
+                Item(alt.Name.Split(" (")[0] + "    ·    " + diff, () =>
+                {
+                    _type = ScaleLibrary.All.IndexOf(alt);
+                    RefreshMusic();
+                });
+            }
+        }
+        else Line("Здесь все 12 полутонов. Выдели ноту и найди её на соседних струнах.");
+        Item(_settings.PracticeDropD ? "Вернуть стандартный строй" : "Перейти на Drop D", () =>
+        {
+            Stop(); _settings.PracticeDropD = !_settings.PracticeDropD; Render();
+        });
+        Item("Настроить гитару", () => _host.TuneFor(Enumerable.Range(0, 6)
+            .Select(s => Harmony.OpenNote(s, _settings.PracticeDropD)).ToArray()));
+        ShowMenu();
+    }
+
     internal void OpenOptions(Button target)
     {
         BeginMenu(target, 335);
@@ -140,6 +182,8 @@ public partial class HarmonyView
             MenuBody.Children.Add(Row(title, options));
         }
 
+        if (_scales) Choice("Строй", ["Стандарт", "Drop D"], _settings.PracticeDropD ? 1 : 0,
+            i => { Stop(); _settings.PracticeDropD = i == 1; });
         int[] counts = [12, 17, 24];
         Choice("Лады", ["12", "17", "24"], Array.IndexOf(counts, _settings.FretCount), i => _settings.FretCount = counts[i]);
         Choice("Ориентация", ["Правша", "Левша"], _settings.LeftHanded ? 1 : 0, i => _settings.LeftHanded = i == 1);

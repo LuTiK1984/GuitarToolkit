@@ -34,7 +34,7 @@ public sealed class JamStream : IPlaybackStream
     {
         chart = source.Copy();
         if (!chart.Valid()) throw new ArgumentException("Некорректный джем");
-        bar = Math.Clamp(start, chart.Start, chart.End);
+        bar = chart.Contains(start) ? start : chart.Start;
         count = Math.Clamp(countIn, 0, 2);
         phase = count > 0 ? 0 : Math.Clamp(fraction, 0, .999999);
         recording = media?.Recording;
@@ -84,7 +84,7 @@ public sealed class JamStream : IPlaybackStream
         int delta = chart.Source == JamSource.Tab ? chart.Shift : 0;
         if (chart.Coach == 4) delta += ((cycles % 12) * 7 + 6) % 12 - 6;
         factor = Math.Pow(2, delta / 12d);
-        silent = chart.Coach == 1 && ((long)cycles * (chart.End - chart.Start + 1) + bar - chart.Start) / 4 % 2 == 1;
+        silent = chart.Coach == 1 && ((long)cycles * chart.Length + chart.Offset(bar)) / 4 % 2 == 1;
         if (silent) voiceCount = 0;
         eventIndex = 0;
         previousClick = -1;
@@ -160,7 +160,7 @@ public sealed class JamStream : IPlaybackStream
             if (phase < 1) break;
             phase -= 1;
             if (count > 0) count--;
-            else if (bar < chart.End) bar++;
+            else if (bar != chart.End) bar = chart.Next(bar);
             else if (!chart.Loop) { done = true; break; }
             else
             {

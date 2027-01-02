@@ -4,6 +4,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using GuitarToolkit.Core.Models;
+using GuitarToolkit.Core.DSP;
+using GuitarToolkit.Core.Jam;
 
 namespace GuitarToolkit.UI;
 
@@ -95,7 +97,7 @@ public partial class ComposerView
         if (Page != 0 || e.Data.GetData(DragKind) is not string item) return;
         int j = DropIndex(e);
         if (int.TryParse(item, out int i) && i >= 0 && i < Bars.Count) Move(i, j);
-        else if (Score.Palette.Any(t => t.Degree == item)) Edit(() => { Index = j; Bars[j] = Bar with { Roman = item }; });
+        else if (Score.Palette.Any(t => t.Degree == item)) Edit(() => { Index = j; Bars[j] = Bar.WithDegree(item); });
         e.Handled = true;
     }
 
@@ -110,7 +112,7 @@ public partial class ComposerView
             if (i == Index) Place(new Border { Background = Paint(Accent, .055), CornerRadius = new CornerRadius(14), IsHitTestVisible = false }, x, H / 2, Cell - 5, H);
             if (i > First) Segment(x - Cell / 2, 8, x - Cell / 2, H - 8, Dim, .18);
             var b = Btn($"Такт {i + 1} · {BarName(i)}", _ => Select(i));
-            b.Content = Row(Txt($"{i + 1:00}   ", 12, Dim), Txt(BarName(i), Page == 0 ? 34 : 24, i == Index ? Accent : Ink), Txt("   " + Bars[i].Roman, 16, Accent));
+            b.Content = Fit(Row(Txt($"{i + 1:00}   ", 12, Dim), Txt(BarName(i), Page == 0 ? 34 : 24, i == Index ? Accent : Ink), Txt("   " + Degree(i), 16, Accent)));
             Place(b, x, Page == 0 ? 36 : 24, Cell - 12, Page == 0 ? 65 : 46);
             if (Page == 0) DragSource(b, i.ToString());
         }
@@ -118,9 +120,24 @@ public partial class ComposerView
         if (!Alternative) { Voices(); return; }
         foreach (int i in WindowBars)
         {
-            var c = Chord(i);
+            var chord = Score.AtTick(i);
+            var shape = chord == null ? null : ComposerAudio.Fingering(chord);
+            if (shape == null || Score.Changes(i).Length > 1)
+            {
+                var list = new StackPanel();
+                foreach (var change in Score.Changes(i))
+                {
+                    var c = JamChord.Parse(change.Symbol);
+                    list.Children.Add(Txt(c?.Label ?? "Пауза", 20, Accent));
+                    if (c != null) list.Children.Add(Txt(string.Join(" · ", JamTheory.ChordNotes(c)), 14));
+                }
+                var edit = Btn(BarName(i), _ => { Select(i); Host.HarmonyInput.OpenSession(Session, refresh: Refresh); });
+                edit.Content = Fit(list);
+                Place(edit, X(i), (H + 70) / 2, Cell - 5, H - 74);
+                continue;
+            }
             var board = new HarmonyBoard { IsHitTestVisible = false };
-            board.Update(new BoardState(Settings, ComposerScore.Pitch(c), roots, roots, NoteMode.Fingers, -1, null, null, -1, null), ComposerScore.Shape(c));
+            board.Update(new BoardState(Settings, chord!.Root, roots, roots, NoteMode.Fingers, -1, null, null, -1, null), shape);
             var btn = Btn("Аппликатура " + BarName(i), _ => Select(i));
             btn.Content = board;
             double height = Math.Min(H - 74, Cell * 1.14);
@@ -130,34 +147,56 @@ public partial class ComposerView
         }
     }
 
+    private static Viewbox Fit(UIElement child) => new() { Child = child, StretchDirection = StretchDirection.DownOnly, Margin = new(3) };
+
     private void Voices()
     {
         int[] prev = [0, 4, 7];
-        var voicings = new List<int[]>();
-        for (int i = 0; i < Bars.Count; i++)
+        var voicings = new List<(int Bar, double X, double Width, int[] Notes)>();
+        for (int i = 0; i < First + VisibleCount; i++)
+        foreach (var change in Score.Changes(i))
         {
-            var notes = ComposerScore.Tones(Chord(i)).Select(n => (n - Score.Root + 12) % 12).Order().ToArray();
+            double x = TimelineX(i + (change.Beat + change.Length * .5) / Score.Beats);
+            double width = Cell * change.Length / Score.Beats;
+            if (JamChord.Parse(change.Symbol) is not { } chord)
+            {
+                if (i >= First) voicings.Add((i, x, width, []));
+                continue;
+            }
+            var notes = chord.Intervals.Select(n => (n + chord.Root - Score.Root + 12) % 12).Order().ToArray();
             int[] candidate = Enumerable.Range(-1, 3).SelectMany(o => Enumerable.Range(0, notes.Length).Select(k =>
                 Enumerable.Range(k, 3).Select(j => notes[j % notes.Length] + 12 * (o + j / notes.Length)).ToArray()))
                 .MinBy(a => a.Select((n, j) => Math.Abs(n - prev[j]) + 2 * Math.Max(0, Math.Abs(n - 4) - 6)).Sum())!;
-            voicings.Add(candidate); prev = candidate;
+            if (i >= First) voicings.Add((i, x, width, candidate));
+            prev = candidate;
         }
         double height = H - 140;
         for (int v = 0; v < 3; v++)
         {
             string color = v == 2 ? Mint : v == 1 ? Accent : "TextBrush";
-            var pts = WindowBars.Select(i => new Point(X(i), 102 + height * (.5 - (voicings[i][v] - 4) / 28.0 - (v - 1) * .14))).ToList();
-            pts.Insert(0, new(1, pts[0].Y)); pts.Add(new(W - 1, pts[^1].Y));
-            foreach (int offset in new[] { -7, -4, 4, 7 })
-                Curve(pts.Select(p => new Point(p.X, p.Y + offset)).ToList(), color, .8, .2);
-            Curve(pts, color, 9, .09); Curve(pts, color, 2, .9);
-            foreach (int i in WindowBars)
+            var pts = new List<Point>();
+            void DrawLine()
             {
-                int pitch = (Score.Root + voicings[i][v] + 24) % 12;
-                var point = pts[i - First + 1];
-                var b = Orb(roots[pitch], null, color, i == Index, () => Select(i));
-                Place(b, point.X, point.Y, 37, 37);
+                if (pts.Count == 0) return;
+                foreach (int offset in new[] { -7, -4, 4, 7 })
+                    Curve(pts.Select(p => new Point(p.X, p.Y + offset)).ToList(), color, .8, .2);
+                Curve(pts, color, 9, .09); Curve(pts, color, 2, .9);
+                pts.Clear();
             }
+            foreach (var (i, x, width, notes) in voicings)
+            {
+                if (notes.Length == 0) { DrawLine(); continue; }
+                double y = 102 + height * (.5 - (notes[v] - 4) / 28.0 - (v - 1) * .14);
+                if (pts.Count == 0) pts.Add(new(x - width / 2, y));
+                pts.Add(new(x, y));
+                int pitch = (Score.Root + notes[v] + 24) % 12;
+                var b = Orb(roots[pitch], null, color, i == Index, () => Select(i));
+                Panel.SetZIndex(b, 1);
+                double size = Math.Min(37, width - 1);
+                Place(b, x, y, size, size);
+            }
+            if (pts.Count > 0) pts.Add(new(W - 1, pts[^1].Y));
+            DrawLine();
         }
     }
 
@@ -179,7 +218,7 @@ public partial class ComposerView
             Background = Paint(active ? color : "PanelBrush"),
             BorderThickness = new Thickness(1.3),
             BorderBrush = Paint(color, active ? 1 : .65),
-            Child = text
+            Child = Fit(text)
         };
         b.Content = disk;
         b.SizeChanged += (_, _) => { disk.Width = Math.Max(1, Math.Min(b.ActualWidth, b.ActualHeight) - 3); disk.Height = Math.Max(1, Math.Min(b.ActualWidth, b.ActualHeight) - 3); };

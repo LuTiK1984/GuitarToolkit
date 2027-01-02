@@ -13,6 +13,9 @@ public sealed partial class MusicLibrary
         public required List<SavedSketch> Sketches { get; init; }
         public required List<TabBookmark> Bookmarks { get; init; }
         public ComposerScore? Draft { get; set; }
+        public Dictionary<string, ComposerScore> PageDrafts { get; init; } = [];
+        internal ComposerScore? GetDraft(SketchPage page) => page == SketchPage.Progressions
+            ? Draft : PageDrafts.GetValueOrDefault(page.ToString());
         // Only 2.1.0 stored presets in library.json.
         public List<JamChart> Jams { get; set; } = [];
 
@@ -43,23 +46,29 @@ public sealed partial class MusicLibrary
             foreach (var mark in Bookmarks)
                 if (mark?.Path == null || !ids.Add(mark.Id)) throw new JsonException();
             Draft?.Normalize();
+            if (PageDrafts == null) throw new JsonException();
+            foreach (var s in PageDrafts.Values)
+            {
+                if (s == null) throw new JsonException();
+                s.Normalize();
+            }
         }
     }
 
     private readonly ProfileFiles files;
     private volatile Data data;
-    private string draftBaseline;
+    private readonly Dictionary<SketchPage, ComposerScore?> drafts = [];
     internal MusicLibrary(ProfileFiles files, Data initial)
     {
         this.files = files;
         data = initial;
-        Draft = initial.Draft?.Copy();
-        draftBaseline = JsonSerializer.Serialize(Draft);
+        foreach (var page in Enum.GetValues<SketchPage>()) drafts[page] = initial.GetDraft(page)?.Copy();
     }
 
     public IReadOnlyList<SavedSketch> Sketches => data.Sketches;
     public IReadOnlyList<TabBookmark> Bookmarks => data.Bookmarks;
-    public ComposerScore? Draft { get; private set; }
+    public ComposerScore? Draft => DraftFor(SketchPage.Progressions);
+    internal ComposerScore? DraftFor(SketchPage page) => drafts[page]?.Copy();
     public bool WriteFailed { get; private set; }
 
     internal static Data ReadData(string path) => ProfileFiles.Read(path, raw =>
@@ -116,24 +125,24 @@ public sealed partial class MusicLibrary
 
     // Library refreshes must not change the editor's original draft baseline.
     // Concurrent edits are independent takes. Preserve the later take as a sketch.
-    public bool SaveDraft(ComposerScore score)
+    public bool SaveDraft(ComposerScore score, SketchPage page = SketchPage.Progressions)
     {
+        string draftBaseline = JsonSerializer.Serialize(drafts[page]);
         string local = JsonSerializer.Serialize(score);
         if (local == draftBaseline) return true;
         bool saved = Apply(current =>
         {
-            string disk = JsonSerializer.Serialize(current.Draft);
+            string disk = JsonSerializer.Serialize(current.GetDraft(page));
             if (disk == draftBaseline || disk == local)
-                current.Draft = score.Copy();
+            {
+                if (page == SketchPage.Progressions) current.Draft = score.Copy();
+                else current.PageDrafts[page.ToString()] = score.Copy();
+            }
             else
                 current.Sketches.Insert(0, new($"Копия черновика · {DateTime.Now:dd.MM.yyyy HH:mm}", score.Copy()));
             return true;
         });
-        if (saved)
-        {
-            Draft = score.Copy();
-            draftBaseline = local;
-        }
+        if (saved) drafts[page] = score.Copy();
         return saved;
     }
 

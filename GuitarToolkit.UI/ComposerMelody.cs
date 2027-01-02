@@ -89,7 +89,7 @@ public partial class ComposerView
             var (i, j, n) = notes[k];
             var pt = points[k];
             bool chosen = i == Index && j == Selected;
-            string color = ComposerScore.Tones(Chord(i)).Contains(n.Midi % 12) ? Mint : Accent;
+            string color = Score.AtTick(i, n.Start)?.Has(n.Midi % 12) == true ? Mint : Accent;
             string name = PitchName(n.Midi);
             var position = Position(n.Midi);
             string label = Alternative ? (position?.f.ToString() ?? "–") : "";

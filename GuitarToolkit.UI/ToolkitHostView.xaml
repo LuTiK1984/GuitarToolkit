@@ -215,6 +215,7 @@
                                 Visibility="{Binding IsVisible, ElementName=TunerTab, Converter={StaticResource VisibleIf}}"/>
             </DockPanel>
         </Border>
+        <local:ProgressionEditor x:Name="HarmonyInput" Grid.Row="1"/>
         <TabControl Grid.Row="1" x:Name="ToolkitTabs" BorderThickness="0" Background="{DynamicResource AppBackgroundBrush}">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">

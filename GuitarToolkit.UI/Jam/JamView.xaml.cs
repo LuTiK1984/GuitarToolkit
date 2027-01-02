@@ -35,8 +35,23 @@ public partial class JamView : TheoryView
     JamLesson lesson = new(null, null, [], "");
     JamScale scale = JamTheory.At("aeo", 9);
     JamMove[] moves = [];
-    int Beats => media?.Measures?[bar].Beats ?? int.Parse(chart.Meter.Split('/')[0]);
-    string Part(int i) => chart.Bars[i];
+    int BeatsAt(int i) => media?.Measures is { } score && i < score.Length ? score[i].Beats : chart.Beats;
+    int Beats => BeatsAt(bar);
+    JamChange[] changes = [new("Am", 0, 4)];
+    int slot, traceSlot;
+    (int Bar, int Slot) destination;
+    JamChange Current => changes[slot];
+    int ChoiceId => slot == 0 ? bar : -1 - (bar * 64 + slot);
+    bool Tracing => traceBar == bar && traceSlot == slot;
+    (int Bar, int Slot) Following => slot + 1 < changes.Length ? (bar, slot + 1) : !chart.Loop && bar == chart.End ? (bar, slot) : (chart.Next(bar), 0);
+    string FollowingName => Following.Bar == bar ? changes[Following.Slot].Symbol :
+        JamNotation.Read(chart.Bars[Following.Bar], BeatsAt(Following.Bar))[0].Symbol;
+    string Part(int i) => i == bar ? Current.Symbol : chart.Bars[i];
+    void SyncChord()
+    {
+        changes = JamNotation.Read(chart.Bars[bar], Beats);
+        slot = Array.FindLastIndex(changes, c => c.Beat <= phase * Beats + 1e-8);
+    }
     int pageStart => bar / 8 * 8;
     IEnumerable<int> PageBars => Enumerable.Range(pageStart, Math.Min(8, chart.Bars.Length - pageStart));
 
@@ -82,6 +97,7 @@ public partial class JamView : TheoryView
     {
         if (stream != null) { Pause(); return; }
         if (!Audio.OutputAvailable) { Notice("Аудиовыход недоступен"); return; }
+        Stop();
         generation = Audio.OutputGeneration;
         // Keep the original stream across a pause, including voices, count-in,
         // tempo automation, transposition and the solo/band cycle.
@@ -103,7 +119,7 @@ public partial class JamView : TheoryView
             CountText.Text = (pos.Count * Beats - (int)(pos.Fraction * Beats)).ToString();
             return;
         }
-        bool redraw = bar != pos.Bar || cycle != pos.Cycles;
+        bool redraw = bar != pos.Bar || cycle != pos.Cycles || pos.Fraction * Beats >= Current.End;
         phase = pos.Fraction; bar = pos.Bar;
         if (cycle != pos.Cycles)
         {
@@ -118,6 +134,7 @@ public partial class JamView : TheoryView
         }
         if (redraw)
         {
+            SyncChord();
             Neck.FocusNote = -1;
             DrawStage(); DrawStrip(); DrawGuide();
             if (chart.Coach == 4 || media?.Measures != null) Toolbar();
@@ -127,7 +144,7 @@ public partial class JamView : TheoryView
     }
     void Pulse()
     {
-        if (Neck.Arrival && phase * Beats >= 1)
+        if (Neck.Arrival && phase * Beats >= Current.Beat + 1)
         {
             Neck.Highlight(null);
         }
@@ -135,7 +152,7 @@ public partial class JamView : TheoryView
         dial.Update(phase);
         BeatName.Text = chart.Coach switch
         {
-            1 => ((long)cycle * (chart.End - chart.Start + 1) + bar - chart.Start) / 4 % 2 == 1 ? "Играешь один" : "Играет группа",
+            1 => ((long)cycle * chart.Length + chart.Offset(bar)) / 4 % 2 == 1 ? "Играешь один" : "Играет группа",
             3 => "Энергия " + Math.Min(100, 45 + cycle * 7) + "%",
             _ => (cycle == 0 ? "" : $"Круг {cycle + 1}  ·  ") + $"Доля {1 + (int)(phase * Beats)} / {Beats}"
         };
@@ -146,22 +163,22 @@ public partial class JamView : TheoryView
         Pause();
         paused = null;
         bar = Math.Clamp(index, 0, chart.Bars.Length - 1);
-        bool outside = bar < chart.Start || bar > chart.End;
+        bool outside = !chart.Contains(bar);
         if (outside) chart.Loop = false;
         if (outside || resume == false) ClearNote();
         Neck.FocusNote = -1;
-        phase = 0; cycle = 0; Refresh();
+        phase = 0; cycle = 0; SyncChord(); Refresh();
         if (play) Play();
     }
     void Change(Action change, bool rewind = false)
     {
         bool play = stream != null;
         Pause(); paused = null; change();
-        if (rewind || bar < chart.Start || bar > chart.End) { bar = chart.Start; phase = 0; }
-        cycle = 0; ClearNote(); Refresh();
+        if (rewind || !chart.Contains(bar)) { bar = chart.Start; phase = 0; }
+        cycle = 0; ClearNote(); SyncChord(); Refresh();
         if (play) Play();
     }
-    void Jump(int delta) => Go(bar + delta < chart.Start ? chart.End : bar + delta > chart.End ? chart.Start : bar + delta);
+    void Jump(int delta) => Go(chart.AtOffset(chart.Offset(bar) + delta));
     void Note(int n)
     {
         bool reset = Neck.FocusNote == n;
@@ -193,6 +210,7 @@ public partial class JamView : TheoryView
     protected override void Refresh()
     {
         if (Settings == null || !IsVisible) return;
+        SyncChord();
         Neck.Visibility = Guide.Visibility = Show(!Zoom);
         Neck.Height = Math.Clamp(ActualHeight * .32, 161, 330);
         if (header != null) Header(header);
@@ -259,7 +277,7 @@ public partial class JamView : TheoryView
     }
     void Footer()
     {
-        var loop = Picker(!chart.Loop ? "Без повтора" : chart.Start == 0 && chart.End == chart.Bars.Length - 1 ? "Весь джем" : $"Такты {chart.Start + 1}–{chart.End + 1}", _ => LoopMenu(), RepeatIcon);
+        var loop = Picker(!chart.Loop ? "Без повтора" : chart.Start == 0 && chart.End == chart.Bars.Length - 1 ? "Весь джем" : $"Такты {chart.Start + 1}{(chart.Start > chart.End ? " → " : "–")}{chart.End + 1}", _ => LoopMenu(), RepeatIcon);
         var coach = Btn("Тренер", _ => CoachMenu(), chart.Coach != 0, "M3 18l7-8 4 4 7-10m-6 0h6v6M3 21h18");
         var play = Symbol(stream == null ? "Играть" : "Пауза", Triangle, _ => Play());
         var disk = new Border { Width = 54, Height = 54, CornerRadius = new(27), Child = Glyph(stream == null ? Triangle : "M6 4h3v16H6zM15 4h3v16h-3z", true, 20, "DarkBrush") };

@@ -10,7 +10,7 @@ namespace GuitarToolkit.UI;
 
 internal enum NoteMode { Fingers, Notes, Degrees }
 internal sealed record BoardState(UserSettings Options, int Root, string[] Notes, string[] Degrees, NoteMode Mode,
-    int Highlight, int? Window, FretPoint[]? Route, int Step, Triad? Triad, IntervalMarkers? Interval = null);
+    int Highlight, int? Window, FretPoint[]? Route, int Step, Triad? Triad, IntervalMarkers? Interval = null, int[]? Character = null, bool DropD = false);
 
 internal sealed record IntervalMarkers(FretPoint First, FretPoint Second, string FirstLabel, string SecondLabel, bool Together);
 
@@ -120,6 +120,8 @@ public sealed class HarmonyBoard : FrameworkElement
             _ => _state.Notes[pitch]
         };
         dc.PushOpacity(fade || (_state.Highlight >= 0 && !chosen) ? .19 : ghost && !chosen ? .72 : 1);
+        if (_state.Character?.Contains(pitch) == true)
+            dc.DrawEllipse(null, new Pen(JamNeck.Amber, 2), p, radius + 1.5, radius + 1.5);
         if (chosen) dc.DrawEllipse(null, new Pen(color, 1.6), p, radius + 5, radius + 5);
         dc.DrawEllipse(outline ? Ink("PanelBrush") : color, new Pen(outline ? color : Ink("AppBackgroundBrush"), 1.5), p, radius, radius);
         if (!_mini)
@@ -226,7 +228,7 @@ public sealed class HarmonyBoard : FrameworkElement
         for (int s = 0; s < 6; s++)
         {
             WireString(dc, s, new(FretX(0), Y(s)), new(FretX(count), Y(s)));
-            Label(dc, new(X(0), Y(s)), _shape?.Chord.Frets[s] == -1 ? "×" : ScaleLibrary.NoteNames[ScaleLibrary.StandardTuning[s]], 16, Dim);
+            Label(dc, new(X(0), Y(s)), _shape?.Chord.Frets[s] == -1 ? "×" : ScaleLibrary.NoteNames[Harmony.OpenNote(s, _state.DropD) % 12], 16, Dim);
         }
         if (_state.Interval is { } pair)
         {
@@ -271,7 +273,7 @@ public sealed class HarmonyBoard : FrameworkElement
         for (int s = 0; s < 6; s++)
         for (int f = 0; f <= count; f++)
         {
-            int pitch = new FretPoint(s, f).Pitch;
+            int pitch = new FretPoint(s, f, _state.DropD).Pitch;
             if (_state.Notes[pitch] == null) continue;
             bool other = _shape != null && _shape.Chord.Frets[s] != f;
             if (other && _state.Mode == NoteMode.Fingers) continue;

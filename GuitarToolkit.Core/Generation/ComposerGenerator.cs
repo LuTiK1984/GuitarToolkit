@@ -25,7 +25,7 @@ public static class ComposerGenerator
                 if (!output.IsAvailable || output.NextTokenProbabilities.Count == 0)
                     throw new InvalidOperationException(output.Status);
                 var token = sampler.Sample(output.NextTokenProbabilities, score.Variation / 66d, score.TopK, Random.Shared);
-                score.Bars[i] = bar = bar with { Roman = token };
+                score.Bars[i] = bar = bar.WithDegree(token);
             }
             prefix.Add(bar.Roman);
         }

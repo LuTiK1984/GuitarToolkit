@@ -44,6 +44,7 @@ Expected:
 ## 3. Manual Desktop Check
 
 - Launch `Guitar-Toolkit.exe`.
+- Verify independent drafts after reopening Desktop, copy a sketch to Melodies and undo there. Try a split bar, a rest, a slash chord and invalid input in the editor.
 - Run `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. In the DAW, check the new name, an existing project, the Jam mixer, a loop and silence after leaving Jam.
 - Check solo pause/resume and the last-to-first resolution on repeat. In a disposable profile, import 2.1.0 presets, save a sketch with 2.0.1 and reopen the new build. Check simultaneous edits in two sessions.
 - Confirm the application icon appears in the window and taskbar.
@@ -138,6 +139,7 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Configuration Rele
 ## 3. Ручная проверка Desktop
 
 - Запустить `Guitar-Toolkit.exe`.
+- Проверить отдельные черновики после перезапуска, копирование эскиза в «Мелодии» и отмену там. Ввести несколько аккордов в такте, паузу, аккорд с басом и ошибочное обозначение.
 - Выполнить `dotnet run --project tools/AudioProbe -p:Platform=x64 -- --jam`. В DAW проверить новое имя, старый проект, микшер джема, петлю и тишину после ухода с вкладки.
 - Проверить паузу на сольном круге и подсветку перехода с последнего такта на первый. На тестовом профиле перенести пресеты из 2.1.0, сохранить эскиз из 2.0.1 и заново открыть новую версию. Проверить правку пресета в двух окнах.
 - Проверить иконку приложения в окне и на taskbar.

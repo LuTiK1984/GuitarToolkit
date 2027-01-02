@@ -4,6 +4,21 @@ All notable changes to Guitar-Toolkit are documented here.
 
 ## [Unreleased]
 
+## [2.2.0] - 2027-01-02
+
+### Added
+
+- Type chords or use the same visual builder in Chords, Progressions, Ideas, Melodies, the circle of fifths and Jam. A clickable notation guide and live bar validation help catch mistakes.
+- Chords, Progressions, Ideas and Melodies have independent drafts and undo histories. Copy a sketch explicitly between tools. The previous shared draft stays in Progressions.
+- Sketch playback, the voice-leading display and Jam follow written chord changes inside a bar. Generators still receive one representative degree per bar.
+- Jam now supports multiple chord changes per bar, explicit beat lengths, slash bass notes, rests and repeat marks. The visual bar builder shares the text draft and includes a fifths circle, diatonic chords, chord types and preview playback.
+- Practice a change across the loop boundary. Bring the selected range and speed from Tabs to Jam.
+- Compare scales from the same root, explore characteristic degrees and switch the Jam and Scales fretboards to Drop D.
+
+### Fixed
+
+- A small tab could finish loading before the Jam view was visible and leave the previous chart on screen.
+
 ## [2.1.1] - 2027-01-01
 
 ### Fixed

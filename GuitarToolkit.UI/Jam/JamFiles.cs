@@ -15,14 +15,13 @@ public partial class JamView
     {
         MenuAt(b, 272);
         Item("Виртуальная группа", () => { if (chart.Source != JamSource.Band) SelectChart(lastBand ?? JamChart.Presets[0].Copy()); }, chart.Source == JamSource.Band);
-        Item("Из моей прогрессии", FromSketch);
+        Item("Из моей прогрессии", () => FromSketch(Host.CurrentSketch));
         Item("Табулатура…", () => Browse(JamSource.Tab), chart.Source == JamSource.Tab);
         Item("Аудиозапись…", () => Browse(JamSource.Audio), chart.Source == JamSource.Audio);
     }
 
-    internal void FromSketch()
+    internal void FromSketch(Core.Models.ComposerScore score)
     {
-        var score = Host.CurrentSketch;
         if (score.Bars.Count == 0) { Notice("В эскизе пока нет аккордов"); return; }
         SelectChart(JamChart.FromSketch(score));
     }
@@ -32,6 +31,7 @@ public partial class JamView
         loading?.Cancel();
         if (!item.Valid()) { Notice("Не удалось открыть пресет"); return; }
         if (chart.Source == JamSource.Band) lastBand = chart with { Learn = Opt.Learn };
+        if (item.DropD is bool drop) Settings.PracticeDropD = drop;
         if (item.Learn is bool learn) Opt.Learn = learn;
         Pause(); chart = item; media = imported; undo.Clear(); Go(chart.Start, false);
     }
@@ -41,7 +41,7 @@ public partial class JamView
         var picker = new OpenFileDialog { Filter = source == JamSource.Tab ? "Guitar Pro и MusicXML|*.gp;*.gp3;*.gp4;*.gp5;*.gpx;*.musicxml;*.xml;*.mxl" : "Аудиозаписи|*.wav;*.mp3;*.flac" };
         if (picker.ShowDialog() == true) LoadFile(picker.FileName, source);
     }
-    internal async void LoadFile(string file, JamSource source, int skip = 0, JamChart? saved = null)
+    internal async void LoadFile(string file, JamSource source, int skip = 0, JamChart? saved = null, (int A, int B)? range = null, int speed = 100)
     {
         Pause(); loading?.Cancel();
         using var request = new CancellationTokenSource();
@@ -56,6 +56,14 @@ public partial class JamView
                 if (saved.Parts.Length != item.Parts.Length || source == JamSource.Tab && saved.Bars.Length != item.Bars.Length)
                     throw new InvalidDataException("Состав или длина файла изменились.");
                 item = saved.Copy();
+            }
+            else if (source == JamSource.Tab)
+            {
+                item.Tempo = Math.Clamp((int)Math.Round(item.Tempo * speed / 100d), 30, 260);
+                if (range is { } pair && pair.A >= 0 && pair.B >= pair.A && pair.B < item.Bars.Length)
+                {
+                    item.First = pair.A; item.Last = pair.B; item.Loop = true;
+                }
             }
             SelectChart(item, music);
             Notice(source == JamSource.Audio ? "Укажи исходный BPM и размер. Гармонию можно вписать вручную." : "Проверь тональность и микшер. Прочерк означает отсутствие подписи аккорда.");
@@ -82,6 +90,13 @@ public partial class JamView
             Tempo = Math.Clamp((int)score.Tempo, 30, 260),
             Bars = new string[score.MasterBars.Count],
             Last = score.MasterBars.Count - 1
+        };
+        var tuning = score.Tracks.ElementAtOrDefault(skip)?.Staves.FirstOrDefault()?.Tuning;
+        chart.DropD = tuning?.Select(x => (int)x).ToArray() switch
+        {
+            [64, 59, 55, 50, 45, 38] => true,
+            [64, 59, 55, 50, 45, 40] => false,
+            _ => null
         };
         var measures = new JamMeasure[chart.Bars.Length];
         double bpm = chart.Tempo;

@@ -22,6 +22,7 @@ public sealed class JamNeck : FrameworkElement
             arrival ? $"Цель, струна {move.String + 1}, лад {move.End}" : move.Label);
         InvalidateVisual();
     }
+    internal bool DropD { get; set; }
     internal event Action<int>? Pick;
     readonly List<(Point Center, double Radius, int Note)> targets = [];
     internal static Brush Amber => new SolidColorBrush(ThemeManager.CurrentTheme.IsLight ? Color.FromRgb(139, 65, 6) : Color.FromRgb(255, 206, 134));
@@ -80,7 +81,7 @@ public sealed class JamNeck : FrameworkElement
             dc.DrawLine(pen, new(nut, y), new(ActualWidth - 6, y));
             for (int f = 0; f <= 24; f++)
             {
-                int n = (JamTheory.Strings[i] + f) % 12;
+                int n = (JamTheory.OpenString(i, DropD) + f) % 12;
                 int k = Array.IndexOf(Scale.Pitches, n);
                 bool hit = Trace != null && i == Trace.String && (f == Trace.End || !Arrival && f == Trace.Fret);
                 bool active = Options.Show != 1 && Lesson.Chord?.Has(n) == true;

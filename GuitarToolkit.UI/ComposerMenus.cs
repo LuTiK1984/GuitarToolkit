@@ -129,7 +129,7 @@ public partial class ComposerView
     {
         MenuAt(anchor, 380, true);
         Items.Children.Add(Txt("Мои эскизы", 20));
-        Items.Children.Add(Btn("Открыть прогрессию в джеме", _ => { Dismiss(); Host.OpenJam(); }));
+        Items.Children.Add(Btn("Открыть прогрессию в джеме", _ => { Dismiss(); Host.SendToJam(Score); }));
         var library = Settings.Library;
         if (!library.Refresh()) Items.Children.Add(Txt("Не удалось обновить библиотеку", 13, Dim));
         var name = new TextBox { Text = string.Join(" – ", Bars.Select((_, i) => BarName(i)).Take(6)), MaxLength = 60, Margin = new Thickness(5), Padding = new Thickness(6) };

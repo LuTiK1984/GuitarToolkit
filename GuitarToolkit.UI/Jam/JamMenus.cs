@@ -56,7 +56,15 @@ public partial class JamView
         Remember(); Change(() => { chart.Genre = i; chart.Feel = [.. JamChart.Dynamics[i]]; });
     });
     void MeterMenu(Button b) => Choose(b, JamChart.Meters, Array.IndexOf(JamChart.Meters, chart.Meter), i =>
-        Change(() => { chart.Meter = JamChart.Meters[i]; ResizeRecording(); }, true));
+        {
+            string meter = JamChart.Meters[i];
+            try
+            {
+                foreach (var measure in chart.Bars) JamNotation.Decode(measure, int.Parse(meter.Split('/')[0]));
+            }
+            catch (FormatException) { Notice("Сначала измени длительности аккордов под новый размер."); return; }
+            Remember(); Change(() => { chart.Meter = meter; ResizeRecording(); }, true);
+        });
     void Locks()
     {
         Panel("Что оставить при смене варианта");
@@ -80,7 +88,7 @@ public partial class JamView
             fresh.Bars = [.. chart.Bars]; fresh.Key = chart.Key; fresh.Scale = chart.Scale; fresh.SourceMode = chart.SourceMode;
             fresh.Sections = new(chart.Sections); fresh.Last = chart.Bars.Length - 1; fresh.Meter = chart.Meter;
         }
-        fresh.Role = chart.Role; fresh.Parts = [.. chart.Parts];
+        fresh.DropD = Settings.PracticeDropD; fresh.Role = chart.Role; fresh.Parts = [.. chart.Parts];
         Remember(); Change(() => chart = fresh, true);
     }
     void Favorite(JamChart item)
@@ -136,7 +144,7 @@ public partial class JamView
         Hint("Сохраняются аккорды, микшер, повтор и выбранный режим ладов. Для внешних файлов сохраняется путь на компьютере.");
         void Save(Guid id, Guid revision)
         {
-            var copy = chart.Copy() with { Id = id, Name = name.Text.Trim(), Revision = revision, Learn = Opt.Learn };
+            var copy = chart.Copy() with { Id = id, Name = name.Text.Trim(), Revision = revision, Learn = Opt.Learn, DropD = Settings.PracticeDropD };
             Dismiss();
             if (Settings.Library.StoreJam(copy))
             {
@@ -171,68 +179,36 @@ public partial class JamView
         }, true));
         name.SelectAll();
     }
-    void Editor()
+    void RepeatTransition()
     {
-        Pause();
-        Panel("Структура джема", 515);
-        Hint("Одна строка на часть, один аккорд на такт. Разделяй аккорды пробелами или вертикальной чертой.");
-        var rows = new List<(TextBox Name, TextBox Bars)>();
-        var sectionPanel = new StackPanel(); Items.Children.Add(sectionPanel);
-        void Build()
+        Dismiss();
+        var target = Following;
+        int from = bar;
+        var move = selectedMove;
+        int fromSlot = slot;
+        bool keep = Tracing;
+        SetLoop(from, target.Bar, true);
+        if (keep)
         {
-            sectionPanel.Children.Clear();
-            foreach (var pair in rows)
-            {
-                var tools = Row(Symbol("Повторить часть", "M9 8h11v13H9zM5 16H3V3h11v2", _ =>
-                {
-                    rows.Insert(rows.IndexOf(pair) + 1, (Field(pair.Name.Text, 120), Field(pair.Bars.Text))); Build();
-                }), Symbol("Удалить часть", Close, _ => { if (rows.Count > 1) { rows.Remove(pair); Build(); } }));
-                pair.Bars.TextWrapping = TextWrapping.Wrap;
-                var line = new DockPanel();
-                DockPanel.SetDock(tools, Dock.Right);
-                foreach (var e in new UIElement[] { tools, pair.Name, pair.Bars })
-                {
-                    if (e is TextBox t && t.Parent is Panel old) old.Children.Remove(t);
-                    line.Children.Add(e);
-                }
-                sectionPanel.Children.Add(line);
-            }
+            traceBar = from; traceSlot = fromSlot;
+            destination = target; selectedMove = move;
+            DrawGuide();
         }
-        foreach (var (i, name) in chart.Sections.OrderBy(e => e.Key))
-        {
-            int end = chart.Sections.Keys.Where(k => k > i).DefaultIfEmpty(chart.Bars.Length).Min();
-            rows.Add((Field(name, 120), Field(string.Join(" ", chart.Bars[i..end]))));
-        }
-        Build();
-        Items.Children.Add(Btn("Добавить часть", _ => { rows.Add((Field("Часть " + (rows.Count + 1), 120), Field(chart.Key))); Build(); }, icon: Plus));
-        var error = Txt("", 13, "WarnBrush"); error.TextWrapping = TextWrapping.Wrap; Items.Children.Add(error);
-        Items.Children.Add(Btn("Применить", _ =>
-        {
-            List<string> bars = []; Dictionary<int, string> sections = [];
-            foreach (var row in rows)
-            {
-                var labels = row.Bars.Text.Split([' ', '|', ',', '\n', '\t', '\r'], StringSplitOptions.RemoveEmptyEntries);
-                if (labels.Length == 0) { error.Text = "Укажи аккорды во всех частях."; return; }
-                foreach (string s in labels)
-                    if (s != "—" && JamChord.Parse(s) == null) { error.Text = "Проверь аккорд «" + s + "»."; return; }
-                sections[bars.Count] = string.IsNullOrWhiteSpace(row.Name.Text) ? "Часть " + (sections.Count + 1) : row.Name.Text.Trim(); bars.AddRange(labels);
-            }
-            if (chart.Source != JamSource.Band && bars.Count != chart.Bars.Length) { error.Text = "Число тактов должно совпадать с файлом."; return; }
-            if (bars.Count > 10000) { error.Text = "Слишком много тактов."; return; }
-            Dismiss(); Remember();
-            Change(() => { chart.Bars = [.. bars]; chart.Sections = sections; chart.First = 0; chart.Last = bars.Count - 1; chart.Choices.Clear(); }, true);
-        }, true));
+        Notice(target.Bar == from ? "Повтор такта с переходом" : $"Повтор тактов {from + 1} → {target.Bar + 1}");
     }
+
     void SetLoop(int a, int b, bool enabled) => Change(() => { chart.First = a; chart.Last = b; chart.Loop = enabled; }, true);
     void LoopMenu()
     {
         Panel("Повтор");
+        if (Following != (bar, slot))
+            Item($"Повторять переход   ·   {Current.Symbol} → {FollowingName}", RepeatTransition);
         var a = Field((chart.First + 1).ToString(), 85); var b = Field((chart.Last + 1).ToString(), 85);
         Items.Children.Add(Row(Txt("С такта  "), a, Txt("    по такт  "), b));
         var error = Txt("", 13, "WarnBrush"); Items.Children.Add(error);
         Items.Children.Add(Btn("Зациклить фрагмент", _ =>
         {
-            if (!int.TryParse(a.Text, out int start) || !int.TryParse(b.Text, out int end) || start < 1 || start > end || end > chart.Bars.Length)
+            if (!int.TryParse(a.Text, out int start) || !int.TryParse(b.Text, out int end) || start < 1 || start > chart.Bars.Length || end < 1 || end > chart.Bars.Length)
             { error.Text = "Укажи номера от 1 до " + chart.Bars.Length; return; }
             Dismiss(); SetLoop(start - 1, end - 1, true);
         }, true));

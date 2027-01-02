@@ -3,6 +3,8 @@ using System.Text.Json;
 
 namespace GuitarToolkit.Core.Services;
 
+public enum SketchPage { Progressions, Ideas, Melody, Chords }
+
 public sealed class ComposerSession
 {
     public ComposerScore Score { get; set; }
@@ -11,9 +13,11 @@ public sealed class ComposerSession
     private readonly List<ComposerScore> Undo = [], Redo = [];
     private string saved;
 
-    public ComposerSession(UserSettings settings)
+    public SketchPage Page { get; }
+    public ComposerSession(UserSettings settings, SketchPage page = SketchPage.Progressions)
     {
-        Score = settings.Library.Draft?.Copy() ?? new ComposerScore
+        Page = page;
+        Score = settings.Library.DraftFor(page) ?? new ComposerScore
         {
             Root = Math.Max(0, Array.IndexOf(ProgressionBuilder.AllRoots.ToArray(), settings.LastProgressionKey)),
             Mode = Math.Clamp(settings.LastModeIndex, 0, ProgressionBuilder.AllModes.Length - 1),
@@ -35,11 +39,20 @@ public sealed class ComposerSession
         First = Math.Clamp(First, 0, Score.Bars.Count - visibleBars);
     }
 
+    public bool CanUndo => Undo.Count != 0;
+
     public void Remember()
     {
         Undo.Add(Score.Copy());
         if (Undo.Count > 64) Undo.RemoveAt(0);
         Redo.Clear();
+    }
+
+    public void Replace(ComposerScore copy)
+    {
+        Remember();
+        Score = copy.Copy();
+        Index = Note = First = 0;
     }
 
     public void Restore(bool redo)
@@ -58,8 +71,9 @@ public sealed class ComposerSession
         // over another window's draft.
         string current = JsonSerializer.Serialize(Score);
         if (current == saved) return true;
-        if (!settings.Library.SaveDraft(Score)) return false;
+        if (!settings.Library.SaveDraft(Score, Page)) return false;
         saved = current;
+        if (Page != SketchPage.Progressions) return true;
         settings.LastProgressionKey = Score.Tonic;
         settings.LastModeIndex = Score.Mode;
         settings.ProgressionBPM = Score.Tempo;

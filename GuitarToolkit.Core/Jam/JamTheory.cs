@@ -26,21 +26,35 @@ public sealed record JamChord(int Root, string Quality, int[] Intervals, string 
         ["m6"] = [0, 3, 7, 9],
         ["dim7"] = [0, 3, 6, 9]
     };
+    public string? Bass { get; init; }
+    public string Label => Tonic + Quality + (Bass == null ? "" : "/" + Bass);
+    public int BassRoot => Bass == null ? Root : Parse(Bass)!.Root;
+    public string ShiftBass(int delta) => Bass == null ? "" : "/" + Names[(BassRoot + delta + 12) % 12];
+    public static IEnumerable<string> Qualities => Forms.Keys;
     public bool Major => Intervals.Contains(4);
     public bool Minor => Intervals.Contains(3) && !Intervals.Contains(6);
     public bool Dominant => Major && Intervals.Contains(10);
     public bool Has(int pitch) => Intervals.Any(d => (Root + d) % 12 == pitch);
-    public string Move(int semitones) => Names[((Root + semitones) % 12 + 12) % 12] + Quality;
+    public string Move(int semitones) => Names[((Root + semitones) % 12 + 12) % 12] + Quality + ShiftBass(semitones);
     public static JamChord? Parse(string? s)
     {
-        if (string.IsNullOrEmpty(s)) return null;
+        if (string.IsNullOrWhiteSpace(s) || s.Length > 30) return null;
+        string? bass = null;
+        int slash = s.IndexOf('/');
+        if (slash >= 0)
+        {
+            if (s.LastIndexOf('/') != slash || Parse(s[(slash + 1)..]) is not { Quality: "" } low || slash == 0) return null;
+            bass = low.Tonic;
+            s = s[..slash];
+        }
+        s = char.ToUpperInvariant(s[0]) + s[1..];
         int r = Array.IndexOf(Names, s[..1]);
         if (r < 0) return null;
         int shift = s.ElementAtOrDefault(1) switch { '♯' or '#' => 1, '♭' or 'b' => -1, _ => 0 };
         int i = shift == 0 ? 1 : 2;
         string q = s[i..].Replace('♯', '#').Replace('♭', 'b').Replace("ø7", "m7b5");
-        q = q switch { "°" => "dim", "°7" => "dim7", "+" => "aug", _ => q };
-        return Forms.TryGetValue(q, out var intervals) ? new((r + shift + 12) % 12, q, intervals, s[..i].Replace('#', '♯').Replace('b', '♭')) : null;
+        q = q switch { "maj" => "", "min" => "m", "min7" => "m7", "M7" or "Δ7" => "maj7", "sus" => "sus4", "°" => "dim", "°7" => "dim7", "+" => "aug", _ => q };
+        return Forms.TryGetValue(q, out var intervals) ? new((r + shift + 12) % 12, q, intervals, s[..i].Replace('#', '♯').Replace('b', '♭')) { Bass = bass } : null;
     }
 }
 
@@ -76,9 +90,24 @@ public static class JamTheory
         new("whole", "Целотонная", "1 2 3 ♯4 ♯5 ♭7", "♯4 ♯5", "Двигайся по два лада на одной струне. На смене аккорда попробуй разрешить повышенную квинту на полтона вверх или вниз."),
         new("dim", "Уменьшённая", "1 2 ♭3 4 ♭5 ♭6 𝄫7 7", "♭5 𝄫7", "Чередуй тон и полутон. Каждая вторая нота складывается в уменьшённый септаккорд."),
     ];
+    public static int OpenString(int index, bool dropD) => Models.Harmony.OpenNote(5 - index, dropD) % 12;
     public static readonly int[] Strings = [4, 11, 7, 2, 9, 4];
     static readonly int[] Natural = [0, 2, 4, 5, 7, 9, 11];
     const string Letters = "CDEFGAB";
+
+    public static string[] ChordNotes(JamChord chord)
+    {
+        int root = Letters.IndexOf(chord.Tonic[0]);
+        return chord.Intervals.Select(d =>
+        {
+            int degree = d switch
+            {
+                0 => 0, 2 or 13 or 14 => 1, 3 or 4 => 2, 5 or 18 => 3, 6 or 7 or 8 => 4,
+                9 when chord.Quality != "dim7" => 5, _ => 6
+            };
+            return Spell((root + degree) % 7, (chord.Root + d) % 12);
+        }).ToArray();
+    }
 
     static string Spell(int letter, int pitch)
     {
@@ -99,7 +128,7 @@ public static class JamTheory
         return new(mode, pitches, labels, degrees, degrees.Select(d => marks.Contains(d)).ToArray(), why);
     }
 
-    static string Roman(JamChord key, JamChord c)
+    public static string Roman(JamChord key, JamChord c)
     {
         var names = key.Minor ? "I ♭II II III ♯III IV ♯IV V VI ♯VI VII ♯VII" : "I ♭II II ♭III III IV ♯IV V ♭VI VI ♭VII VII";
         string num = names.Split(' ')[(c.Root - key.Root + 12) % 12];
@@ -114,7 +143,14 @@ public static class JamTheory
 
     public static JamLesson Analyze(JamChart chart, int bar)
     {
-        string s = chart.Bars[bar], t = chart.Bars[chart.Next(bar)];
+        int beats = chart.Beats;
+        var changes = JamNotation.Read(chart.Bars[bar], beats);
+        return Analyze(chart, changes[0].Symbol, changes.Length > 1 ? changes[1].Symbol :
+            JamNotation.Read(chart.Bars[chart.Next(bar)], beats)[0].Symbol);
+    }
+
+    public static JamLesson Analyze(JamChart chart, string s, string t)
+    {
         var c = JamChord.Parse(s);
         var n = s == t ? null : JamChord.Parse(t);
         if (c == null) return new(null, n, [], "");
@@ -209,7 +245,7 @@ public static class JamTheory
         return new(c, n, [.. list], numeral);
     }
 
-    public static JamMove[] Moves(JamLesson lesson, JamScale scale)
+    public static JamMove[] Moves(JamLesson lesson, JamScale scale, bool dropD = false)
     {
         if (lesson.Chord is not { } c || lesson.Next is not { } n) return [];
         List<JamMove> result = [];
@@ -220,7 +256,7 @@ public static class JamTheory
             if (k < 0 || !n.Has(y) || Math.Abs(d) > 2 || result.Count >= 2 || result.Any(m => m.From == x && m.To == y)) return;
             var best = (from f in Enumerable.Range(1, 22)
                         from j in Enumerable.Range(0, 6)
-                        where (Strings[j] + f) % 12 == x && f + d > 0
+                        where (OpenString(j, dropD) + f) % 12 == x && f + d > 0
                         orderby Math.Abs(f - 6) + j * .45
                         select (f, j)).First();
             int degree = to switch { 0 => 0, 2 => 1, 3 or 4 => 2, 5 => 3, 6 or 7 or 8 => 4, 9 => 5, _ => 6 };

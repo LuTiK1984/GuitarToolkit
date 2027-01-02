@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using GuitarToolkit.Core.Services;
+using GuitarToolkit.Core.Models;
 
 namespace GuitarToolkit.UI;
 
@@ -9,6 +10,21 @@ public partial class ToolkitHostView : UserControl
 {
     private readonly UserSettings _settings;
     private readonly TabPlayerView? _tabPlayerTab;
+    internal ComposerSession ChordSession { get; }
+    internal ComposerSession ForPage(SketchPage page) => page switch
+    {
+        SketchPage.Progressions => ProgressionTab.Session,
+        SketchPage.Melody => MelodyIdeasTab.Session,
+        SketchPage.Ideas => InspirationTab.Session,
+        _ => ChordSession
+    };
+
+    internal void Transfer(ComposerScore score, SketchPage page)
+    {
+        ForPage(page).Replace(score);
+        if (page == SketchPage.Chords) ToolkitTabs.SelectedItem = ChordsPage;
+        else ShowComposer((int)page);
+    }
 
     public ToolkitHostView(TunerEngine tuner, MetronomeEngine metronome, IAudioPlayback audioHost,
         bool enableTabs = true, UserSettings? settings = null)
@@ -21,13 +37,14 @@ public partial class ToolkitHostView : UserControl
 
         TunerTab.Initialize(tuner, audioHost, _settings, TunerTools);
         MetronomeTab.Initialize(metronome, _settings, this);
-        ChordTab.Initialize(this, audioHost, _settings, scales: false);
         IntervalTab.Initialize(this, audioHost, _settings);
         Core.Models.ProgressionBuilder.LoadPresetsFromDisk();
-        var studio = new ComposerSession(_settings);
+        HarmonyInput.Initialize(this, audioHost, _settings);
+        ChordSession = new ComposerSession(_settings, SketchPage.Chords);
+        ChordTab.Initialize(this, audioHost, _settings, scales: false);
         foreach (var view in new ComposerView[] { ProgressionTab, InspirationTab, MelodyIdeasTab })
         {
-            view.Session = studio;
+            view.Session = new ComposerSession(_settings, (SketchPage)view.Page);
             view.Initialize(this, audioHost, _settings);
             view.IsVisibleChanged += HarmonyVisibility;
         }
@@ -101,20 +118,26 @@ public partial class ToolkitHostView : UserControl
 
     internal void ImportProgression(GuitarToolkit.Core.Models.ComposerScore score)
     {
-        var session = ProgressionTab.Session;
-        session.Remember();
-        session.Score = score;
-        session.Index = session.First = session.Note = 0;
-        ShowComposer(0);
+        Transfer(score, SketchPage.Progressions);
     }
 
     internal Core.Models.ComposerScore CurrentSketch => ProgressionTab.Session.Score;
 
-    internal void OpenJam(string? file = null, int skip = 0)
+    internal void SendToJam(ComposerScore score)
     {
         ToolkitTabs.SelectedItem = JamPage;
-        if (file == null) JamTab.FromSketch();
-        else JamTab.LoadFile(file, Core.Jam.JamSource.Tab, skip);
+        JamTab.FromSketch(score);
+    }
+
+    internal void OpenJam(string file, int skip = 0, (int A, int B)? range = null, int speed = 100)
+    {
+        ToolkitTabs.SelectedItem = JamPage;
+        // A small score can finish parsing before the tab is mounted.
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (ToolkitTabs.SelectedItem == JamPage && JamTab.IsVisible)
+                JamTab.LoadFile(file, Core.Jam.JamSource.Tab, skip, range: range, speed: speed);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     internal void ShowComposer(int page) => ToolkitTabs.SelectedIndex = 5 + page;
@@ -206,7 +229,7 @@ public partial class ToolkitHostView : UserControl
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
+        if (HarmonyInput.Editing || Keyboard.FocusedElement is TextBox || ToolSelector.IsDropDownOpen) return;
         if (TunerTab.IsVisible && TunerTab.HandleShortcut(e)) return;
         if (MetronomeTab.IsVisible && MetronomeTab.HandleShortcut(e)) return;
         if (ActiveTheory is ComposerView composer && composer.HandleEditorKey(e)) return;
@@ -226,7 +249,8 @@ public partial class ToolkitHostView : UserControl
     {
         TunerTab.SaveTo(_settings);
         MetronomeTab.SaveTo(_settings);
-        bool draftSaved = ProgressionTab.Session.Save(_settings);
+        bool draftSaved = true;
+        foreach (var page in Enum.GetValues<SketchPage>()) draftSaved &= ForPage(page).Save(_settings);
         bool tabsSaved = _tabPlayerTab?.SaveTo(_settings) ?? true;
         return _settings.Save() && draftSaved && tabsSaved;
     }

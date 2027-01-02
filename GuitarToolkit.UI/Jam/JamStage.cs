@@ -16,7 +16,8 @@ public partial class JamView
         SectionName.Text = chart.Section(bar);
         BarName.Text = $"Такт {bar + 1} / {chart.Bars.Length}";
         double h = Math.Max(130, Stage.ActualHeight);
-        int next = chart.Next(bar);
+        var next = Following;
+        System.Windows.Automation.AutomationProperties.SetHelpText(Stage, Current.Symbol + " → " + FollowingName);
         TextBlock Big(int i, double size, string brush = Ink)
         {
             var t = Txt(Part(i), Math.Min(size, 2.1 * size / Math.Max(2, Part(i).Length * .72)), brush);
@@ -27,9 +28,9 @@ public partial class JamView
         }
         var name = new StackPanel();
         name.Children.Add(Big(bar, Math.Min(120, h * (Opt.View == 2 ? .155 : .255))));
-        if (next != bar)
+        if (next != (bar, slot))
         {
-            var label = Row(Glyph(Arrow, size: 16), Txt("  " + Part(next), Math.Clamp(.067 * h, 14, 24), Dim));
+            var label = Row(Glyph(Arrow, size: 16), Txt("  " + FollowingName, Math.Clamp(.067 * h, 14, 24), Dim));
             label.HorizontalAlignment = HorizontalAlignment.Center;
             name.Children.Add(label);
         }
@@ -42,11 +43,11 @@ public partial class JamView
         else if (Opt.View == 1)
         {
             var belt = new UniformGrid { Columns = 7, Margin = new(28, 0, 28, 0) };
-            int length = chart.End - chart.Start + 1;
+            int length = chart.Length;
             for (int d = -3; d <= 3; d++)
             {
                 int i = bar + d;
-                if (chart.Loop) i = chart.Start + ((i - chart.Start) % length + length) % length;
+                if (chart.Loop) i = chart.AtOffset(chart.Offset(bar) + d);
                 if (i < 0 || i >= chart.Bars.Length || chart.Loop && (d < -(length - 1) / 2 || d > length / 2)) { belt.Children.Add(new Border()); continue; }
                 int dist = Math.Abs(d);
                 var b = Btn(Part(i), _ => Go(i));
@@ -125,7 +126,18 @@ public partial class JamView
         {
             var cell = new Grid { Margin = new(3, 0, 3, 0) };
             var b = Btn("Такт " + (i + 1), _ => Go(i), i == bar);
-            b.Content = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = Txt(Part(i), Opt.View == 3 ? 17 : 25, i == bar ? Mint : Ink) };
+            var symbols = Row();
+            var parts = i == bar ? changes : JamNotation.Read(chart.Bars[i], BeatsAt(i));
+            for (int k = 0; k < parts.Length; k++)
+            {
+                bool active = i == bar && k == slot;
+                var text = Txt(parts[k].Symbol, Opt.View == 3 ? 17 : 25, active ? Mint : Ink);
+                text.Margin = new(3, 0, 3, 0);
+                if (active && parts.Length > 1) text.TextDecorations = TextDecorations.Underline;
+                symbols.Children.Add(text);
+            }
+            b.Content = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = symbols };
+            b.ToolTip = chart.Bars[i];
             b.Height = 53; b.HorizontalContentAlignment = HorizontalAlignment.Center;
             b.Padding = new(17, 0, 10, 0);
             cell.Children.Add(b);
@@ -134,7 +146,7 @@ public partial class JamView
             var track = new Border { Height = 4, Background = ThemeManager.GetBrush("WireBrush"), VerticalAlignment = VerticalAlignment.Bottom };
             if (i == bar) track.Child = new Rectangle { Fill = ThemeManager.GetBrush(Mint), RenderTransform = progress };
             cell.Children.Add(track);
-            if (i < chart.Start || i > chart.End) cell.Opacity = .45;
+            if (!chart.Contains(i)) cell.Opacity = .45;
             bars.Children.Add(cell);
         }
         row.Children.Add(bars); Strip.Children.Add(row);

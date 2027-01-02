@@ -7,7 +7,7 @@ This page documents the recommended FL Studio setup flow for Guitar-Toolkit VST3
 ## Install
 
 1. Close FL Studio.
-2. Extract `Guitar-Toolkit_VST3_v.2.1.1.zip`.
+2. Extract `Guitar-Toolkit_VST3_v.2.2.0.zip`.
 3. Create this folder and copy all extracted files and subfolders into it.
 
    ```text
@@ -57,7 +57,7 @@ This page documents the recommended FL Studio setup flow for Guitar-Toolkit VST3
 ## Установка
 
 1. Закройте FL Studio.
-2. Распакуйте `Guitar-Toolkit_VST3_v.2.1.1.zip`.
+2. Распакуйте `Guitar-Toolkit_VST3_v.2.2.0.zip`.
 3. Создайте папку по этому пути и скопируйте в неё всё содержимое архива.
 
    ```text

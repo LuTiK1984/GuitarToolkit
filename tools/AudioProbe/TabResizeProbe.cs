@@ -80,6 +80,32 @@ internal static class TabResizeProbe
         elapsed.Stop();
         Console.WriteLine($"wall_ms={elapsed.ElapsedMilliseconds} music_ms={music:F0} seeks={seeks} rewinds={rewinds} renders={renders} stops={stops}");
         bool ok = seeks + rewinds + renders + stops == 0 && Math.Abs(elapsed.ElapsedMilliseconds - music) < 150;
+        Click(view, "Стоп");
+        Click(view, "Медленнее");
+        Click(view, "Границы и закладка");
+        Pump(100);
+        DependencyObject Popup() => PresentationSource.CurrentSources.OfType<PresentationSource>()
+            .Select(p => p.RootVisual).First(p => p != null && p is not Window)!;
+        Click(Popup(), "Зациклить");
+        Pump(100);
+        Click(view, "Микшер");
+        Pump(100);
+        Click(Popup(), "В джем без моей партии");
+        Pump(1300);
+        var jam = (JamView)tabs.SelectedContent;
+        Click(jam, "Такты 1–1");
+        Pump(80);
+        Click(Popup(), "Закрыть");
+        Click(jam, "Темп");
+        Pump(80);
+        static bool HasTempo(DependencyObject node)
+        {
+            if (node is TextBox { Text: "91" }) return true;
+            return Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(node))
+                .Any(i => HasTempo(VisualTreeHelper.GetChild(node, i)));
+        }
+        if (!HasTempo(Popup())) throw new InvalidOperationException("Expected 96 BPM at 95% = 91 BPM");
+        Console.WriteLine("Tab selection and speed transferred to Jam");
         window.Close();
         return ok ? 0 : 1;
     }
@@ -102,7 +128,9 @@ internal static class TabResizeProbe
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
                 foreach (var child in Buttons(VisualTreeHelper.GetChild(element, i))) yield return child;
         }
-        var target = Buttons(root).First(b => AutomationProperties.GetName(b) == name);
+        var target = Buttons(root).FirstOrDefault(b => AutomationProperties.GetName(b) == name)
+            ?? throw new InvalidOperationException($"Missing {name}. Available: " +
+                string.Join(", ", Buttons(root).Select(AutomationProperties.GetName)));
         target.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 }

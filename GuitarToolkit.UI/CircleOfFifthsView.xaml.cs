@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using GuitarToolkit.Core.DSP;
 using GuitarToolkit.Core.Models;
+using GuitarToolkit.Core.Jam;
 
 namespace GuitarToolkit.UI;
 
@@ -19,6 +20,7 @@ public partial class CircleOfFifthsView : TheoryView
     private KeyChord? _bridge;
     private int _degree = -1, _tone = -1, _preset, _capo, _quality;
     private int[]? _custom;
+    private ComposerScore? _written;
     private int[] Sequence => _custom ?? (_key.Minor ? Minor : Major)[_preset];
     private CircleKey Current => _page == Page.Transition ? _target : _key;
     private CircleKey[] Matches => _filter.Count == 0 ? [] :
@@ -192,17 +194,53 @@ public partial class CircleOfFifthsView : TheoryView
         Heading("Аккорды", _tone >= 0 ? Txt("С нотой " + _key.Notes[_tone], 13, Accent) : null);
         Details.Children.Add(chords);
         var capo = Btn(_capo == 0 ? "Капо" : $"Капо {_capo}", CapoMenu, _capo != 0, "M4 5h16v3H4zM5 8v7c0 3 2 4 5 4l9-2M9 10v3m5-3v2");
-        var shuffle = Symbol("Следующая прогрессия", Shuffle, _ => { _custom = null; _preset = (_preset + 1) % Major.Length; Clear(); });
+        var shuffle = Symbol("Следующая прогрессия", Shuffle, _ => { _written = null; _custom = null; _preset = (_preset + 1) % Major.Length; Clear(); });
         var copy = Symbol("Копировать", "M9 8h11v13H9zM5 16H3V3h11v2", _ => Copy());
-        var sequence = Sequence.Select(i => _key.Chords[i]).ToArray();
-        Heading(_capo == 0 ? "Прогрессия" : "Аппликатуры", Row(capo, shuffle, copy, Listen(sequence)));
-        Flow(Sequence.Select(i => _key.Capo(_capo).Chords[i]).ToArray(), true);
+        var edit = Symbol("Ввод аккордов", ProgressionEditor.Pencil, _ => EditProgression());
+        var play = _written == null ? Listen(Sequence.Select(i => _key.Chords[i]).ToArray())
+            : Symbol("Сыграть прогрессию", Triangle, b =>
+            {
+                var score = CircleScore(0);
+                Sound(sr => ComposerAudio.Render(score, ScorePart.Chords, sr), b);
+            }, true);
+        Heading(_capo == 0 ? "Прогрессия" : "Аппликатуры", Row(capo, edit, shuffle, copy, play));
+        if (_written == null) Flow(Sequence.Select(i => _key.Capo(_capo).Chords[i]).ToArray(), true);
+        else
+        {
+            var line = Txt(Progression(_capo), 17, Accent);
+            line.TextWrapping = TextWrapping.Wrap;
+            var open = Btn("Изменить прогрессию", _ => EditProgression());
+            open.Content = line;
+            Details.Children.Add(open);
+        }
+    }
+
+    private void EditProgression()
+    {
+        Stop();
+        Host.HarmonyInput.OpenScore(CircleScore(0), 0, score => { _written = score; Refresh(); },
+            caption: _capo == 0 ? "Круг квинт" : "Звучащие аккорды без капо");
+    }
+
+    private ComposerScore CircleScore(int fret)
+    {
+        var key = _key.Capo(fret);
+        var score = _written?.Copy() ?? new ComposerScore { Root = _key.Root, Mode = _key.Minor ? 1 : 0 };
+        if (_written == null) score.ReplaceHarmony(Sequence.Select(i => _key.Chords[i].Name).ToArray());
+        if (key.Root != score.Root || key.Minor != (score.Mode == 1))
+            score.ChangeKey(key.Root, key.Minor ? 1 : 0);
+        return score;
     }
 
     private Button Listen(KeyChord[] chords) => Symbol("Сыграть прогрессию", Triangle,
         b => Sound(sr => TheoryAudio.Progression(chords, sr), b), true);
 
-    private string Progression(int fret) => string.Join(" – ", Sequence.Select(i => _key.Capo(fret).Chords[i].Name));
+    private string Progression(int fret)
+    {
+        if (_written == null) return string.Join(" – ", Sequence.Select(i => _key.Capo(fret).Chords[i].Name));
+        var score = CircleScore(fret);
+        return JamNotation.Format(Enumerable.Range(0, score.Bars.Count).Select(score.Symbols));
+    }
 
     private void Copy()
     {

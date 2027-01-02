@@ -1,17 +1,25 @@
 using GuitarToolkit.Core.Generation;
+using GuitarToolkit.Core.Jam;
 using System.Text.Json.Serialization;
 
 namespace GuitarToolkit.Core.Models;
 
 // Positions and lengths are in sixteenths. Silence is a gap, never a repeated note.
 public record ScoreNote(int Midi, int Start, int Length);
-public record ScoreBar(string Roman, bool Locked, List<ScoreNote> Notes);
+public record ScoreBar(string Roman, bool Locked, List<ScoreNote> Notes)
+{
+    // Roman is also the fixed-width context passed to the existing generators.
+    // Preserve the actual played changes separately when a degree is insufficient.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Symbols { get; init; }
+    public ScoreBar WithDegree(string degree) => this with { Roman = degree, Symbols = null };
+}
 public record SavedSketch(string Name, ComposerScore Score)
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 }
 
-public sealed record ComposerScore
+public sealed partial record ComposerScore
 {
     public int Root { get; set; } = 9;
     public int Mode { get; set; } = 1;
@@ -47,7 +55,7 @@ public sealed record ComposerScore
     public static int Pitch(ProgressionStep chord) => Array.IndexOf(ProgressionBuilder.AllRoots.ToArray(), chord.Root);
     public static GuitarFingering Shape(ProgressionStep c) => GuitarFingering.For(Pitch(c), c.ChordType)[0];
     public static int[] Tones(ProgressionStep c) =>
-        (c.ChordType switch { "dim" => new[] { 0, 3, 6 }, "aug" => [0, 4, 8], "m" => [0, 3, 7], "7" => [0, 4, 7, 10], _ => [0, 4, 7] })
+        ChordTheory.Formulas[c.ChordType]
         .Select(n => (Pitch(c) + n) % 12).ToArray();
 
     public ScoreBar CreateBar(int degree)
@@ -73,7 +81,14 @@ public sealed record ComposerScore
         {
             var bar = Bars[i];
             int d = Array.IndexOf(before.Roman, bar.Roman);
-            if (mode != Mode && d >= 0) Bars[i] = bar with { Roman = after.Roman[d % after.Roman.Length] };
+            if (bar.Symbols is { } symbols)
+            {
+                var changes = JamNotation.Read(symbols, Beats);
+                string moved = root == Root ? symbols : JamNotation.Encode(changes.Select(c =>
+                    c with { Symbol = JamChord.Parse(c.Symbol)?.Move(root - Root) ?? c.Symbol }).ToArray());
+                Bars[i] = bar with { Symbols = moved };
+            }
+            else if (mode != Mode && d >= 0) Bars[i] = bar with { Roman = after.Roman[d % after.Roman.Length] };
             for (int j = 0; j < bar.Notes.Count; j++)
             {
                 var n = bar.Notes[j];
@@ -84,6 +99,8 @@ public sealed record ComposerScore
         }
         Root = root;
         Mode = mode;
+        for (int i = 0; i < Bars.Count; i++)
+            if (Bars[i].Symbols is { } manual) Bars[i] = WithHarmony(Bars[i], manual);
     }
 
     // Older sketches could contain events crossing into the next editable
@@ -106,6 +123,11 @@ public sealed record ComposerScore
             var bar = Bars[i];
             if (bar == null || string.IsNullOrWhiteSpace(bar.Roman))
                 bar = Bars[i] = CreateBar(0) with { Notes = bar?.Notes ?? [] };
+            if (bar.Symbols is { } symbols)
+            {
+                try { JamNotation.Decode(symbols, Beats); }
+                catch (FormatException) { bar = bar.WithDegree(bar.Roman); }
+            }
             var notes = (bar.Notes ?? []).Where(n => n != null && n.Start >= 0 && n.Start < Ticks && n.Length > 0)
                 .OrderBy(n => n.Start).DistinctBy(n => n.Start).ToList();
             for (int j = 0; j < notes.Count; j++)
@@ -120,6 +142,7 @@ public sealed record ComposerScore
 
     public void SetMeter(int meter)
     {
+        if (!FitsMeter(meter)) throw new ArgumentException("Длительности не подходят к размеру.", nameof(meter));
         Meter = meter;
         foreach (var bar in Bars)
         {

@@ -27,21 +27,22 @@ public partial class JamView
     }
     void DrawGuide()
     {
-        lesson = JamTheory.Analyze(chart, bar);
+        lesson = JamTheory.Analyze(chart, Current.Symbol, FollowingName);
         bool auto = Opt.Learn && lesson.Options.Length > 0;
         var key = JamChord.Parse(chart.Key)!;
-        scale = auto ? lesson.Options.FirstOrDefault(x => ChoiceKey(x) == chart.Choices.GetValueOrDefault(bar)) ?? lesson.Options[0]
+        scale = auto ? lesson.Options.FirstOrDefault(x => ChoiceKey(x) == chart.Choices.GetValueOrDefault(ChoiceId)) ?? lesson.Options[0]
             : JamTheory.At(chart.Scale, key.Root, key.Tonic);
-        moves = auto ? JamTheory.Moves(lesson, scale) : [];
-        bool arrival = selectedMove != null && bar == chart.Next(traceBar) && phase * Beats < 1;
+        moves = auto ? JamTheory.Moves(lesson, scale, Settings.PracticeDropD) : [];
+        bool arrival = selectedMove != null && destination == (bar, slot) && phase * Beats < Current.Beat + 1;
+        Neck.DropD = Settings.PracticeDropD;
         Neck.Scale = scale; Neck.Lesson = lesson;
-        Neck.Highlight(bar == traceBar || arrival ? selectedMove : null, arrival);
+        Neck.Highlight(Tracing || arrival ? selectedMove : null, arrival);
         var learn = Btn("Лады", _ => { Opt.Learn = !Opt.Learn; ClearNote(); DrawGuide(); }, Opt.Learn, "M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4");
         var chooser = Picker(scale.Name, b => ModesMenu(b, false), max: ActualWidth * .21);
         var right = Row();
         if (Opt.Learn)
         {
-            var move = bar == traceBar ? selectedMove : moves.FirstOrDefault();
+            var move = Tracing ? selectedMove : moves.FirstOrDefault();
             right.Children.Add(Btn(auto ? (move == null ? "" : move.Label + "   ") + "Разбор" : "Нет разбора", _ => Explain(), true));
         }
         var target = Symbol("Ноты следующего аккорда пунктиром", "M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 3v4h4", _ => { Opt.NextNotes = !Opt.NextNotes; DrawGuide(); });
@@ -52,7 +53,14 @@ public partial class JamView
     void NeckMenu()
     {
         Panel("Гриф");
+        Items.Children.Add(Segments(["Стандартный", "Drop D"], Settings.PracticeDropD ? 1 : 0, i =>
+        {
+            Settings.PracticeDropD = i == 1;
+            ClearNote(); DrawGuide(); NeckMenu();
+        }));
         Items.Children.Add(Segments(["Всё", "Гамма", "Аккорд"], Opt.Show, i => { Opt.Show = i; DrawGuide(); NeckMenu(); }));
+        Item("Открыть тюнер в этом строе", () => Host.TuneFor(Enumerable.Range(0, 6)
+            .Select(s => Core.Models.Harmony.OpenNote(s, Settings.PracticeDropD)).ToArray()));
         Hint("Подписи");
         Items.Children.Add(Segments(["Ноты", "Ступени", "Точки"], Opt.Labels, i => { Opt.Labels = i; DrawGuide(); NeckMenu(); }));
         Hint("Янтарное кольцо отмечает характерные ступени лада. Нажми на ноту, чтобы увидеть все её позиции. Пунктир показывает новые ноты следующего аккорда.");
@@ -63,8 +71,8 @@ public partial class JamView
 
     void UseMode(JamScale choice, bool popup)
     {
-        if (choice == lesson.Options[0]) chart.Choices.Remove(bar);
-        else chart.Choices[bar] = ChoiceKey(choice);
+        if (choice == lesson.Options[0]) chart.Choices.Remove(ChoiceId);
+        else chart.Choices[ChoiceId] = ChoiceKey(choice);
         ClearNote(); DrawGuide();
         if (popup) Explain();
     }
@@ -85,16 +93,28 @@ public partial class JamView
     void Explain()
     {
         Pause();
-        int next = chart.Next(bar);
-        Panel("Разбор   ·   " + Part(bar) + (next == bar ? "" : " → " + Part(next)), 505);
+        Panel("Разбор   ·   " + Part(bar) + (Following == (bar, slot) ? "" : " → " + FollowingName), 505);
         if (lesson.Options.Length == 0)
         {
             Hint("В этом такте нет знакомой подписи аккорда. Выбери гамму вручную или укажи гармонию в редакторе.");
             Item("Редактор", Editor); return;
         }
-        void Step(int d) { Jump(d); Explain(); }
+        void Step(int d)
+        {
+            int k = slot + d;
+            if (k < 0 || k >= changes.Length)
+            {
+                Jump(d);
+                k = d > 0 ? 0 : changes.Length - 1;
+            }
+            paused = null;
+            slot = k;
+            phase = (double)Current.Beat / Beats;
+            Refresh(); Explain();
+        }
         Items.Children.Add(Split(Symbol("Назад", Prev, _ => Step(-1)), Row(Txt($"Такт {bar + 1} / {chart.Bars.Length}     ·     {chart.Key}     ·     {lesson.Numerals}             ", 14, Mint),
             Symbol("Вперёд", Next, _ => Step(1)))));
+        if (Following != (bar, slot)) Items.Children.Add(Btn("Повторять переход", _ => RepeatTransition(), icon: RepeatIcon));
         Items.Children.Add(Picker(scale.Name, b => ModesMenu(b, true)));
         Items.Children.Add(Degrees(true));
         Hint(scale.Reason);
@@ -127,7 +147,7 @@ public partial class JamView
             var b = Btn(move.Label, _ =>
             {
                 Dismiss();
-                traceBar = bar;
+                traceBar = bar; traceSlot = slot; destination = Following;
                 selectedMove = move;
                 Neck.FocusNote = -1;
                 DrawGuide();

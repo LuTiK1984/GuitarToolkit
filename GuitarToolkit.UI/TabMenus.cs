@@ -216,7 +216,7 @@ public partial class TabPlayerView
     private void MixMenu(Button sender)
     {
         Panel("Микшер", 365);
-        Item("В джем без моей партии", () => Host.OpenJam(_file, _index));
+        Item("В джем без моей партии", () => Host.OpenJam(_file, _index, _loop, _speed));
         SliderRow("Громкость", _volume, v => { _volume = v; SetMasterVolumeSmoothly(v / 100d); _media.Volume = v / 100d; });
         for (int j = 0; j < _mix.Length; j++)
         {

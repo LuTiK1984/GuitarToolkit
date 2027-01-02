@@ -45,8 +45,12 @@ public partial class ComposerView : TheoryView
     private const string UndoPath = "M3 10h11a6 6 0 0 1 0 12h-2M9 4l-6 6 6 6";
     private const string RedoPath = "M21 10H10a6 6 0 0 0 0 12h2M15 4l6 6-6 6";
     private const string Base = "AppBackgroundBrush";
-    private ProgressionStep Chord(int i) => Score.Resolve(Bars[i].Roman);
-    private string BarName(int i) => ComposerScore.Name(Chord(i));
+    private string BarName(int i) => Score.Symbols(i);
+    private string Degree(int i) => Bars[i].Symbols == null ? Bars[i].Roman :
+        string.Join(" ", Score.Changes(i).Select(c => Core.Jam.JamChord.Parse(c.Symbol) is { } chord
+            ? Core.Jam.JamTheory.Roman(Core.Jam.JamChord.Parse(Score.Tonic + (ProgressionBuilder.AllModes[Score.Mode].Scale.Contains(4) ? "" : "m"))!, chord) : "—"));
+    private int[] Pitches(int i) => Score.Changes(i).SelectMany(c => Core.Jam.JamChord.Parse(c.Symbol) is { } chord
+        ? chord.Intervals.Select(d => (chord.Root + d) % 12) : Enumerable.Empty<int>()).Distinct().ToArray();
     private static string PitchName(int midi) => roots[midi % 12] + (midi / 12 - 1);
     private Brush Paint(string key, double opacity = 1) => new SolidColorBrush(ThemeManager.GetColor(key)) { Opacity = opacity };
 
@@ -83,6 +87,13 @@ public partial class ComposerView : TheoryView
             b.Padding = new Thickness(9, 4, 9, 4);
             panel.Children.Add(b);
         }
+        var input = Btn("Ввод аккордов", _ =>
+        {
+            _controller?.Cancel(); Halt(); BuildTransport();
+            Host.HarmonyInput.OpenSession(Session, refresh: Refresh);
+        }, icon: global::GuitarToolkit.UI.ProgressionEditor.Pencil);
+        input.ToolTip = "Ввести с клавиатуры или собрать на круге квинт";
+        panel.Children.Insert(0, input);
         panel.Children.Add(Symbol("Отменить · Ctrl+Z", UndoPath, _ => Restore(false)));
         panel.Children.Add(Symbol("Повторить · Ctrl+Y", RedoPath, _ => Restore(true)));
     }
@@ -154,7 +165,7 @@ public partial class ComposerView : TheoryView
             Row(Pick(roots[Score.Root] + " · " + modes[Score.Mode], KeyMenu, Music),
                 Pick(Bars.Count + (Bars.Count == 1 ? " такт" : Bars.Count <= 4 ? " такта" : " тактов"), LengthMenu)),
             Page == 1 ? Row(Glyph(Spark, size: 17), Txt("  Созвездие", 15)) : Segments([views[Page], alternate[Page]], Alternative ? 1 : 0, i => { Alternative = i == 1; Refresh(); }, [Wave, Sheet]),
-            Row(Pick(ComposerScore.Meters[Score.Meter], b => Choices(b, ComposerScore.Meters, Score.Meter, Score.SetMeter)),
+            Row(Pick(ComposerScore.Meters[Score.Meter], b => Choices(b, ComposerScore.Meters, Score.Meter, i => { if (Score.FitsMeter(i)) Score.SetMeter(i); else Notice("Сначала измени длительности аккордов под новый размер."); })),
                 Btn(Score.Tempo + " BPM", TempoMenu, icon: "M4 20L9 4h5l5 16zM11 16l8-12M6 16h11")));
         DrawSurface();
         Editor.Children.Clear();
@@ -178,7 +189,7 @@ public partial class ComposerView : TheoryView
     {
         var title = Row(Symbol("Сдвинуть влево", Prev, _ => Move(Index, Index - 1)), Txt($"Такт {Index + 1}"),
             Symbol("Сдвинуть вправо", Next, _ => Move(Index, Index + 1)),
-            Txt("    " + BarName(Index) + "   ", 16, Accent), Txt(string.Join(" · ", ComposerScore.Tones(Chord(Index)).Select(p => roots[p])), 14, Dim));
+            Txt("    " + BarName(Index) + "   ", 16, Accent), Txt(string.Join(" · ", Pitches(Index).Select(p => roots[p])), 14, Dim));
         Layout(ContextBar, Pager(), title, Row(Symbol("Дублировать", Duplicate, _ => Append(true)), Symbol("Удалить", Bin, _ =>
         {
             if (Bars.Count > 1) Edit(() => Bars.RemoveAt(Index)); else Notice("Оставьте хотя бы один такт");
@@ -187,14 +198,14 @@ public partial class ComposerView : TheoryView
         var grid = new UniformGrid { Rows = 1 };
         foreach (var step in Score.Palette)
         {
-            var b = Btn(ComposerScore.Name(step), _ => Edit(() => Bars[Index] = Bar with { Roman = step.Degree }));
+            var b = Btn(ComposerScore.Name(step), _ => Edit(() => Bars[Index] = Bar.WithDegree(step.Degree)));
             var s = new StackPanel();
-            var name = Txt(ComposerScore.Name(step), 22, Bar.Roman == step.Degree ? Accent : Ink);
+            var name = Txt(ComposerScore.Name(step), 22, Bar.Symbols == null && Bar.Roman == step.Degree ? Accent : Ink);
             name.HorizontalAlignment = HorizontalAlignment.Center;
             s.Children.Add(name);
             var rn = Txt(step.Degree, 13, Dim); rn.HorizontalAlignment = HorizontalAlignment.Center; s.Children.Add(rn);
             b.Content = s; b.Height = 76; b.Margin = new Thickness(4);
-            b.SetResourceReference(BackgroundProperty, Bar.Roman == step.Degree ? "KeyBrush" : "PanelBrush");
+            b.SetResourceReference(BackgroundProperty, Bar.Symbols == null && Bar.Roman == step.Degree ? "KeyBrush" : "PanelBrush");
             DragSource(b, step.Degree);
             grid.Children.Add(b);
         }

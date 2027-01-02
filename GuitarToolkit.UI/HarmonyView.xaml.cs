@@ -143,6 +143,7 @@ public partial class HarmonyView : UserControl, IThemeAware
         glow.Freeze();
         Surface.Background = glow;
         foreach (var board in new[] { Chart, Neck, Previous, Next }) board.InvalidateVisual();
+        if (_scales && _settings != null && IsVisible) Render();
         foreach (Button button in Variants.Children)
             if (button.Content is Panel panel && panel.Children[0] is HarmonyBoard mini) mini.InvalidateVisual();
     }
@@ -162,7 +163,7 @@ public partial class HarmonyView : UserControl, IThemeAware
                 _settings.ScaleLayout = _layout;
                 _settings.ScaleDegrees = _mode == NoteMode.Degrees;
                 _settings.ScaleStart = Math.Clamp(_settings.ScaleStart, 0, _settings.FretCount - 4);
-                _route = Harmony.Octave(_root, Scale, _settings.FretCount);
+                _route = Harmony.Octave(_root, Scale, _settings.FretCount, _settings.PracticeDropD);
             }
             else
             {
@@ -206,8 +207,19 @@ public partial class HarmonyView : UserControl, IThemeAware
         finally { _updating = false; }
     }
 
+    private Core.Jam.JamScale? _guide;
+
     private void BuildState()
     {
+        _guide = null;
+        if (_scales && _intervals.Length != 12)
+        {
+            var match = Core.Jam.JamTheory.Modes.FirstOrDefault(m =>
+                Core.Jam.JamTheory.At(m.Id, 0).Pitches.SequenceEqual(_intervals));
+            if (match != null) _guide = Core.Jam.JamTheory.At(match.Id, _root, NameOf(_root));
+        }
+        CharacterLegend.Visibility = Show(_guide != null);
+        CharacterRing.Stroke = JamNeck.Amber;
         var notes = new string[12];
         var degrees = new string[12];
         foreach (int i in _intervals)
@@ -217,7 +229,9 @@ public partial class HarmonyView : UserControl, IThemeAware
             notes[pitch] = _intervals.Length == 12 ? NameOf(pitch) : Harmony.Spell(_root, i, degrees[pitch], _settings.PreferFlats);
         }
         _board = new(_settings, _root, notes, degrees, _mode, _spot, Box ? _settings.ScaleStart : null,
-            Walk ? _route : null, _step, Harmonize ? _triads.ElementAtOrDefault(_selectedTriad) : null);
+            Walk ? _route : null, _step, Harmonize ? _triads.ElementAtOrDefault(_selectedTriad) : null,
+            Character: _guide?.Pitches.Where((_, k) => _guide.Color[k]).ToArray(),
+            DropD: _scales && _settings.PracticeDropD);
     }
 
     private void DrawSelection()

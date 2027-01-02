@@ -150,8 +150,21 @@ public partial class HarmonyView
             unmark.Content = Glyph("M6 6l12 12M6 18 18 6");
             unmark.Visibility = _spot < 0 ? Visibility.Hidden : Visibility.Visible;
             Strip.Children.Add(unmark);
+            var guide = ActionButton(_settings.PracticeDropD ? "Разбор · Drop D" : "Разбор", null);
+            guide.Click += (_, _) => ScaleGuide(guide);
+            Strip.Children.Add(guide);
             return;
         }
+        var input = ActionButton("Прогрессия", () =>
+        {
+            Stop();
+            _host.HarmonyInput.OpenSession(_host.ChordSession, selected: NameOf(_root) + (ChordType == "Major" ? "" : ChordType), refresh: Render);
+        });
+        input.Content = Row(Glyph(ProgressionEditor.Pencil), Text("  Прогрессия"));
+        var undo = ActionButton("Отменить правку прогрессии", () => { _host.ChordSession.Restore(false); Render(); });
+        undo.Content = Glyph("M3 10h11a6 6 0 0 1 0 12h-2M9 4l-6 6 6 6");
+        undo.ToolTip = "Отменить правку прогрессии";
+        undo.Visibility = Show(_host.ChordSession.CanUndo);
         var link = ActionButton("Подходящие гаммы", null);
         link.Click += (_, _) => OpenScales(link);
         link.Content = Row(Glyph(Link), Text(chart ? "  Подходящие гаммы" : "  Гаммы"));
@@ -161,6 +174,8 @@ public partial class HarmonyView
             Strip.Children.Add(fav);
             Strip.Children.Add(formula);
             Strip.Children.Add(link);
+            Strip.Children.Add(input);
+            Strip.Children.Add(undo);
             return;
         }
         var title = new Grid();
@@ -180,7 +195,7 @@ public partial class HarmonyView
         Summary.Children.Add(caption);
         formula.Margin = new Thickness(0, 31, 0, 23);
         Summary.Children.Add(formula);
-        Summary.Children.Add(link);
+        Summary.Children.Add(Row(link, input, undo));
     }
 
     private StackPanel Formula()
@@ -216,6 +231,7 @@ public partial class HarmonyView
             var stack = new StackPanel();
             stack.Children.Add(Disc(label, size, pitch == _root, Walk ? _step == i : _spot == pitch, dense || label.Length > 2 ? 14 : 17));
             var degree = Text(interval == 12 ? "8" : _board.Degrees[pitch], 14, "MutedTextBrush");
+            if (_board.Character?.Contains(pitch) == true) degree.Foreground = JamNeck.Amber;
             degree.Margin = new Thickness(0, 5, 0, 0);
             degree.HorizontalAlignment = HorizontalAlignment.Center;
             stack.Children.Add(degree);
